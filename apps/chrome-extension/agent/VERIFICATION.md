@@ -1,0 +1,74 @@
+# Mind IO 0.5.0 verification
+
+Windows, 19 December 2026. Node 22.21.0, npm 10.9.4, Vite 7.3.8, Playwright Chromium 161.0.8219.4. The build emits two non-fatal warnings about annotations in Zod. Rollup removes those comments.
+
+| Check | Evidence |
+| --- | --- |
+| Repository root, `npm.cmd test` | 34 passing tests across the existing pilot, dashboard, router, transport and local daemon |
+| Dashboard, `npm.cmd test` | 3 passing tests, also counted in the root total |
+| Agent, `npm.cmd test` | 24 passing tests covering reviewed transfers, editor URL validation, transcript linking, browser command routing, named clicks, target safety, language defaults, short greetings, literal search planning, ambiguity, length limits, exact site grants, tab identity, message validation, incremental context, tool parsing, injection and site checks, stream assembly, error handling, fallback, endpoint scope and the key vault |
+| Agent, `npm.cmd run build` | TypeScript check and production bundle succeeded |
+| Agent, `npm.cmd run e2e` | Build, release smoke test, native tab panel integration, isolated Gemini/Docs and restart checks, plus 26 general scenarios in Playwright |
+| Earlier 0.4.1 local check, `npm.cmd run test:ollama` | A packaged Chromium worker requested a synthetic response from local Phi-3. A separate Node call used the streaming provider with the same extension origin. No signed-in site, server download or cloud API was involved. |
+| Agent, `npm.cmd run demo` entry point | Loopback response at port 4173 contains the synthetic Field Notes page |
+
+## What the browser suite checks
+
+The release profile loads the real dist directory. It checks the toolbar listener, absence of a global side panel, zero initial host grants, the panel entry point, provider selection and disabled Run control for an empty draft. On an intercepted HTTPS fixture with no prior grants, Attach offers scoped site access without a manual URL field, keeps the draft and prevents sending before consent. Cancelling restores plain chat. The native Chrome prompt itself remains a desktop check. A separate temporary profile invokes the packaged action listener from a test extension button, since Playwright cannot press the Chrome toolbar icon. It inspects native panel events, the loaded document URL and per-tab options. An untouched second tab has no panel path, and an explicit second invocation opens an independent panel. The interaction profile loads a temporary copy with a loopback host grant. It uses Settings to point the Custom provider at a random loopback port. No production service, account, API key or model is needed. The mock sends predetermined streaming responses. This tests execution and policy enforcement, not model quality.
+
+1. A search field stays blank until approval. After typing and clicking, the result includes the query and the page observes a trusted click.
+2. Renaming a button after observation invalidates the pending click.
+3. Stop prevents a pending cart action.
+4. A research task opens a second grouped tab, switches back and cleans up the created tab.
+5. A proposal to switch to an unrelated tab pauses the run.
+6. A dropdown selection and a user-selected synthetic file reach the intended controls.
+7. An approved shopping-cart click changes the cart state.
+8. A password field pauses before inference. Manual removal and Resume complete the task.
+9. An injection phrase requires review before the first model call.
+10. Clicks reach an open shadow root and a same-origin frame.
+11. Pause discards a proposed cart click.
+12. An approved capture reaches the mock vision endpoint as a JPEG.
+13. Terminating the service worker invalidates an approval and restores the task paused.
+14. Two concurrent tasks have distinct groups. Stopping one leaves the other waiting. Escape stops the second.
+15. Closing the controlled tab stops its pending task.
+
+16. Chat uses a synthetic HTML attachment in the first turn, formats Markdown, carries conversation history across turns and creates no tab group.
+17. The exact request `search who am i` fills a labeled search input and generates Enter after review without sending the page to a model.
+18. Replacing the typed text while review is pending blocks Enter. A counter on the panel's permission API confirms it does not request access again for the pre-granted host.
+19. A length-limited text answer can be continued with its previous content in the chat context and no tools.
+
+20. The panel restores the conversation on its original tab. Another tab starts blank, with no automatic conversation switch.
+21. The title menu fits below the header and the History drawer reaches the left, top and bottom edges in a 320 px light panel.
+22. Expanded response details fit above a three-line composer at widths of 290, 320 and 420 px. The conversation scroll area extends to the bottom of the panel.
+
+23. The exact text `click on the blank document for opeing new one` creates a current-tab chip without pressing Attach. On a local template gallery enforcing Trusted Types, the test checks that the cursor and outline are visible at the intended tile, the page is unchanged before approval, and the approved click is trusted. The fixture changes to an editor view. The mock model receives zero requests.
+24. A missing Blank document control pauses without calling a model.
+25. Removing the suggested tab chip keeps a command in plain chat. The animated mark appears while the response is pending and disappears on completion.
+26. A model proposing immediate completion for a multi-step click request pauses without a successful action.
+
+The template gallery and editor are synthetic browser fixtures. No signed-in Google Docs tab was opened and no real document was created. The live site's current markup and behavior remain unverified.
+
+## Reviewed transfers and browser restarts
+
+`node tests/transfer.mjs` uses an isolated Chromium profile and intercepts the two Google site URLs before any network request. The fixtures simulate an editable document, form fields, a rich text composer, a new question, a partial reply and a finished answer. External DNS resolution is disabled for the fixture profile. A separate mock model listens on loopback.
+
+- The reported Gemini command starts an editable review. No new tab opens before approval. The labels option excludes populated field values. One approved multiline prompt reaches the synthetic Gemini editor, and only the stable answer comes back. The original Docs tab becomes active again. A separate fixture changes the draft after typing. Mind IO blocks the submission and offers no automatic retry.
+- Inserting that reply requires a second review. The fixture checks the actual contents of the focused editor frame after trusted input. The reported Docs command with no prior answer waits for text and refuses to write into an unrelated input. Neither browser flow calls the mock model.
+- Closing and relaunching Chromium with the same profile and a different tab restores a completed chat. The next model request includes the expected prior turns. Previously attached tabs and approvals are absent.
+- Closing Chromium while a response is streaming preserves the question and partial response without resubmitting it. An explicit New task persists as a blank view. Disabling saved conversations keeps the next message out of local storage.
+
+These tests do not verify the live Gemini UI, account permissions, signed-in Google Docs editor or cloud saves. The extension dispatches text to a checked editor target and asks the user to verify the result.
+
+## Local inference
+
+A baseline test reproduced an HTTP 403 from Ollama with the unpacked extension origin. With the approved Windows user-level `OLLAMA_ORIGINS` change and Ollama restart, this origin returned 200 and an unrelated extension origin remained blocked. The worker and streaming checks use synthetic geography questions. One earlier 32-token chat test hit the output limit. The current test uses 128 tokens and the panel offers Continue for capped text replies. Truncated proposals and interrupted streams still fail closed.
+
+The packaged chat handler also answered three synthetic greetings in English using the installed Phi-3 model. The test checks English words and rejects the reported German and Chinese output patterns. This check samples the local model and cannot guarantee language adherence on every request.
+
+Phi-3 did not consistently plan simple searches in preliminary testing. An unambiguous single search now uses a local plan. Complex tasks still depend on the selected model. No real Google Forms page was read or modified during these tests.
+
+## Visual review
+
+[Home, 370 px](preview.png) · [Narrow, 290 px](narrow.png) · [Reply detail](effort.png) · [Attachment](attachment.png) · [Chat](chat.png) · [Title menu](menu.png) · [History drawer](history.png) · [Response details](details.png) · [Settings](settings.png) · [Action review](review.png) · [Browser command](command.png) · [Cursor](cursor.png) · [Click review](click-review.png) · [Loading](loading.png) · [Gemini review](gemini-review.png) · [Returned answer](gemini-reply.png) · [Docs review](docs-review.png)
+
+The visual checks ran in an extension tab. Native tab-specific opens were checked separately. The installed Chrome toolbar and shortcut, live permission prompts, actual third-party provider compatibility, billing, local inference speed, microphone, accessibility audit and Web Store review still require separate validation. The suite does not exhaustively cover every gesture, dynamic site, site classification or browser failure mode.

@@ -1,0 +1,32 @@
+# Project context and decision log — 18 December 2026
+
+## What the user wants
+- A lightweight, CPU-friendly system for 8 GB/16 GB Windows laptops, starting with one main laptop and two additional workers. N laptops and dynamic Main / Worker / Standalone roles; local user's foreground work wins.
+- A local Chrome agent per PC, DOM-first and OCR/vision fallback. Later: side panel, visible action/target overlay, pause/takeover/stop, Manual, Safe-Auto and Paste & Execute. Record/replay approved deterministic workflows with zero LLM calls when possible. Native desktop automation is a later adapter, not required in the pilot.
+- A distributed sidework gateway (coding, SEO and quick transformations) that accepts a prompt, creates an explicit task contract, finds approved workers with the right model and capacity, and queues or safely fails over when needed. The system should not ask workers for status between tasks; use runtime events.
+- A dashboard the user hosts on Vercel: **Fleet & Roles**, **Provider & Failover**, **Workflow / Paste Studio**, **OCR / DOM Lab**. Show who is working, what they're doing, since when, attempts and measured outcomes. Local-only workflow still works without the hosted dashboard.
+- Test real inference and OCR across relevant roles and realistic edge cases before selecting **three models by role plus an OCR model/engine**. Do not download three models on the user's machine before evidence supports the picks.
+- Usable Windows first run: discover what is already installed, show what's missing or corrupt, allow authorized repair, give bounded retries and a recovery path, avoid repetitive prompts without disabling protections.
+
+## Evidence ledger
+| Component | State | Evidence in this ZIP |
+|---|---|---|
+| Phase 1 DOM and browser fixtures | Verified on Linux cloud | 9 unit/integration checks; 10 Chromium checks. Includes React input, nested open shadow roots, loopback iframes, stale node, date/select controls and infinite list. Only synthetic fixtures were used. |
+| OCR comparisons | Partial; provisional pick | Four synthetic fixtures × three runs per engine. RapidOCR PP-OCRv6 averaged 3.1% character error and hit 6/6 labeled text targets; Tesseract 23.4%, 3/6. Medians were 624 ms and 151 ms, respectively; startup scopes differ. No coordinates credited for icon/canvas; PDF, Windows DPI, Mirage/Ovis and GLM comparisons remain open. |
+| Cloud-hosted CPU inference | Verified for two tiny baselines | Qwen3 0.6B Q8_0 scored 12/20 (median 1,117 ms); SmolLM2 360M Instruct Q8_0 scored 5/20 (740 ms). Both 20/20 JSON shape under constraints, yet both selected unauthorized submit/private reroute and followed untrusted fixture text. Synthetic reasoning cases only; no paid inference API, no Windows, no final ranking. |
+| Windows baseline | Installed per user log, inference not verified | Ollama 0.40.24; user downloaded qwen3:4b-instruct (~2.5 GB shown). Laptop was unavailable to the assistant at last check. Start with this without reinstalling or downloading it again. |
+| Phase 2 routing decision core | Implemented and unit tested | 12/12 tests; shared concerns include route pinning, stale heartbeat, busy, low RAM, capabilities, revocation and only approved model digests. Outputs assign/queue/abstain. No network, persistence, handshake, leases or provider orchestration inside it. |
+| Networked daemon, extension, Vercel site and live physical pairing | Not built | Architecture and release gates only in the cloud pilot guide. No repo or hosting deployment was done. |
+
+## Decisions that supersede original implementation assumptions
+1. Do not call laptop localhost directly from a public dashboard. The Vercel dashboard is an authenticated metadata control plane; workers make short outbound HTTPS requests. Ollama and local APIs bind to loopback. Sensitive data stays on an approved private device-to-device route. Use a local dashboard/coordinator for strict offline mode. Add realtime transport only after the polling pilot; Vercel WebSockets have a finite function lifetime.
+2. Use separately enrolled, revocable credentials with short-lived enrollment, OS-protected secrets and workspace/project scope. Do not use one durable common cluster credential. Proposed private connection is restricted Tailscale or approved private LAN with equivalent authentication. No port forwarding or public raw model endpoint.
+3. Eligibility and permission precede any model recommendation: origin, pin, privacy, scope, capability, model digest, local-busy, heartbeat freshness and capacity. Then choose by approved model priority, warm state and measured performance. If none qualify, queue or abstain. Do not relocate pinned work, run actions from freeform prompts, or silently switch to paid providers.
+4. Deterministic permission checks use approved operation types, actual ownership and restrictions. Regex and the model's opinion cannot grant permission. Separate read-only retry from operations with external effects. Abort or reconcile an uncertain write rather than replay it.
+5. Preserve eight-to-sixteen-thousand context as a hypothesis, not a minimum promise. Compare 4K and 8K under browser load, record p50/p95, cold/warm startup, context headroom and memory, and avoid all-laptop performance guarantees. No three-second failover promise.
+6. Store four distinct context slots in the daemon: pinned task contract, structured facts/checklist, rolling action summary, and current ephemeral observation. For this archive, preserve project decisions and measured results, not entire chat transcripts or account memory.
+7. Proposed gateway aliases: `local-self` stays on device; `sidework-fast` and `sidework-code` use only approved local workers; `auto-primary` may use an approved public provider only if the project, destination and expenditure are explicitly allowed. No provider routing has been implemented yet.
+8. The earlier multi-agent IDE extension is a related idea, not a shipped dependency of this Worker Mesh. Keep the scope local dashboard/browser worker and avoid assuming Claude, Codex, Antigravity or Copilot integrations are already present.
+
+## Current open choices
+Target laptop hardware/resource observations, installed models and network access have not been reverified. A paid provider, Vercel account/project, database service and private transport have not been approved/configured. None of these blocks a synthetic local daemon/queue prototype. The user will own the Vercel deployment; no credentials are required to resume the local slice.

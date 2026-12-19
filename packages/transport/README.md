@@ -1,0 +1,5 @@
+# Worker Mesh loopback dispatch pilot
+
+Run `node --test transport.test.mjs` with Node 22+. No dependencies. Both sides live in one process and connect via one ephemeral TCP listener bound to `127.0.0.1`. Line-delimited JSON carries synthetic jobs and incremental output; a same-process ephemeral handshake admits one worker. Each frame includes run ID and attempt; stale identities are ignored. The coordinator dispatches immediately when there is an idle worker, permits one active attempt, and reports monotonic dispatch-to-first-fragment and finish times. Disconnect or timeout never auto-retries.
+
+This is a test harness: no user prompts, no real model, no Ollama proxy, no disk queue, no durable lease/reconnect mechanism, no remote mode, and no Vercel or Tailscale calls. Loopback and the ephemeral key are not production authorization. For remote workers, add a separate authenticated private transport, actual capability state and fencing from durable lease state. Keep Vercel off the job path. This test proves no dispatch polling is required, not a real-world latency target.

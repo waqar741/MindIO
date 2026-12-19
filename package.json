@@ -1,0 +1,11 @@
+{
+  "name": "mind-io",
+  "version": "0.2.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test apps/dashboard/tests/demo.test.mjs packages/router/scheduler.test.mjs packages/transport/transport.test.mjs packages/daemon/daemon.test.mjs packages/daemon/server.test.mjs apps/chrome-extension/tests/*.test.mjs"
+  }
+}

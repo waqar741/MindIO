@@ -1,0 +1,20 @@
+{
+  "name": "mind-io-agent",
+  "private": true, "version": "0.5.0", "type": "module",
+  "scripts": {
+    "demo": "node tests/demo.mjs",
+    "test:ollama": "node --import tsx tests/ollama-local.mjs",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "e2e": "npm run build && node tests/release.mjs && node tests/tab-panel.mjs && node tests/transfer.mjs && node tests/browser.mjs",
+    "format": "prettier --write src tests vite.config.ts"
+  },
+  "dependencies": {
+    "lucide-react": "^0.577.0", "react":"^19.2.3", "react-dom":"^19.2.3", "react-markdown":"^10.1.0", "zod":"^4.3.5"
+  },
+  "devDependencies": {
+    "@types/chrome":"^0.1.36","@types/node":"^22.19.0","@types/react":"^19.2.0","@types/react-dom":"^19.2.0",
+    "@tailwindcss/vite":"^4.2.0","tailwindcss":"^4.2.0","typescript":"~5.9.3","vite":"^7.3.1","playwright":"^1.58.0","tsx":"^4.21.0","prettier":"^3.8.0"
+  }
+}
+

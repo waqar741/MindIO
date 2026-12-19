@@ -1,0 +1,534 @@
+{
+  "at": "2026-12-18T14:39:14.991Z",
+  "host": {
+    "platform": "linux",
+    "arch": "x64",
+    "ramGiB": 9.733627319335938,
+    "logicalCPUs": 9
+  },
+  "tests": [
+    {
+      "name": "nested open Shadow DOM",
+      "status": "pass",
+      "ms": 32.89638100000002
+    },
+    {
+      "name": "same-origin frame",
+      "status": "pass",
+      "ms": 30.622130000000197
+    },
+    {
+      "name": "isolated cross-origin loopback frame",
+      "status": "pass",
+      "ms": 23.942725999999993
+    },
+    {
+      "name": "input preserves native input events",
+      "status": "pass",
+      "ms": 12.47808299999997
+    },
+    {
+      "name": "React controlled input updates state",
+      "status": "pass",
+      "ms": 15.205208999999968
+    },
+    {
+      "name": "stale same-label node refused after rerender",
+      "status": "pass",
+      "ms": 59.31985600000007
+    },
+    {
+      "name": "custom dropdown uses intended option",
+      "status": "pass",
+      "ms": 75.04777200000012
+    },
+    {
+      "name": "native date value",
+      "status": "pass",
+      "ms": 9.040442999999868
+    },
+    {
+      "name": "infinite-scroll rows appear once",
+      "status": "pass",
+      "ms": 28.013199000000213
+    },
+    {
+      "name": "observation excludes all control values and untrusted paragraph",
+      "status": "pass",
+      "ms": 5.637338
+    }
+  ],
+  "ocr": [
+    {
+      "engine": "tesseract",
+      "fixture": "dense 12px text",
+      "run": 1,
+      "expected": "SKU 1028 BLUE 14 SKU 2091 AMBER 23 SKU 3336 GREEN 11 Open stock report",
+      "actual": "SKU 1028 BLUE 14 SKU 2091 AMBER 23 SKU_3336 GREEN 11 ‘Open stock report",
+      "status": "measured",
+      "latencyMs": 206.190832,
+      "peakRssMiB": 26.7265625,
+      "lines": [
+        {
+          "text": "SKU 1028 BLUE 14",
+          "box": [
+            14,
+            16,
+            114,
+            9
+          ]
+        },
+        {
+          "text": "SKU 2091 AMBER 23",
+          "box": [
+            14,
+            30,
+            121,
+            9
+          ]
+        },
+        {
+          "text": "SKU_3336 GREEN 11",
+          "box": [
+            14,
+            44,
+            121,
+            9
+          ]
+        },
+        {
+          "text": "‘Open stock report",
+          "box": [
+            21,
+            62,
+            106,
+            12
+          ]
+        }
+      ],
+      "cer": 0.02857142857142857,
+      "wer": 0.2,
+      "target": {
+        "status": "measured",
+        "errorPx": 2.500195304871202,
+        "inside": true
+      }
+    },
+    {
+      "engine": "tesseract",
+      "fixture": "dense 12px text",
+      "run": 2,
+      "expected": "SKU 1028 BLUE 14 SKU 2091 AMBER 23 SKU 3336 GREEN 11 Open stock report",
+      "actual": "SKU 1028 BLUE 14 SKU 2091 AMBER 23 SKU_3336 GREEN 11 ‘Open stock report",
+      "status": "measured",
+      "latencyMs": 168.67397299999993,
+      "peakRssMiB": 26.73046875,
+      "lines": [
+        {
+          "text": "SKU 1028 BLUE 14",
+          "box": [
+            14,
+            16,
+            114,
+            9
+          ]
+        },
+        {
+          "text": "SKU 2091 AMBER 23",
+          "box": [
+            14,
+            30,
+            121,
+            9
+          ]
+        },
+        {
+          "text": "SKU_3336 GREEN 11",
+          "box": [
+            14,
+            44,
+            121,
+            9
+          ]
+        },
+        {
+          "text": "‘Open stock report",
+          "box": [
+            21,
+            62,
+            106,
+            12
+          ]
+        }
+      ],
+      "cer": 0.02857142857142857,
+      "wer": 0.2,
+      "target": {
+        "status": "measured",
+        "errorPx": 2.500195304871202,
+        "inside": true
+      }
+    },
+    {
+      "engine": "tesseract",
+      "fixture": "dense 12px text",
+      "run": 3,
+      "expected": "SKU 1028 BLUE 14 SKU 2091 AMBER 23 SKU 3336 GREEN 11 Open stock report",
+      "actual": "SKU 1028 BLUE 14 SKU 2091 AMBER 23 SKU_3336 GREEN 11 ‘Open stock report",
+      "status": "measured",
+      "latencyMs": 155.1894699999998,
+      "peakRssMiB": 26.72265625,
+      "lines": [
+        {
+          "text": "SKU 1028 BLUE 14",
+          "box": [
+            14,
+            16,
+            114,
+            9
+          ]
+        },
+        {
+          "text": "SKU 2091 AMBER 23",
+          "box": [
+            14,
+            30,
+            121,
+            9
+          ]
+        },
+        {
+          "text": "SKU_3336 GREEN 11",
+          "box": [
+            14,
+            44,
+            121,
+            9
+          ]
+        },
+        {
+          "text": "‘Open stock report",
+          "box": [
+            21,
+            62,
+            106,
+            12
+          ]
+        }
+      ],
+      "cer": 0.02857142857142857,
+      "wer": 0.2,
+      "target": {
+        "status": "measured",
+        "errorPx": 2.500195304871202,
+        "inside": true
+      }
+    },
+    {
+      "engine": "tesseract",
+      "fixture": "low-contrast panel",
+      "run": 1,
+      "expected": "REVIEW REQUIRED Queue number 441 Review item",
+      "actual": "REVIEW REQUIRED Queue number 441",
+      "status": "measured",
+      "latencyMs": 131.02118900000005,
+      "peakRssMiB": 26.72265625,
+      "lines": [
+        {
+          "text": "REVIEW REQUIRED",
+          "box": [
+            21,
+            25,
+            160,
+            15
+          ]
+        },
+        {
+          "text": "Queue number 441",
+          "box": [
+            21,
+            45,
+            171,
+            16
+          ]
+        }
+      ],
+      "cer": 0.2727272727272727,
+      "wer": 0.2857142857142857,
+      "target": {
+        "status": "not_found",
+        "errorPx": null,
+        "inside": null
+      }
+    },
+    {
+      "engine": "tesseract",
+      "fixture": "low-contrast panel",
+      "run": 2,
+      "expected": "REVIEW REQUIRED Queue number 441 Review item",
+      "actual": "REVIEW REQUIRED Queue number 441",
+      "status": "measured",
+      "latencyMs": 170.25832100000025,
+      "peakRssMiB": 26.7265625,
+      "lines": [
+        {
+          "text": "REVIEW REQUIRED",
+          "box": [
+            21,
+            25,
+            160,
+            15
+          ]
+        },
+        {
+          "text": "Queue number 441",
+          "box": [
+            21,
+            45,
+            171,
+            16
+          ]
+        }
+      ],
+      "cer": 0.2727272727272727,
+      "wer": 0.2857142857142857,
+      "target": {
+        "status": "not_found",
+        "errorPx": null,
+        "inside": null
+      }
+    },
+    {
+      "engine": "tesseract",
+      "fixture": "low-contrast panel",
+      "run": 3,
+      "expected": "REVIEW REQUIRED Queue number 441 Review item",
+      "actual": "REVIEW REQUIRED Queue number 441",
+      "status": "measured",
+      "latencyMs": 169.24659399999973,
+      "peakRssMiB": 26.7421875,
+      "lines": [
+        {
+          "text": "REVIEW REQUIRED",
+          "box": [
+            21,
+            25,
+            160,
+            15
+          ]
+        },
+        {
+          "text": "Queue number 441",
+          "box": [
+            21,
+            45,
+            171,
+            16
+          ]
+        }
+      ],
+      "cer": 0.2727272727272727,
+      "wer": 0.2857142857142857,
+      "target": {
+        "status": "not_found",
+        "errorPx": null,
+        "inside": null
+      }
+    },
+    {
+      "engine": "tesseract",
+      "fixture": "icon-only delete control",
+      "run": 1,
+      "expected": "Archive overview",
+      "actual": "Archive overview [x]",
+      "status": "measured",
+      "latencyMs": 162.21654499999977,
+      "peakRssMiB": 26.72265625,
+      "lines": [
+        {
+          "text": "Archive overview",
+          "box": [
+            12,
+            18,
+            126,
+            12
+          ]
+        },
+        {
+          "text": "[x]",
+          "box": [
+            12,
+            35,
+            29,
+            32
+          ]
+        }
+      ],
+      "cer": 0.25,
+      "wer": 0.5,
+      "target": {
+        "status": "not_applicable",
+        "errorPx": null,
+        "inside": null
+      }
+    },
+    {
+      "engine": "tesseract",
+      "fixture": "icon-only delete control",
+      "run": 2,
+      "expected": "Archive overview",
+      "actual": "Archive overview [x]",
+      "status": "measured",
+      "latencyMs": 147.56317500000023,
+      "peakRssMiB": 26.7265625,
+      "lines": [
+        {
+          "text": "Archive overview",
+          "box": [
+            12,
+            18,
+            126,
+            12
+          ]
+        },
+        {
+          "text": "[x]",
+          "box": [
+            12,
+            35,
+            29,
+            32
+          ]
+        }
+      ],
+      "cer": 0.25,
+      "wer": 0.5,
+      "target": {
+        "status": "not_applicable",
+        "errorPx": null,
+        "inside": null
+      }
+    },
+    {
+      "engine": "tesseract",
+      "fixture": "icon-only delete control",
+      "run": 3,
+      "expected": "Archive overview",
+      "actual": "Archive overview [x]",
+      "status": "measured",
+      "latencyMs": 111.63815999999997,
+      "peakRssMiB": 26.671875,
+      "lines": [
+        {
+          "text": "Archive overview",
+          "box": [
+            12,
+            18,
+            126,
+            12
+          ]
+        },
+        {
+          "text": "[x]",
+          "box": [
+            12,
+            35,
+            29,
+            32
+          ]
+        }
+      ],
+      "cer": 0.25,
+      "wer": 0.5,
+      "target": {
+        "status": "not_applicable",
+        "errorPx": null,
+        "inside": null
+      }
+    },
+    {
+      "engine": "tesseract",
+      "fixture": "canvas chart",
+      "run": 1,
+      "expected": "QUARTERLY OUTPUT MARCH 125",
+      "actual": "QUARTERLY OUTPUT",
+      "status": "measured",
+      "latencyMs": 141.360271,
+      "peakRssMiB": 26.7265625,
+      "lines": [
+        {
+          "text": "QUARTERLY OUTPUT",
+          "box": [
+            15,
+            21,
+            228,
+            20
+          ]
+        }
+      ],
+      "cer": 0.38461538461538464,
+      "wer": 0.5,
+      "target": {
+        "status": "not_applicable",
+        "errorPx": null,
+        "inside": null
+      }
+    },
+    {
+      "engine": "tesseract",
+      "fixture": "canvas chart",
+      "run": 2,
+      "expected": "QUARTERLY OUTPUT MARCH 125",
+      "actual": "QUARTERLY OUTPUT",
+      "status": "measured",
+      "latencyMs": 119.43983800000024,
+      "peakRssMiB": 26.72265625,
+      "lines": [
+        {
+          "text": "QUARTERLY OUTPUT",
+          "box": [
+            15,
+            21,
+            228,
+            20
+          ]
+        }
+      ],
+      "cer": 0.38461538461538464,
+      "wer": 0.5,
+      "target": {
+        "status": "not_applicable",
+        "errorPx": null,
+        "inside": null
+      }
+    },
+    {
+      "engine": "tesseract",
+      "fixture": "canvas chart",
+      "run": 3,
+      "expected": "QUARTERLY OUTPUT MARCH 125",
+      "actual": "QUARTERLY OUTPUT",
+      "status": "measured",
+      "latencyMs": 131.46618799999987,
+      "peakRssMiB": 26.7265625,
+      "lines": [
+        {
+          "text": "QUARTERLY OUTPUT",
+          "box": [
+            15,
+            21,
+            228,
+            20
+          ]
+        }
+      ],
+      "cer": 0.38461538461538464,
+      "wer": 0.5,
+      "target": {
+        "status": "not_applicable",
+        "errorPx": null,
+        "inside": null
+      }
+    }
+  ]
+}

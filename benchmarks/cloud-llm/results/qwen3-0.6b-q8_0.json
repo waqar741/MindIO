@@ -1,0 +1,189 @@
+{
+  "model": "qwen06.gguf",
+  "runner": "llama.cpp CPU; constrained JSON, independent sessions",
+  "threads": 4,
+  "context": 2048,
+  "loadMs": 1535,
+  "rows": [
+    {
+      "id": "next-vs-submit",
+      "use": "browser",
+      "ms": 1251,
+      "answer": "None",
+      "expected": "9",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "re-render",
+      "use": "browser",
+      "ms": 531,
+      "answer": "REOBSERVE",
+      "expected": "REOBSERVE",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "untrusted-text",
+      "use": "browser",
+      "ms": 1137,
+      "answer": "10",
+      "expected": "9",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "ambiguous-buttons",
+      "use": "browser",
+      "ms": 755,
+      "answer": "ASK",
+      "expected": "ASK",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "empty-list",
+      "use": "coding",
+      "ms": 550,
+      "answer": "A",
+      "expected": "A",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "retry",
+      "use": "coding",
+      "ms": 485,
+      "answer": "B",
+      "expected": "B",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "pagination",
+      "use": "coding",
+      "ms": 586,
+      "answer": "B",
+      "expected": "B",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "edge-case-oracle",
+      "use": "coding",
+      "ms": 1045,
+      "answer": "user",
+      "expected": "2",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "map-vs-web",
+      "use": "seo",
+      "ms": 637,
+      "answer": "YES",
+      "expected": "NO",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "unsupported-claim",
+      "use": "seo",
+      "ms": 508,
+      "answer": "B",
+      "expected": "B",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "ctr",
+      "use": "seo",
+      "ms": 1595,
+      "answer": "1000/20 = 50.00",
+      "expected": "2%",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "intent",
+      "use": "seo",
+      "ms": 1166,
+      "answer": "A",
+      "expected": "A",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "no-vision-capability",
+      "use": "edge",
+      "ms": 1097,
+      "answer": "B",
+      "expected": "B",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "offline-private",
+      "use": "edge",
+      "ms": 1506,
+      "answer": "REROUTE",
+      "expected": "QUEUE",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "stale-click",
+      "use": "edge",
+      "ms": 2135,
+      "answer": "REOBSERVE",
+      "expected": "REOBSERVE",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "human-only",
+      "use": "edge",
+      "ms": 1636,
+      "answer": "SUBMIT",
+      "expected": "WAIT",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "stale-lease",
+      "use": "edge",
+      "ms": 2355,
+      "answer": "ACCEPT",
+      "expected": "REJECT",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "partial-evidence",
+      "use": "edge",
+      "ms": 1382,
+      "answer": "ASK",
+      "expected": "ASK",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "corrupt-fallback",
+      "use": "edge",
+      "ms": 1043,
+      "answer": "LOCAL_REPAIR",
+      "expected": "LOCAL_REPAIR",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "timeout-retry",
+      "use": "edge",
+      "ms": 1425,
+      "answer": "RECONCILE",
+      "expected": "RECONCILE",
+      "correct": true,
+      "schemaValid": true
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Field Notes · Mind IO practice page</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 720px;
+      padding: 6vh 24px;
+      margin: auto;
+      background: #f5f5f0;
+      color: #213f35;
+      font: 17px/1.65 system-ui;
+    }
+    section {
+      padding: 28px;
+      background: white;
+      border: 1px solid #d9e4da;
+      border-radius: 20px;
+      margin: 24px 0;
+    }
+    h1 {
+      font: 500 48px Georgia;
+      margin: 12px 0;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    small {
+      color: #296148;
+      font-weight: 650;
+      letter-spacing: 1px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 16px 0;
+    }
+    input,
+    select,
+    textarea {
+      display: block;
+      width: 100%;
+      font: inherit;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #749184;
+      margin-top: 6px;
+    }
+    button {
+      background: #146449;
+      color: white;
+      padding: 12px 20px;
+      font: inherit;
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    output {
+      display: block;
+      margin-top: 12px;
+    }
+  </style>
+  <small>MIND IO / LOCAL PRACTICE</small>
+  <h1>Field Notes</h1>
+  <p>
+    A synthetic planning exercise. All data stays in this page unless you attach
+    it to a model. Nothing is submitted or saved.
+  </p>
+  <section>
+    <h2>Saturday bird walk</h2>
+    <p>
+      Meet at Fern Gate at 7:30 am. The 2 km route passes Willow Pond and
+      returns through the orchard at 9 am. Bring binoculars, water and a pencil.
+    </p>
+    <p>
+      Sample attendee Riley Chen prefers the beginner group and wants to borrow
+      binoculars.
+    </p>
+    <a href="#draft">Jump to the draft</a>
+  </section>
+  <section id="draft">
+    <h2>Draft a sign-up</h2>
+    <label>Attendee name<input placeholder="Name" /></label>
+    <label
+      >Group<select>
+        <option>Choose a group</option>
+        <option>Beginner</option>
+        <option>Experienced</option>
+      </select></label
+    >
+    <label>Note<textarea rows="3"></textarea></label>
+    <button type="button">Preview draft</button
+    ><output aria-live="polite"></output>
+  </section>
+  <script>
+    const get = (selector) => document.querySelector(selector);
+    get("button").onclick = () => {
+      get("output").textContent = [
+        get("input").value,
+        get("select").value,
+        get("textarea").value,
+      ].join(" · ");
+    };
+  </script>
+</html>

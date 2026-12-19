@@ -1,0 +1,19 @@
+{
+  "name": "mind-io-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  }
+}

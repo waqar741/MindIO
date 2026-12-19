@@ -1,0 +1,34 @@
+
+> mind-io@0.2.0 test
+> node --test apps/dashboard/tests/demo.test.mjs packages/router/scheduler.test.mjs packages/transport/transport.test.mjs apps/chrome-extension/tests/*.test.mjs
+
+✔ manifest has only temporary page access and no external connections (8.089805ms)
+✔ restricted schemes and Chrome store are rejected before injection (0.531941ms)
+✔ unsupported actions fail before touching a document (0.555886ms)
+✔ inspection returns aggregate control types without reading sensitive fields (0.707098ms)
+✔ blank or over-limit prompt is rejected (1.637024ms)
+✔ OCR routing demo has two steps and explicit synthetic completion (1.029842ms)
+✔ pinned offline scenario stays queued (0.165943ms)
+✔ deterministic tie across shuffled eligible workers (2.366324ms)
+✔ local-only never routes remote, even when its model is warmer (0.374991ms)
+✔ local-only pinned remote conflict abstains, not fallback (0.153435ms)
+✔ pinned busy device queues; auto routes to the second allowed worker (0.280441ms)
+✔ expired and future heartbeats do not route; boundary is inclusive (0.228987ms)
+✔ workers do not cross workspace or use revoked, unpaired or standalone identities (0.263697ms)
+✔ no remote routing on wrong capability, inadequate context, missing or corrupt model (0.207305ms)
+✔ RAM, thermal and admission slot gates apply before scoring (0.182288ms)
+✔ approved model priority beats cache; cache beats latency for same digest (0.268915ms)
+✔ uses fallback model only if approved, no external provider on any result (0.345848ms)
+✔ invalid trust/policy fields fail closed and duplicate identities abstain (0.188146ms)
+✔ clock is explicit and fail-closed; measured latency wins over unknown latency (0.207534ms)
+✔ loopback dispatcher streams multiple sequential jobs over one connection (15.168974ms)
+✔ rejects unsupported payloads and concurrent work without poll loops (5.68512ms)
+✔ disconnect rejects the active attempt; no implicit retry (2.850695ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.037098

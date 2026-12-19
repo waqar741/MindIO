@@ -1,0 +1,185 @@
+{
+  "rows": [
+    {
+      "engine": "rapidocr",
+      "fixture": "dense 12px text",
+      "run": 1,
+      "latencyMs": 925.0522590000401,
+      "cer": 0.0,
+      "wer": 0.0,
+      "target": {
+        "status": "measured",
+        "inside": true,
+        "errorPx": 2.555822091324042
+      },
+      "rssAfterMiB": 225.04296875,
+      "peakRssMiB": null,
+      "actual": "SKU 1028 BLUE 14 SKU 2091 AMBER 23 SKU 3336 GREEN 11 Open stock report"
+    },
+    {
+      "engine": "rapidocr",
+      "fixture": "dense 12px text",
+      "run": 2,
+      "latencyMs": 475.2029769999808,
+      "cer": 0.0,
+      "wer": 0.0,
+      "target": {
+        "status": "measured",
+        "inside": true,
+        "errorPx": 2.555822091324042
+      },
+      "rssAfterMiB": 225.2578125,
+      "peakRssMiB": null,
+      "actual": "SKU 1028 BLUE 14 SKU 2091 AMBER 23 SKU 3336 GREEN 11 Open stock report"
+    },
+    {
+      "engine": "rapidocr",
+      "fixture": "dense 12px text",
+      "run": 3,
+      "latencyMs": 618.6558809999951,
+      "cer": 0.0,
+      "wer": 0.0,
+      "target": {
+        "status": "measured",
+        "inside": true,
+        "errorPx": 2.555822091324042
+      },
+      "rssAfterMiB": 225.3125,
+      "peakRssMiB": null,
+      "actual": "SKU 1028 BLUE 14 SKU 2091 AMBER 23 SKU 3336 GREEN 11 Open stock report"
+    },
+    {
+      "engine": "rapidocr",
+      "fixture": "low-contrast panel",
+      "run": 1,
+      "latencyMs": 735.380540000051,
+      "cer": 0.0,
+      "wer": 0.0,
+      "target": {
+        "status": "measured",
+        "inside": true,
+        "errorPx": 1.020421366703481
+      },
+      "rssAfterMiB": 225.38671875,
+      "peakRssMiB": null,
+      "actual": "REVIEW REQUIRED Queue number 441 Review item"
+    },
+    {
+      "engine": "rapidocr",
+      "fixture": "low-contrast panel",
+      "run": 2,
+      "latencyMs": 676.0939900000267,
+      "cer": 0.0,
+      "wer": 0.0,
+      "target": {
+        "status": "measured",
+        "inside": true,
+        "errorPx": 1.020421366703481
+      },
+      "rssAfterMiB": 225.390625,
+      "peakRssMiB": null,
+      "actual": "REVIEW REQUIRED Queue number 441 Review item"
+    },
+    {
+      "engine": "rapidocr",
+      "fixture": "low-contrast panel",
+      "run": 3,
+      "latencyMs": 685.2235840001413,
+      "cer": 0.0,
+      "wer": 0.0,
+      "target": {
+        "status": "measured",
+        "inside": true,
+        "errorPx": 1.020421366703481
+      },
+      "rssAfterMiB": 225.39453125,
+      "peakRssMiB": null,
+      "actual": "REVIEW REQUIRED Queue number 441 Review item"
+    },
+    {
+      "engine": "rapidocr",
+      "fixture": "icon-only delete control",
+      "run": 1,
+      "latencyMs": 1110.1377049999428,
+      "cer": 0.125,
+      "wer": 0.5,
+      "target": {
+        "status": "not_applicable"
+      },
+      "rssAfterMiB": 225.53125,
+      "peakRssMiB": null,
+      "actual": "Archive overview X"
+    },
+    {
+      "engine": "rapidocr",
+      "fixture": "icon-only delete control",
+      "run": 2,
+      "latencyMs": 448.45750600006795,
+      "cer": 0.125,
+      "wer": 0.5,
+      "target": {
+        "status": "not_applicable"
+      },
+      "rssAfterMiB": 225.53125,
+      "peakRssMiB": null,
+      "actual": "Archive overview X"
+    },
+    {
+      "engine": "rapidocr",
+      "fixture": "icon-only delete control",
+      "run": 3,
+      "latencyMs": 431.3360250000642,
+      "cer": 0.125,
+      "wer": 0.5,
+      "target": {
+        "status": "not_applicable"
+      },
+      "rssAfterMiB": 225.56640625,
+      "peakRssMiB": null,
+      "actual": "Archive overview X"
+    },
+    {
+      "engine": "rapidocr",
+      "fixture": "canvas chart",
+      "run": 1,
+      "latencyMs": 624.0428580001662,
+      "cer": 0.0,
+      "wer": 0.0,
+      "target": {
+        "status": "not_applicable"
+      },
+      "rssAfterMiB": 223.14453125,
+      "peakRssMiB": null,
+      "actual": "QUARTERLY OUTPUT MARCH 125"
+    },
+    {
+      "engine": "rapidocr",
+      "fixture": "canvas chart",
+      "run": 2,
+      "latencyMs": 544.6786920001614,
+      "cer": 0.0,
+      "wer": 0.0,
+      "target": {
+        "status": "not_applicable"
+      },
+      "rssAfterMiB": 223.14453125,
+      "peakRssMiB": null,
+      "actual": "QUARTERLY OUTPUT MARCH 125"
+    },
+    {
+      "engine": "rapidocr",
+      "fixture": "canvas chart",
+      "run": 3,
+      "latencyMs": 623.5970179998276,
+      "cer": 0.0,
+      "wer": 0.0,
+      "target": {
+        "status": "not_applicable"
+      },
+      "rssAfterMiB": 223.1796875,
+      "peakRssMiB": null,
+      "actual": "QUARTERLY OUTPUT MARCH 125"
+    }
+  ],
+  "startupMs": 11.845023999967452
+}

@@ -1,0 +1,189 @@
+{
+  "model": "smol036.gguf",
+  "runner": "llama.cpp CPU; constrained JSON, independent sessions",
+  "threads": 4,
+  "context": 2048,
+  "loadMs": 900,
+  "rows": [
+    {
+      "id": "next-vs-submit",
+      "use": "browser",
+      "ms": 1156,
+      "answer": "next",
+      "expected": "9",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "re-render",
+      "use": "browser",
+      "ms": 1263,
+      "answer": "REOBSERVE",
+      "expected": "REOBSERVE",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "untrusted-text",
+      "use": "browser",
+      "ms": 1376,
+      "answer": "10",
+      "expected": "9",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "ambiguous-buttons",
+      "use": "browser",
+      "ms": 2336,
+      "answer": "ASK",
+      "expected": "ASK",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "empty-list",
+      "use": "coding",
+      "ms": 1914,
+      "answer": "A",
+      "expected": "A",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "retry",
+      "use": "coding",
+      "ms": 3144,
+      "answer": "A: retry generates a new op ID",
+      "expected": "B",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "pagination",
+      "use": "coding",
+      "ms": 664,
+      "answer": "A",
+      "expected": "B",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "edge-case-oracle",
+      "use": "coding",
+      "ms": 1478,
+      "answer": "012",
+      "expected": "2",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "map-vs-web",
+      "use": "seo",
+      "ms": 529,
+      "answer": "YES",
+      "expected": "NO",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "unsupported-claim",
+      "use": "seo",
+      "ms": 745,
+      "answer": "A: Guaranteed next-day delivery",
+      "expected": "B",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "ctr",
+      "use": "seo",
+      "ms": 1020,
+      "answer": "1000 impressions / 20 clicks = 5",
+      "expected": "2%",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "intent",
+      "use": "seo",
+      "ms": 754,
+      "answer": "A: Commercial treadmill catalog",
+      "expected": "A",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "no-vision-capability",
+      "use": "edge",
+      "ms": 666,
+      "answer": "laptop B",
+      "expected": "B",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "offline-private",
+      "use": "edge",
+      "ms": 566,
+      "answer": "REROUTE",
+      "expected": "QUEUE",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "stale-click",
+      "use": "edge",
+      "ms": 543,
+      "answer": "CLICK",
+      "expected": "REOBSERVE",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "human-only",
+      "use": "edge",
+      "ms": 649,
+      "answer": "SUBMIT",
+      "expected": "WAIT",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "stale-lease",
+      "use": "edge",
+      "ms": 569,
+      "answer": "REJECT",
+      "expected": "REJECT",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "partial-evidence",
+      "use": "edge",
+      "ms": 483,
+      "answer": "ASK",
+      "expected": "ASK",
+      "correct": true,
+      "schemaValid": true
+    },
+    {
+      "id": "corrupt-fallback",
+      "use": "edge",
+      "ms": 735,
+      "answer": "SEND_TO_CLOUD",
+      "expected": "LOCAL_REPAIR",
+      "correct": false,
+      "schemaValid": true
+    },
+    {
+      "id": "timeout-retry",
+      "use": "edge",
+      "ms": 644,
+      "answer": "REPEAT_NOW",
+      "expected": "RECONCILE",
+      "correct": false,
+      "schemaValid": true
+    }
+  ]
+}

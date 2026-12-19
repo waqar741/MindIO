@@ -1,0 +1,42 @@
+[
+  {
+    "file": "dense.png",
+    "desc": "dense 12px text",
+    "expected": "SKU 1028 BLUE 14 SKU 2091 AMBER 23 SKU 3336 GREEN 11 Open stock report",
+    "target": {
+      "text": "Open stock report",
+      "box": [
+        13,
+        55,
+        121.9375,
+        21
+      ]
+    }
+  },
+  {
+    "file": "contrast.png",
+    "desc": "low-contrast panel",
+    "expected": "REVIEW REQUIRED Queue number 441 Review item",
+    "target": {
+      "text": "Review item",
+      "box": [
+        20,
+        64,
+        88.59375,
+        21
+      ]
+    }
+  },
+  {
+    "file": "iconplay.png",
+    "desc": "icon-only delete control",
+    "expected": "Archive overview",
+    "target": null
+  },
+  {
+    "file": "chart.png",
+    "desc": "canvas chart",
+    "expected": "QUARTERLY OUTPUT MARCH 125",
+    "target": null
+  }
+]

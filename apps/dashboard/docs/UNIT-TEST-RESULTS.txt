@@ -1,0 +1,30 @@
+
+> worker-mesh-dashboard@0.1.0 test
+> node --test tests/*.test.mjs packages/router/*.test.mjs packages/transport/*.test.mjs
+
+✔ deterministic tie across shuffled eligible workers (5.710869ms)
+✔ local-only never routes remote, even when its model is warmer (0.528135ms)
+✔ local-only pinned remote conflict abstains, not fallback (0.182378ms)
+✔ pinned busy device queues; auto routes to the second allowed worker (0.48327ms)
+✔ expired and future heartbeats do not route; boundary is inclusive (0.216318ms)
+✔ workers do not cross workspace or use revoked, unpaired or standalone identities (0.284068ms)
+✔ no remote routing on wrong capability, inadequate context, missing or corrupt model (0.371566ms)
+✔ RAM, thermal and admission slot gates apply before scoring (0.342303ms)
+✔ approved model priority beats cache; cache beats latency for same digest (0.296125ms)
+✔ uses fallback model only if approved, no external provider on any result (0.301573ms)
+✔ invalid trust/policy fields fail closed and duplicate identities abstain (0.190009ms)
+✔ clock is explicit and fail-closed; measured latency wins over unknown latency (0.264579ms)
+✔ loopback dispatcher streams multiple sequential jobs over one connection (18.434659ms)
+✔ rejects unsupported payloads and concurrent work without poll loops (6.715384ms)
+✔ disconnect rejects the active attempt; no implicit retry (3.007598ms)
+✔ blank or over-limit prompt is rejected (1.074409ms)
+✔ OCR routing demo has two steps and explicit synthetic completion (0.77635ms)
+✔ pinned offline scenario stays queued (0.184561ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 255.691236

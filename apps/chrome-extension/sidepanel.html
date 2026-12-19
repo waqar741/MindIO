@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mind IO</title>
+<link rel="stylesheet" href="sidepanel.css">
+<script type="module" src="sidepanel.mjs"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">M</span>
+    <div>
+      <h1>Mind IO</h1>
+      <p class="subtitle">Local browser companion</p>
+    </div>
+  </div>
+  <span id="connPill" class="pill offline">Offline</span>
+</header>
+
+<details id="connectBox" class="panel" open>
+  <summary>Local coordinator (127.0.0.1:4317)</summary>
+  <div class="connect-row">
+    <input id="tokenInput" type="password" placeholder="Paste coordinator token" autocomplete="off" spellcheck="false">
+    <button id="connectBtn" type="button" class="primary">Connect</button>
+  </div>
+  <p class="hint">Run <code>node packages/daemon/server.mjs --model phi3:latest</code> (or <code>--fake</code>) and paste its token. Kept in memory only.</p>
+</details>
+
+<section class="panel tools" aria-label="Tab tools">
+  <div class="tool-grid">
+    <button id="inspect" type="button">Inspect</button>
+    <button id="highlight" type="button">Highlight #</button>
+    <button id="readText" type="button">Read text</button>
+    <button id="clear" type="button" class="subtle">Clear</button>
+  </div>
+  <div class="tab-ctrl-row">
+    <button id="newTabBtn" type="button" class="subtle">+ New tab</button>
+    <button id="closeTabBtn" type="button" class="subtle">Close current tab</button>
+  </div>
+  <p id="status" role="status" aria-live="polite">Click the M toolbar icon on a web page to allow access.</p>
+  <dl id="summary" hidden></dl>
+</section>
+
+<main id="chatLog" class="chat-log" aria-label="Chat messages">
+  <div class="msg assistant">
+    <p>Ready to chat with your local model. Use <strong>Highlight #</strong> to number page fields, check <strong>Attach fields</strong> below, and ask me what to draft. You always approve before anything is filled.</p>
+  </div>
+</main>
+
+<footer class="composer">
+  <div class="attach-row">
+    <label><input id="attachControls" type="checkbox"> Attach fields <span id="controlsBadge" class="tiny"></span></label>
+    <label><input id="attachText" type="checkbox"> Attach text <span id="textBadge" class="tiny"></span></label>
+  </div>
+  <div class="input-row">
+    <textarea id="promptInput" rows="2" placeholder="Ask Mind IO or say what to draft into #fields…"></textarea>
+  </div>
+  <div class="send-row">
+    <button id="stopBtn" type="button" class="danger" disabled>Stop</button>
+    <button id="sendBtn" type="button" class="primary">Send</button>
+  </div>
+</footer>
+</body>
+</html>
