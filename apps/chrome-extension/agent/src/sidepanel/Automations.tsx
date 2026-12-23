@@ -1,8 +1,17 @@
 import { useEffect, useState } from "react";
-import { Circle, FileText, Play, Trash2, ChevronLeft } from "lucide-react";
+import {
+  Circle,
+  Clock,
+  FileText,
+  Play,
+  Trash2,
+  ChevronLeft,
+} from "lucide-react";
 import type { ChatFile, Recipe } from "../shared/types";
 import { inputs, sentence, withInputs } from "../tools/recipe";
 import { readRows } from "../tools/form";
+import { dropPlan, plans } from "../shared/plan";
+import { Schedule } from "./Schedule";
 export async function recipes() {
   const all = await chrome.storage.local.get(null);
   return Object.entries(all)
@@ -31,8 +40,12 @@ export function Automations({
   const [list, load] = useState<Recipe[]>([]),
     [open, show] = useState<Recipe>(),
     [values, set] = useState<Record<string, string>>({}),
+    [timed, mark] = useState<string[]>([]),
     [sure, ask] = useState(false);
-  const refresh = () => recipes().then(load);
+  const refresh = () => {
+    void plans().then((p) => mark(p.map((x) => x.id)));
+    return recipes().then(load);
+  };
   useEffect(() => void refresh(), []);
   if (open) {
     const fields = inputs(open);
@@ -43,7 +56,10 @@ export function Automations({
         <div className="row heading">
           <button
             aria-label="Back to automations"
-            onClick={() => show(undefined)}
+            onClick={() => {
+              show(undefined);
+              void refresh();
+            }}
           >
             <ChevronLeft />
           </button>
@@ -97,6 +113,7 @@ export function Automations({
             className="secondaryButton destructive"
             onClick={async () => {
               if (!sure) return ask(true);
+              await dropPlan(open.id);
               await chrome.storage.local.remove("recipe:" + open.id);
               ask(false);
               show(undefined);
@@ -107,6 +124,7 @@ export function Automations({
             {sure ? "Delete for good" : "Delete"}
           </button>
         </div>
+        <Schedule recipe={open} />
       </div>
     );
   }
@@ -128,7 +146,7 @@ export function Automations({
             show(r);
           }}
         >
-          <Play />
+          {timed.includes(r.id) ? <Clock /> : <Play />}
           <span className="truncate">{r.name}</span>
           <small>{new URL(r.url).host}</small>
         </button>

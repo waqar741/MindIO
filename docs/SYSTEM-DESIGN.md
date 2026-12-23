@@ -1,4 +1,4 @@
-# Mind IO agent: system design (0.7.0)
+# Mind IO agent: system design (0.8.0)
 
 This describes the Chrome extension in `apps/chrome-extension/agent`. For the local worker and dashboard, see [ARCHITECTURE.md](ARCHITECTURE.md). For what is planned and measured, see [PLAN-FORM-AGENT.md](PLAN-FORM-AGENT.md).
 
@@ -72,6 +72,7 @@ Two exceptions follow from your own words. “Fill this form **and send it**” 
 | Conversations | Local storage | As long as there is room, or the days you choose | Oldest go first at 75% of 10 MB |
 | Learned form matches | Local storage, by site | Label and detail **names** only, never values | 100 sites, 200 fields each |
 | Automations | Local storage | Until you delete them | Includes typed text you can change |
+| Schedules | Local storage and Chrome alarms | Until you turn them off | One for each automation |
 | Saved details, API keys | Local storage | Until you delete them | Details are not encrypted. Keys can be, with a passphrase |
 
 **RAM on a 16 GB computer.** Only one model stays loaded. Changing the model unloads the old one. The panel warns before a run if the free memory looks too small for the model. An idle model unloads after 30 minutes. While Autopilot works, the computer is kept from sleeping.
@@ -104,6 +105,10 @@ Two exceptions follow from your own words. “Fill this form **and send it**” 
 | Computer offline | Says so and suggests a local model |
 | Free limit reached | Moves to the next service or says when to try again |
 | Tab closed | Task stops |
+| Scheduled job is due | Runs in its own background tab, on Autopilot rules. The tab closes if all went well |
+| Scheduled job over an hour late | Skipped and noted, so old work never runs by surprise |
+| Earlier scheduled run still needs you | The next one is skipped. The toolbar icon shows “!” |
+| Scheduled job fails | The next time was already set, so the schedule goes on |
 | Storage full | Oldest conversations removed, then saved again |
 
 ## Known limits
@@ -114,4 +119,4 @@ Two exceptions follow from your own words. “Fill this form **and send it**” 
 - A button with a harmless name can still do harm. Try a new site at “Ask at each step” first.
 - Some sites, Meta included, limit automated use of their pages. Check the rules of an account you depend on. Meta’s Marketing API is the supported way to run ads in bulk.
 - The SEO check covers the page itself. It cannot see rankings, backlinks or search volume.
-- Jobs cannot start on a timer yet, and only run while Chrome is open.
+- Scheduled jobs run only while Chrome is open and the computer is awake. Only saved automations can be scheduled, with their recorded values and not a CSV.

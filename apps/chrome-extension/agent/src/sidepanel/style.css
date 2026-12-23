@@ -1618,3 +1618,27 @@ dialog:is(.autopilot, .automations, .askai) .layer {
 .memoryRow .entry span {
   display: block;
 }
+.automation select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.automation label.row {
+  display: flex;
+}
+.automation label.row input {
+  width: auto;
+  margin: 0;
+}
+.automation details {
+  margin: 10px 0;
+}
+.automation details button {
+  margin-top: 10px;
+}
+.automation .heading {
+  justify-content: flex-start;
+}
+.automation details small[role="status"] {
+  margin-top: 8px;
+}

@@ -99,6 +99,8 @@ export type Task = {
   trace?: Move[];
   record?: boolean;
   recipe?: Recipe;
+  // The schedule that started this run.
+  plan?: string;
   batch?: Batch;
   // The next step of a saved automation, so a pause never repeats one.
   step?: number;

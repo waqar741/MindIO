@@ -2,7 +2,7 @@
  "manifest_version":3,
  "minimum_chrome_version":"120",
  "name":"Mind IO",
- "version":"0.7.0",
+ "version":"0.8.0",
  "description":"Fill forms, check SEO and automate tabs you attach. Use a local model or an API you choose.",
  "permissions":["sidePanel","activeTab","scripting","storage","debugger","alarms","tabGroups","power","system.memory"],
  "optional_host_permissions":["https://*/*","http://*/*"],

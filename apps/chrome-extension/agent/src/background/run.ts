@@ -76,6 +76,8 @@ export async function finish(t: Task) {
 function badge(t: Task, text: string) {
   if (t.chat || !t.config.auto) return;
   void chrome.action.setBadgeText({ tabId: t.tab, text }).catch(() => {});
+  // Its tab is in the background, so show it everywhere.
+  if (t.plan && text === "!") void chrome.action.setBadgeText({ text });
 }
 let awake = 0;
 function keepAwake(on: boolean) {
@@ -329,10 +331,13 @@ export class Run {
     t.note = note;
     t.status = "Waiting";
     badge(t, "!");
+    // Waiting for a person must not keep the computer awake all night.
+    if (t.config.auto) keepAwake(false);
     const ok = await new Promise<boolean>((resolve) => {
       this.resolve = resolve;
       void save(t);
     });
+    if (t.config.auto) keepAwake(true);
     this.resolve = undefined;
     t.approval = undefined;
     // Time spent waiting for a person does not count.

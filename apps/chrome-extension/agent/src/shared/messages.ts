@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { baseFor, remote } from "../providers/registry";
 import { languages } from "./types";
-const config = z
+export const config = z
   .strictObject({
     provider: z.string().max(40),
     language: z.enum(languages).default("English"),

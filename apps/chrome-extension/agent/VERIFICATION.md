@@ -1,4 +1,20 @@
-# Mind IO 0.7.0 verification
+# Mind IO 0.8.0 verification
+
+Same cloud container and day as 0.7.0 below. This version adds scheduled automations.
+
+| Check | Result |
+| --- | --- |
+| Repository root unit tests | 34 passed |
+| Agent unit tests | 66 passed |
+| Browser suites | 61 checks passed: release 2, panel 1, transfer 7, form 4, Autopilot 15, services 3, schedule 3, general 26 |
+
+`tests/schedule.mjs` drives Chrome directly, because Playwright makes every tab act as if it were in front. The page reported that it was hidden and that the click was trusted. The user's own tab stayed in front. Clicks in a hidden tab were slow at first, so the test job took about 9 s. It now takes about 3.5 s. The suite also covers a missed run and a run that waits for a person.
+
+![Schedule](schedule.png)
+
+**Not tested:** Windows, live websites, real online services, sleep and wake, and a schedule left running for days. The real local model was not run again, because its code did not change.
+
+## Mind IO 0.7.0 verification
 
 Linux cloud container, 23 December 2026. 4 virtual CPUs, 16 GB RAM, no graphics card, Node 22.24.0, Ollama 0.40.25, preinstalled Chromium selected in a temporary copy of the browser tests. All pages, people and keys are synthetic.
 

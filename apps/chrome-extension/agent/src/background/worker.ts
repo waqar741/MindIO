@@ -4,6 +4,7 @@ import { Run, runs, save, finish } from "./run";
 import { cleanup } from "./tabs";
 import { inject } from "./control";
 import { addMove } from "./recipe";
+import { armAll, runPlan } from "./plan";
 import { message } from "../shared/messages";
 import { baseFor } from "../providers/registry";
 import { transferIntent } from "../tools/transfer";
@@ -13,6 +14,7 @@ import { formIntent } from "../tools/form";
 void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
 chrome.action.onClicked.addListener(({ id: tabId }) => {
   if (tabId === undefined) return;
+  void chrome.action.setBadgeText({ text: "" });
   // Send both calls while Chrome still has the toolbar gesture.
   const scoped = chrome.sidePanel.setOptions({
     tabId,
@@ -70,9 +72,16 @@ const ready = (async () => {
       await save(t);
     }
 })();
-chrome.alarms.onAlarm.addListener(() => {
+chrome.alarms.onAlarm.addListener(({ name, scheduledTime }) => {
+  if (name.startsWith("plan:")) {
+    void ready
+      .then(all)
+      .then((tasks) => runPlan(name.slice(5), scheduledTime, tasks));
+    return;
+  }
   for (const run of runs.values()) void save(run.t);
 });
+void armAll();
 void chrome.alarms.create("checkpoint", { periodInMinutes: 0.5 });
 const reserved = new Set<number>();
 async function handle(raw: unknown, s: chrome.runtime.MessageSender) {

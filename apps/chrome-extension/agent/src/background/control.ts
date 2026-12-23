@@ -176,6 +176,13 @@ export async function perform(
       });
       await chrome.debugger.sendCommand(target, "Page.enable");
     }
+    // Chrome holds back clicks in a hidden tab, so let it act as if in front.
+    if (attached && !(await chrome.tabs.get(t.tab)).active)
+      await chrome.debugger
+        .sendCommand(target, "Emulation.setFocusEmulationEnabled", {
+          enabled: true,
+        })
+        .catch(() => {});
     const p = await inject(t, "prepare", s, a, signal);
     if (!attached && a.action === "screenshot")
       throw new Guard(

@@ -423,6 +423,29 @@ try {
   await view.getByRole("button", { name: /New ad draft/ }).waitFor();
   await view.waitForTimeout(300);
   await view.screenshot({ path: "automations.png", animations: "disabled" });
+  // Give it a schedule, then check it is armed, shown and removable.
+  await view.getByRole("button", { name: /New ad draft/ }).click();
+  await view.getByText("Run by itself", { exact: true }).click();
+  await view.getByLabel("How often").selectOption("weekdays");
+  await view.getByLabel("Time", { exact: true }).fill("08:45");
+  await view.getByRole("button", { name: "Save schedule" }).click();
+  await view.getByText(/^Next: /).waitFor();
+  assert.ok(await view.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await view.getByText(/^Next: /).scrollIntoViewIfNeeded();
+  await view.waitForTimeout(200);
+  await view.screenshot({ path: "schedule.png", animations: "disabled" });
+  const timers = () =>
+    panel.evaluate(async () =>
+      (await chrome.alarms.getAll())
+        .filter((a) => a.name.startsWith("plan:"))
+        .map((a) => new Date(a.scheduledTime).toTimeString().slice(0, 5)),
+    );
+  assert.deepEqual(await timers(), ["08:45"]);
+  await view.getByLabel("How often").selectOption("");
+  await view.getByRole("button", { name: "Save schedule" }).click();
+  await view.getByText("It no longer runs by itself.").waitFor();
+  assert.deepEqual(await timers(), []);
+  console.log("PASS an automation can be given a schedule and taken off it");
   const recipe = await panel.evaluate(
     async () =>
       Object.entries(await chrome.storage.local.get(null)).find(([k]) =>
@@ -494,6 +517,7 @@ try {
   await view.getByText(/Draft from another AI/).waitFor();
   assert.equal(await k.tab.locator("#w").inputValue(), "");
   await view.getByRole("button", { name: /^Fill 2 fields$/ }).click();
+  await k.tab.waitForFunction(() => w.value); // The approval has arrived.
   await until(k.id, "Done");
   assert.deepEqual(await k.tab.evaluate(() => [n.value, w.value, v.value]), [
     "Asha Verma",
