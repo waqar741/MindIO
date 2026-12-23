@@ -11,7 +11,7 @@ node tests.mjs      # every page at 12 widths, the panel, keyboard, phone (needs
 
 ## Before it goes live
 
-1. Fill in `site.json`: publisher, email and country. Until then Privacy and Terms show a marked gap.
+1. Fill in `site.json`: publisher, email and country. Write `none` for the email if there is no public address, and `Everywhere` for the country if no single law is chosen. Until then Privacy and Terms show a marked gap.
 2. Set `SITE_URL`, for example `https://tykdo.com`. Without it the pages tell search engines not to list them. On Vercel the project's production address is used if `SITE_URL` is missing.
 3. Add the pictures, see below.
 4. Run `LIVE=1 SITE_URL=... node build.mjs && LIVE=1 node check.mjs`. It fails while a gap is left.

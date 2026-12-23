@@ -10,6 +10,9 @@ import { list, ready } from "./src/art.mjs";
 const here = import.meta.dirname;
 const out = join(here, "dist");
 const site = JSON.parse(await readFile(join(here, "site.json"), "utf8"));
+// "none" is a decision: the pages then say that there is no address yet.
+site.noEmail = site.email === "none";
+if (site.noEmail) site.email = "";
 const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 site.url = (process.env.SITE_URL || (vercel ? "https://" + vercel : "https://tykdo.example")).replace(/\/$/, "");
 site.live = process.env.LIVE === "1" || process.env.VERCEL_ENV === "production";
@@ -80,7 +83,7 @@ await save("site.webmanifest", JSON.stringify({ name: "Tykdo", short_name: "Tykd
 if (site.email) await save(".well-known/security.txt", `Contact: mailto:${site.email}\nExpires: 2027-12-22T00:00:00.000Z\nPreferred-Languages: en\nCanonical: ${site.url}/.well-known/security.txt\n`);
 const todo = [];
 if (site.url.endsWith(".example")) todo.push("SITE_URL is not set, so search engines are told not to list this build");
-for (const k of ["publisher", "email", "country"]) if (!site[k]) todo.push(`site.json: ${k} is empty. Privacy and Terms show a marked gap`);
+for (const k of ["publisher", "email", "country"]) if (!site[k] && !(k === "email" && site.noEmail)) todo.push(`site.json: ${k} is empty. Privacy and Terms show a marked gap`);
 const gaps = list.filter((a) => a.site !== false && a.id !== "share" && !ready(a.id)).map((a) => a.id);
 
 if (!["png", "webp", "jpg"].some((x) => existsSync(join(here, "../../brand/finished-images/share." + x)))) gaps.push("share");

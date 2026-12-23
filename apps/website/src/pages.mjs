@@ -176,7 +176,7 @@ ${band("safety")}
 export function support(site) {
   const contact = site.email
     ? `<p>Write to <a href="mailto:${site.email}">${site.email}</a>. Say which version you use, what you wrote and what happened. Leave out passwords, keys and private details.</p>`
-    : `<p>A contact address is added when Tykdo is released to the public.</p>`;
+    : `<p>There is no contact address yet. It will be shown here and on the privacy page as soon as there is one.</p>`;
   return `${head("Help with Tykdo", "Most problems have one of four causes: Ollama is not running or does not know the extension, the page was opened before Tykdo was loaded, a free limit is used up, or the website draws its fields in an unusual way. Find yours below.", picture("support", "side"))}
 <section class="part" id="ollama"><div class="pair"><div><h2>Ollama does not answer</h2></div><div class="text"><p><b>“Ollama is not running.”</b> Start the Ollama app and press Check Ollama again.</p><p><b>“Ollama does not know this extension yet.”</b> Tykdo shows an address that starts with chrome-extension. Allow it once:</p><ul class="plain"><li><b>Windows:</b> search for “environment variables”, add OLLAMA_ORIGINS with that address as its value, then quit and start Ollama.</li><li><b>macOS:</b> run <code>launchctl setenv OLLAMA_ORIGINS "the address"</code>, then quit and start Ollama.</li><li><b>Linux:</b> run <code>systemctl edit ollama</code>, add <code>Environment="OLLAMA_ORIGINS=the address"</code> under [Service] and restart it.</li></ul><p><b>It is very slow.</b> Close other large programs. The model needs about 4 GB of free memory. The first answer after a start or a pause can take a minute on a slow disk, because the model is loaded again.</p></div></div></section>
 <section class="part sheeted"><div class="pair"><div><h2>Common problems</h2></div>${faq([
@@ -186,7 +186,7 @@ export function support(site) {
     ["An automation pauses", "The page has probably changed. Do the shown step yourself and it goes on. If it happens each time, record the job again."],
     ["A timer did not run", "Chrome must be open and the computer awake. If the run was more than an hour late it was skipped, and the automation says so."],
   ])}</div></section>
-<section class="part"><div class="pair"><div><h2>Ask a person</h2></div><div class="text">${contact}<p>To report a security problem, use the same way and write “Security” first. Please give time for a fix before you make it public.</p></div></div></section>`;
+<section class="part"><div class="pair"><div><h2>Ask a person</h2></div><div class="text">${contact}${site.email ? "<p>To report a security problem, use the same way and write “Security” first. Please give time for a fix before you make it public.</p>" : ""}</div></div></section>`;
 }
 
 const plain = (h1, date, body) =>
@@ -203,7 +203,7 @@ export const privacy = (s) =>
 <h2>Chrome's rules</h2><p>The use of information received from Chrome's extension interfaces follows the <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use" rel="noopener">Chrome Web Store User Data Policy</a>, including the Limited Use requirements.</p>
 <h2>This website</h2><p>It sets no cookies and has no analytics. The example form works in your browser and sends nothing. The company that hosts the website may keep technical logs, such as IP address and time, to run and protect it.</p>
 <h2>Your choices</h2><p>Delete single conversations or everything under Settings. Removing Tykdo from Chrome deletes all it stored. For data at an AI service, ask that company.</p>
-<h2>Who is responsible</h2><p>${s.publisher || '<mark class="fillin">[Publisher name]</mark>'}${s.country && s.country !== "Everywhere" ? ", " + s.country : ""}. Contact: ${s.email ? `<a href="mailto:${s.email}">${s.email}</a>` : '<mark class="fillin">[Contact address]</mark>'}. If this page changes, the date at the top changes too.</p>`,
+<h2>Who is responsible</h2><p>${s.publisher || '<mark class="fillin">[Publisher name]</mark>'}${s.country && s.country !== "Everywhere" ? ", " + s.country : ""}.${s.noEmail ? " There is no contact address yet." : ` Contact: ${s.email ? `<a href="mailto:${s.email}">${s.email}</a>` : '<mark class="fillin">[Contact address]</mark>'}.`} If this page changes, the date at the top changes too.</p>`,
   );
 export const terms = (s) =>
   plain(
