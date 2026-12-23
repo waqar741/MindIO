@@ -21,8 +21,12 @@ jobs:
         run: node build.mjs && node check.mjs
         working-directory: apps/website
   extension:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: apps/chrome-extension/agent
@@ -44,6 +48,6 @@ jobs:
       - run: node package.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: tykdo
+          name: tykdo-${{ matrix.os }}
           path: apps/chrome-extension/agent/release/*.zip
           if-no-files-found: error
