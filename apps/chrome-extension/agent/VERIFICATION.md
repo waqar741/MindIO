@@ -8,6 +8,7 @@ Linux cloud container, 23 December 2026. 4 virtual CPUs, 16 GB RAM, no graphics 
 | Agent unit tests | 71 passed |
 | Browser suites, `npm run e2e` | 69 checks passed: release 2, first start 7, panel 1, transfer 7, form 4, Autopilot 16, services 3, schedule 3, general 26 |
 | Package, `npm run package` | 10 files, 230,658 bytes. A second build gives the same SHA-256 |
+| Windows Server on GitHub Actions, `windows-latest` | The same unit tests, 69 browser checks and website tests passed |
 
 **Real local model**, `qwen3:4b-instruct` in Ollama, `tests/local-jobs.mjs`. All eight jobs passed in three runs in a row. Times are with the model already loaded.
 
@@ -26,7 +27,7 @@ The first answer after starting Ollama took about 72 s, of which 63 s was loadin
 
 **Found with the real model and fixed in this version:** “Read this page and list the prices, dates and names” stopped with “Repeated action without progress” in 0.9.0. Questions about a page now take one look and one answer. An SEO draft failed when the model kept writing “best” although the page does not.
 
-**Not tested:** a real online AI key, live websites such as an ads manager or WordPress, a Windows computer with Ollama, and computer sleep during a timer.
+**Not tested:** a real online AI key, live websites such as an ads manager or WordPress, a Windows laptop with Ollama, and computer sleep during a timer.
 
 ## 0.8.0
 

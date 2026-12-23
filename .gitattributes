@@ -1,0 +1,8 @@
+# The same line endings on every system, so a package is the same everywhere.
+*.json text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.mjs text eol=lf
+*.svg text eol=lf
