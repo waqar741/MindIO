@@ -4,6 +4,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const wide = matchMedia("(min-width: 1000px)");
+document.documentElement.classList.add("js");
 $$("[data-year]").forEach((e) => (e.textContent = new Date().getFullYear()));
 
 // Menus close with Escape, a click outside, or after choosing a link.
@@ -30,6 +31,54 @@ document.addEventListener("keydown", (e) => {
   });
 });
 
+// A soft tab glides to the link under the pointer or the keyboard.
+function glide(box, links, then = () => {}) {
+  const bar = $(".glide", box);
+  const to = (e) => {
+    const a = e.target.closest?.(links);
+    if (!a) return;
+    const o = box.getBoundingClientRect();
+    const r = a.getBoundingClientRect();
+    if (!bar.classList.contains("on")) {
+      bar.style.transition = "opacity .2s";
+      requestAnimationFrame(() => requestAnimationFrame(() => (bar.style.transition = "")));
+    }
+    Object.assign(bar.style, { width: r.width + "px", height: r.height + "px", transform: `translate(${r.left - o.left}px, ${r.top - o.top}px)` });
+    bar.classList.add("on");
+    then(a);
+  };
+  box.addEventListener("pointerover", to);
+  box.addEventListener("focusin", to);
+  box.addEventListener("pointerleave", () => bar.classList.remove("on"));
+  box.addEventListener("focusout", () => bar.classList.remove("on"));
+}
+glide($(".wide"), ".tab");
+const shown = $$(".show .art");
+const jobLinks = $$(".jobs a");
+glide($(".jobs"), "a", (a) => shown.forEach((p, i) => p.classList.toggle("on", jobLinks[i] === a)));
+
+// The receipt in the footer counts what this page did, in this window only.
+const tally = {};
+const count = (k, n = 1) => {
+  tally[k] = (tally[k] ?? 0) + n;
+  const out = $(`[data-tally=${k}]`);
+  if (out) out.textContent = tally[k];
+};
+const paper = $("[data-paper]");
+const tear = $("[data-tear]");
+tear.hidden = false;
+tear.addEventListener("click", () => {
+  if (paper.classList.contains("torn")) return;
+  paper.classList.remove("fresh");
+  paper.classList.add("torn");
+  setTimeout(() => {
+    for (const k in tally) count(k, -tally[k]);
+    paper.classList.remove("torn");
+    paper.offsetWidth;
+    paper.classList.add("fresh");
+  }, calm.matches ? 0 : 760);
+});
+
 $$("[data-copy]").forEach((b) =>
   b.addEventListener("click", async () => {
     try {
@@ -45,6 +94,30 @@ $$("[data-copy]").forEach((b) =>
     }
   }),
 );
+// The list in the panel leads to the parts of the page.
+const tour = $(".tour");
+tour?.addEventListener("click", (e) => {
+  const a = e.target.closest("a");
+  if (!a) return;
+  e.preventDefault();
+  const to = $(a.hash).getBoundingClientRect().top + scrollY;
+  const room = a.hash.startsWith("#step") ? 140 : 0;
+  scrollTo({ top: a.hash === "#fill" ? 0 : to - $(".top").offsetHeight + 2 - room, behavior: calm.matches ? "auto" : "smooth" });
+  history.replaceState(null, "", a.hash);
+});
+// On the page of one job its steps are ticked when they have been read.
+const steps = $$('.tour a[href^="#step"]');
+if (steps.length) {
+  const seen = new IntersectionObserver(
+    (list) =>
+      list.forEach((x) => {
+        if (x.isIntersecting || x.boundingClientRect.top < 0) steps.find((a) => a.hash === "#" + x.target.id).classList.add("done");
+      }),
+    { rootMargin: "0px 0px -45% 0px" },
+  );
+  steps.forEach((a) => seen.observe($(a.hash)));
+}
+
 const parts = $$("[data-part]");
 if (parts.length) start();
 
@@ -84,6 +157,55 @@ function start() {
   }
   const away = (mine) => mine === run && hand.classList.remove("on");
 
+  // The question of the extension, opened beside the button it is about.
+  const card = $("[data-ask]");
+  let decided = () => {};
+  function ask(button, { title, why, done }) {
+    if (card.open) return Promise.resolve(false);
+    $("h2", card).textContent = title;
+    $("[data-why]", card).textContent = why;
+    card.classList.remove("ok");
+    card.returnValue = "";
+    card.showModal();
+    const b = button.getBoundingClientRect();
+    const [w, h] = [card.offsetWidth, card.offsetHeight];
+    const fits = (v, max) => Math.max(16, Math.min(v, max - 16));
+    const x = fits(b.left + b.width / 2 - w / 2, innerWidth - w);
+    const below = b.bottom + 12 + h < innerHeight - 16;
+    const y = below ? b.bottom + 12 : fits(b.top - 12 - h, innerHeight - h);
+    for (const [k, v] of Object.entries({ "--x": x, "--y": y, "--ox": b.left + b.width / 2 - x, "--oy": below ? 0 : h })) card.style.setProperty(k, v + "px");
+    count("ask");
+    return new Promise((r) => {
+      decided = (yes) => {
+        decided = () => {};
+        if (!yes) return r(false);
+        $("[data-done]", card).textContent = done;
+        card.classList.add("ok");
+        setTimeout(() => {
+          card.close();
+          r(true);
+        }, calm.matches ? 900 : 1300);
+      };
+    });
+  }
+  $("form", card).addEventListener("submit", (e) => {
+    if (e.submitter?.value !== "yes") return;
+    e.preventDefault();
+    decided(true);
+  });
+  card.addEventListener("click", (e) => e.target === card && !card.classList.contains("ok") && card.close());
+  card.addEventListener("close", () => decided(false));
+  $("[data-send]").addEventListener("click", async (e) => {
+    const rows = $$("[data-field]");
+    const open = rows.filter((r) => !r.classList.contains("ok")).length;
+    const sent = await ask(e.currentTarget, {
+      title: "Send this form?",
+      why: open ? `${rows.length - open} fields are filled and ${open} ${open === 1 ? "is" : "are"} empty. After this, the workshop has it.` : "All fields are filled. After this, the workshop has it.",
+      done: "Sent. Only in this example, of course.",
+    });
+    told("fill", sent ? "Sent, because you approved it." : "Not sent. It waits for you.");
+  });
+
   const words = {
     name: /^(full |your )?name$/i,
     email: /^(e-?mail)( address)?$/i,
@@ -101,6 +223,29 @@ function start() {
     if (mine) li.className = "yours";
     return li;
   };
+
+  // A row leaves the sheet and lands below as its own form.
+  function deal(from, form) {
+    form.classList.add("dealt");
+    if (calm.matches) return;
+    const [a, b] = [from.getBoundingClientRect(), form.getBoundingClientRect()];
+    form.animate(
+      [
+        { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(1.25)`, transformOrigin: "0 0", opacity: 0.2 },
+        { transform: "translate(0, -1.2rem) rotate(-3deg)", transformOrigin: "0 0", opacity: 1, offset: 0.7 },
+        { transform: "none", transformOrigin: "0 0" },
+      ],
+      { duration: 620, easing: "cubic-bezier(.2,.75,.2,1)" },
+    );
+  }
+  function measure() {
+    const n = title.value.trim().length;
+    const bad = n < 30 || n > 60;
+    $("[data-count]").textContent = n;
+    $("[data-count]").parentElement.classList.toggle("bad", bad);
+    $("[data-ruler]").classList.toggle("bad", bad);
+    $("[data-ruler]").style.setProperty("--n", n);
+  }
 
   const jobs = {
     // The rule of the extension: copy a given detail, or leave the field.
@@ -126,10 +271,13 @@ function start() {
         if (found) done++;
       }
       const left = rows.length - done;
+      count("fill");
       told("fill", left ? `${done} filled, ${left} left for you. Nothing was guessed.` : `All ${done} filled. You press Send.`);
     },
     async sheet(mine) {
       const rows = $$("[data-row]");
+      const forms = $$(".deal li");
+      forms.forEach((f) => f.classList.remove("dealt"));
       rows.forEach((r) => {
         r.classList.remove("ok", "yours", "skip");
         $("td span", r).textContent = "";
@@ -139,7 +287,9 @@ function start() {
         await touch(mine, r);
         r.classList.add(r.dataset.row);
         $("td span", r).textContent = r.dataset.result;
-        await wait(mine, 200);
+        deal(r, forms[i]);
+        count("sheet");
+        await wait(mine, 240);
       }
       told("sheet", "2 sent, 1 refused by the page, 1 skipped. No row was sent twice.");
     },
@@ -161,6 +311,7 @@ function start() {
         ["Links without a name", empty ? `${empty} to fix` : "None", !!empty],
         ["Search engines", closed ? "Told not to list this page" : "May list this page", closed],
       ];
+      count("seo");
       list.replaceChildren();
       for (const l of lines) {
         list.append(row(...l));
@@ -176,6 +327,19 @@ function start() {
         if ($("dd", s)) $("dd", s).textContent = "";
       });
       tape.forEach((t) => t.classList.remove("did"));
+      const days = $$(".week li:not(.rest)");
+      days.forEach((d) => d.classList.remove("done"));
+      // The clock rolls to the time of the job.
+      const clock = $(".clock");
+      if (!calm.matches && name) {
+        told("repeat", "8:43. Waiting for the time.");
+        for (const at of [0, 1, 2]) {
+          if (mine !== run) break;
+          clock.style.setProperty("--at", at);
+          await wait(mine, at === 2 ? 800 : 1000);
+        }
+      }
+      clock.style.setProperty("--at", 2);
       told("repeat", "Running…");
       for (const [i, s] of steps.entries()) {
         if (i === 1 && !name) {
@@ -188,21 +352,39 @@ function start() {
         s.classList.add("did");
         tape[i].classList.add("did");
       }
+      count("repeat");
       told("repeat", "Draft saved. Publish waits for you.");
+      for (const d of days) {
+        d.classList.add("done");
+        await wait(mine, 180);
+      }
     },
     async read(mine) {
       const finds = $$("[data-find]");
       const list = $("[data-read]");
+      const bar = $(".reader");
       finds.forEach((f) => f.classList.remove("found"));
       list.replaceChildren();
       for (const f of finds) {
+        const r = f.getBoundingClientRect();
+        bar.style.height = r.height + "px";
+        bar.style.transform = `translateY(${r.top - $("[data-notice]").getBoundingClientRect().top}px)`;
+        bar.classList.add("on");
         await touch(mine, f);
         f.classList.add("found");
         list.append(row(f.dataset.find, f.textContent));
+        await wait(mine, 260);
       }
+      bar.classList.remove("on");
+      count("read");
     },
     async ai() {
       const v = $("input[name=ai]:checked").value;
+      $("[data-doors]").dataset.doors = v;
+      $$("[data-door]").forEach((d) => {
+        d.classList.toggle("on", d.dataset.door === v);
+        $("button", d).setAttribute("aria-expanded", d.dataset.door === v);
+      });
       told("ai", {
         local: "Leaves this computer: nothing. It also works without internet.",
         online: "Leaves this computer: your message and the parts of the page needed for the job. They go straight to the service you chose.",
@@ -219,23 +401,45 @@ function start() {
   }
   $$("[data-run]").forEach((b) => b.addEventListener("click", () => play(b.dataset.run)));
   $$("input[name=ai]").forEach((i) => i.addEventListener("change", () => jobs.ai()));
+  $$("[data-door] button").forEach((b) =>
+    b.addEventListener("click", () => {
+      $(`input[name=ai][value=${b.parentElement.dataset.door}]`).checked = true;
+      jobs.ai();
+    }),
+  );
+  jobs.ai();
   const title = $("[data-title]");
   title.value = document.title;
+  title.addEventListener("input", measure);
+  measure();
   $("[data-description]").textContent = $("meta[name=description]").content;
   title.addEventListener("keydown", (e) => e.key === "Enter" && play("seo"));
 
+  const gate = $(".gate");
   const keys = $$("[data-kind]");
   keys.forEach((b) =>
-    b.addEventListener("click", () => {
+    b.addEventListener("click", async () => {
+      const stop = b.dataset.kind === "ask";
       keys.forEach((k) => k.setAttribute("aria-pressed", k === b));
-      told("gate", `${b.dataset.kind === "ask" ? "I stop and ask you." : "I go on."} ${b.dataset.say}`);
+      told("gate", `${stop ? "I stop and ask you." : "I go on."} ${b.dataset.say}`);
       scenes.gate.dataset.answer = b.dataset.kind;
+      gate.classList.remove("shut");
+      gate.offsetWidth;
+      gate.classList.toggle("open", !stop);
+      gate.classList.toggle("shut", stop);
+      if (!stop) return;
+      const yes = await ask(b, { title: `Press “${b.textContent}”?`, why: b.dataset.say, done: "Approved once. The next one asks again." });
+      told("gate", yes ? `You approved “${b.textContent}” once. The next one asks again.` : `I did not press “${b.textContent}”.`);
+      gate.classList.toggle("open", yes);
+      gate.classList.remove("shut");
     }),
   );
 
   // On a wide window the panel is docked and changes with the section you are
   // in. On a phone each state stands below its own section.
   const played = new Set();
+  const cues = { sheet: ".deal", seo: ".ruler", repeat: ".week", read: "[data-notice]" };
+  const stops = $$(".tour a").map((a) => [a, $(a.hash).dataset.part]);
   let now = "fill";
   function place() {
     for (const [id, s] of Object.entries(scenes)) (wide.matches ? dock : $(`[data-slot=${id}]`)).append(s);
@@ -250,8 +454,16 @@ function start() {
       run++;
       hand.classList.remove("on");
     }
-    if (played.has(id)) return;
+    for (const [a, part] of stops) {
+      a.classList.toggle("now", part === id);
+      if (part === id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    }
+    // Start when the part that moves can be seen.
+    const cue = cues[id] && $(cues[id]).getBoundingClientRect();
+    if (played.has(id) || (cue && cue.top + Math.min(cue.height, 140) > innerHeight)) return;
     played.add(id);
+    stops.find(([, part]) => part === id)?.[0].classList.add("done");
     setTimeout(() => now === id && play(id), calm.matches ? 0 : 350);
   }
   let due;

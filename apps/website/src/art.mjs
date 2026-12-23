@@ -218,6 +218,9 @@ export function picture(id, cls = "", lazy = true) {
     ? ""
     : `<p class="frame ${cls}"><b>${id}.png</b><span>Picture from ChatGPT goes here</span></p>`;
 }
+/** The same picture where the words beside it already say everything. */
+export const bare = (id, cls = "") =>
+  ready(id) ? `<img class="art ${cls}" src="/art/${id}.webp" alt="" width="${find(id).save}" height="${find(id).save}" loading="lazy" decoding="async">` : "";
 /** A photo behind a section. Without the file the plain colour stays. */
 export const backdrop = (id, first) =>
   ready(id)

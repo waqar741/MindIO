@@ -1,12 +1,13 @@
-import { band, picture } from "./art.mjs";
+import { band, bare, picture } from "./art.mjs";
 import { uses } from "./uses.mjs";
 export { uses };
 const esc = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+export const mark = `<svg class="mark" viewBox="14 24 74 68" aria-hidden="true"><path d="M20 32H58M20 52H43M20 72H34L46 84L82 36"/></svg>`;
 export const tick = (cls = "tick") =>
   `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>`;
 const faq = (list) =>
-  `<div class="faq">${list.map(([q, a]) => `<details><summary><h3>${q}</h3><i aria-hidden="true"></i></summary><div><p>${a}</p></div></details>`).join("")}</div>`;
+  `<div class="faq">${list.map(([q, a]) => `<details><summary><h3>${q}</h3><i aria-hidden="true"></i></summary><div class="reply">${mark}<p>${a}</p></div></details>`).join("")}</div>`;
 export const homeQuestions = [
   ["What is Tykdo?", "Tykdo is a Chrome extension that does routine browser work in the tab where you open it: filling forms, entering spreadsheets, checking SEO, repeating recorded jobs and reading pages. It sits in Chrome's side panel."],
   ["Does it cost anything?", "Tykdo itself is free in this version. A model on your own computer costs nothing. Online AI services have their own free limits and prices, and you deal with them directly."],
@@ -77,43 +78,72 @@ City: Pune</textarea><button type="button" class="btn" data-run="fill">Fill this
   scene("install", `${said("Fill this form. Full name: Asha Verma, City: Pune")}${said("Check the SEO of this page")}${said("Summarize this page in three points")}<p class="told">Three good first messages.</p>`),
 ].join("");
 
-export function home() {
-  return `<section class="part first" data-part="fill"><h1>Forms filled from your details, never from a guess</h1>
-<div class="form" data-form><p class="formname">Pottery workshop, 9 January</p><dl>${fields.map(([k, l]) => `<div data-field="${k}"><dt>${l}</dt><dd></dd>${tick()}</div>`).join("")}</dl></div>${slot("fill")}
-<p class="under">Tykdo is a Chrome extension. It works in the side panel, on the page you have open. ${`<a href="/uses/fill-forms/">How forms are filled</a>`}</p></section>
-<section class="part" id="jobs" data-part="sheet"><div class="open"><h2>A spreadsheet becomes one form for each row</h2>${picture("spreadsheet")}</div>
-<div class="grid" tabindex="0" role="region" aria-label="Example spreadsheet"><table><thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">City</th><th scope="col">Result</th></tr></thead><tbody>${people.map(([n, e, c, k, r]) => `<tr data-row="${k}" data-result="${r}"><th scope="row">${n}</th><td>${e}</td><td>${c}</td><td><span></span></td></tr>`).join("")}</tbody></table></div>${slot("sheet")}${more("spreadsheet", "How a spreadsheet is entered")}</section>
-<section class="part sheeted" data-part="seo"><div class="open"><h2>It checks a page and tells you what to fix</h2>${picture("seo")}</div>
-<p class="lede">This check is real. It runs on the page you are reading. Change the title below and check again.</p>
-<div class="find"><label for="title">Title in search results</label><input id="title" data-title maxlength="90" autocomplete="off"><p data-description></p></div>${slot("seo")}${more("seo", "What the SEO check covers")}</section>
-<section class="part" data-part="repeat"><div class="open"><h2>Do a job once. It repeats it at 8:45</h2>${picture("repeat")}</div>
-<ol class="week" aria-label="Timer from Monday to Friday">${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((d) => `<li><b>${d}</b><span>8:45</span></li>`).join("")}<li class="rest"><b>Weekend</b><span>Rests</span></li></ol>
-<div class="ad" data-ad><p data-step="0">New campaign</p><dl><div data-step="1"><dt>Campaign name</dt><dd></dd></div><div data-step="2"><dt>Goal</dt><dd></dd></div></dl><p data-step="3">Save draft</p><p class="wait">Publish<span>waits for you</span></p></div>${slot("repeat")}${more("repeat", "How recording and timers work")}</section>
-<section class="part sheeted" data-part="read"><div class="open"><h2>It reads the page and answers beside it</h2>${picture("read-write")}</div>
-<blockquote class="notice" data-notice>The next pottery workshop is on <span data-find="Date">Saturday 9 January at 10:00</span>. A place costs <span data-find="Price">₹1,200</span> for each person, clay and firing included. <span data-find="Name">Meera Nair</span> leads it. Bring an old shirt, because the glaze does not wash out.</blockquote>${slot("read")}${more("read-write", "How it reads and writes")}</section>
-<section class="part night" id="ai" data-part="ai">${band("hero")}<h2>You choose where the thinking happens</h2>${ways}${slot("ai")}<p class="more"><a href="/ai-options/">Compare the services and get a free key</a></p></section>
-<section class="part gold" id="safe" data-part="gate"><div class="open"><h2>Some buttons stay yours</h2>${picture("gate")}</div><p class="lede">Approve each step, or a whole job once. Press a button to see what Tykdo does when it meets one.</p>
-<div class="keys" role="group" aria-label="Example buttons">${buttons.map(([n, k, t]) => `<button type="button" data-kind="${k}" data-say="${esc(t)}">${n}</button>`).join("")}</div>${slot("gate")}<p class="more"><a href="/safety/">All the rules, and how to stop it</a></p></section>
-<section class="part" data-part="install"><h2>Two minutes to install</h2><ol class="three"><li>Download the file and unzip it.</li><li>Load the folder on Chrome's extension page.</li><li>Choose a local model, a free service, or no AI.</li></ol><p class="act"><a class="btn big" href="/install/">Get Tykdo</a></p>${slot("install")}
-<h2 class="ask">Questions before you do</h2>${faq(homeQuestions)}</section>`;
-}
-const ways = `<ul class="ways">
-<li>${picture("local")}<div><h3>On your computer</h3><p>A free model runs in Ollama. It needs 16 GB of memory and one download of about 2.5 GB.</p></div></li>
-<li>${picture("online")}<div><h3>With an online service</h3><p>Better at long jobs with many decisions. Groq, OpenRouter and Gemini have free plans. It needs a key.</p></div></li>
-<li>${picture("recorded")}<div><h3>With no AI</h3><p>A recorded job repeats exactly. It is the quickest and most predictable way, and it needs nothing else.</p></div></li></ul>`;
+/** The jobs of the panel. Each one is ticked when it has been shown. */
+export const tour = [
+  ["fill", "Fill a form"],
+  ["jobs", "Enter a spreadsheet"],
+  ["seo", "Check a page"],
+  ["repeat", "Repeat a job"],
+  ["read", "Read a page"],
+  ["ai", "Choose the AI"],
+  ["safe", "Ask before it acts"],
+];
+const part = (id, scene, cls, body) => `<section class="part ${cls}" id="${id}" data-part="${scene}">${body}</section>`;
+const digits = (list) => `<span class="digit"><span>${list.map((d) => `<b>${d}</b>`).join("")}</span></span>`;
+const doors = [
+  ["local", "On your computer", "A free model runs in Ollama. It needs 16 GB of memory and one download of about 2.5 GB."],
+  ["online", "Online service", "Better at long jobs with many decisions. Groq, OpenRouter and Gemini have free plans. It needs a key."],
+  ["none", "No AI", "A recorded job repeats exactly. It is the quickest and most predictable way, and it needs nothing else."],
+];
 
-const head = (h1, answer, extra = "") =>
-  `<section class="part first inner"><h1>${h1}</h1><p class="answer">${answer}</p>${extra}</section>`;
+export function home() {
+  return [
+    part("fill", "fill", "first hero", `<h1>Forms filled from your details, never from a guess</h1>
+<div class="form" data-form><div class="formtop"><p class="formname">Pottery workshop, 9 January</p><button type="button" class="send" data-send>Send</button></div><dl>${fields.map(([k, l]) => `<div data-field="${k}"><dt>${l}</dt><dd></dd>${tick()}</div>`).join("")}</dl></div>${slot("fill")}
+<div class="beneath"><p class="under">Tykdo is a Chrome extension. It works in the side panel, on the page you have open. ${`<a href="/uses/fill-forms/">How forms are filled</a>`}</p>${picture("fill-forms", "drop-in", false)}</div>`),
+
+    part("jobs", "sheet", "rows", `<div class="lead">${picture("spreadsheet", "drift")}<div><h2>A spreadsheet becomes one form for each row</h2>${more("spreadsheet", "How a spreadsheet is entered")}</div></div>
+<div class="grid" tabindex="0" role="region" aria-label="Example spreadsheet"><table><thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">City</th><th scope="col">Result</th></tr></thead><tbody>${people.map(([n, e, c, k, r]) => `<tr data-row="${k}" data-result="${r}"><th scope="row">${n}</th><td>${e}</td><td>${c}</td><td><span></span></td></tr>`).join("")}</tbody></table></div>
+<ol class="deal" aria-hidden="true">${people.map(([n, , c, k]) => `<li class="${k}"><b>${n}</b><i></i><span>${c}</span><i></i>${k === "ok" ? tick() : `<em>${k === "skip" ? "Skipped" : "Refused"}</em>`}</li>`).join("")}</ol>${slot("sheet")}`),
+
+    part("seo", "seo", "sheeted ruled", `<h2>It checks a page and tells you what to fix</h2>
+<p class="lede">This check is real. It runs on the page you are reading. Change the title and watch the ruler.</p>
+<div class="measure"><p class="count"><b data-count>51</b><span>letters in the title</span></p>${picture("seo", "lens")}</div>
+<div class="find"><label for="title">Title in search results</label><input id="title" data-title maxlength="90" autocomplete="off">
+<div class="ruler" data-ruler aria-hidden="true"><i></i><span class="thirty">30</span><span class="sixty">60, may be cut</span></div><p data-description></p></div>${slot("seo")}${more("seo", "What the SEO check covers")}`),
+
+    part("repeat", "repeat", "clocked", `<h2>Do a job once. It repeats it every weekday</h2>
+<div class="time"><p class="clock"><span class="vh">At 8:45</span><span aria-hidden="true">8:${digits([4])}${digits([3, 4, 5])}</span></p>${picture("repeat", "dial")}</div>
+<ol class="week" aria-label="Timer from Monday to Friday">${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((d) => `<li><i>${tick()}</i><b>${d.slice(0, 3)}<span>${d.slice(3)}</span></b></li>`).join("")}<li class="rest"><i></i><b><span>Weekend, </span>rests</b></li></ol>
+<div class="ad" data-ad><p data-step="0">New campaign</p><dl><div data-step="1"><dt>Campaign name</dt><dd></dd></div><div data-step="2"><dt>Goal</dt><dd></dd></div></dl><p data-step="3">Save draft</p><p class="wait">Publish<span>waits for you</span></p></div>${slot("repeat")}${more("repeat", "How recording and timers work")}`),
+
+    part("read", "read", "sheeted noticed", `<div class="hang">${picture("read-write", "drift")}<h2>It reads the page and answers beside it</h2>${more("read-write", "How it reads and writes")}</div>
+<blockquote class="notice" data-notice><i class="reader" aria-hidden="true"></i>The next pottery workshop is on <span data-find="Date">Saturday 9 January at 10:00</span>. A place costs <span data-find="Price">₹1,200</span> for each person, clay and firing included. <span data-find="Name">Meera Nair</span> leads it. Bring an old shirt, because the glaze does not wash out.</blockquote>${slot("read")}`),
+
+    part("ai", "ai", "night", `${band("hero")}<h2>You choose where the thinking happens</h2>
+<ul class="doors" data-doors="local">${doors.map(([id, name, text]) => `<li data-door="${id}"><button type="button" aria-expanded="true"><h3>${name}</h3></button><p>${text}</p>${picture(id === "none" ? "recorded" : id)}</li>`).join("")}</ul>${slot("ai")}<p class="more"><a href="/ai-options/">Compare the services and get a free key</a></p>`),
+
+    part("safe", "gate", "gold", `<div class="yard"><div class="gate">${picture("gate")}</div><div><h2>Some buttons stay yours</h2><p class="lede">Approve each step, or a whole job once. Press a button to see what Tykdo does when it meets one.</p>
+<div class="keys" role="group" aria-label="Example buttons">${buttons.map(([n, k, t]) => `<button type="button" data-kind="${k}" data-say="${esc(t)}">${n}</button>`).join("")}</div><p class="more"><a href="/safety/">All the rules, and how to stop it</a></p></div></div>${slot("gate")}`),
+
+    part("start", "install", "last", `<h2>Two minutes to install</h2>
+<ol class="ticket"><li>Download the file and unzip it.</li><li>Load the folder on Chrome's extension page.</li><li>Choose a local model, a free service, or no AI.</li><li class="stub"><a href="/install/">Get Tykdo</a></li></ol>${slot("install")}
+<div class="talk"><h2>Questions before you do</h2>${faq(homeQuestions)}</div>`),
+  ].join("\n");
+}
+
+const head = (h1, answer, extra = "", art = "") =>
+  `<section class="part first inner${art ? " with" : ""}"><div><h1>${h1}</h1><p class="answer">${answer}</p>${extra}</div>${art ? picture(art, "drop-in", false) : ""}</section>`;
 const get = `<p class="act"><a class="btn big" href="/install/">Get Tykdo</a></p>`;
 export function use(u) {
   const next = uses[(uses.indexOf(u) + 1) % uses.length];
   const shown = { "fill-forms": "form-review", spreadsheet: "autopilot", repeat: "schedule" }[u.id];
-  return `${head(u.h1, u.answer, get)}
-<section class="part sheeted"><div class="open"><h2>Step by step</h2>${picture(u.id)}</div><ol class="steps">${u.steps.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join("")}</ol></section>
+  return `${head(u.h1, u.answer, get, u.id)}
+<section class="part sheeted"><h2>Step by step</h2><ol class="steps wide-steps">${u.steps.map(([a, b], i) => `<li id="step-${i + 1}"><h3>${a}</h3><p>${b}</p></li>`).join("")}</ol></section>
 ${shown ? `<section class="part shown"><div><h2>What you see</h2><p class="lede">A real screen from this version, with invented data.</p></div>${screen(shown)}</section>` : ""}
 <section class="part"><h2>Good to know</h2><ul class="plain">${u.limits.map((l) => `<li>${l}</li>`).join("")}</ul></section>
-<section class="part sheeted"><h2>Questions</h2>${faq(u.questions)}</section>
-<section class="part gold next"><a href="/uses/${next.id}/"><span>Next job</span><b>${next.name}</b></a></section>`;
+<section class="part sheeted"><div class="talk"><h2>Questions</h2>${faq(u.questions)}</div></section>
+<section class="part gold next"><a href="/uses/${next.id}/"><span><span>Next job</span><b>${next.name}</b></span>${bare(next.id)}</a></section>`;
 }
 export const useScene = (u) => scene("use", `${said(u.say)}${result(u)}<p class="told">Example with invented data.</p>`, true);
 export const helpScene = scene("help", `<p class="told big">Stop it at any time: press Escape on the page.</p><ul class="result"><li><span>Version</span><b>Early version, 0.9</b></li><li><span>Works in</span><b>Chrome 120 or later</b></li><li><span>Account</span><b>None, and no Tykdo server</b></li></ul>`, true);
@@ -122,8 +152,8 @@ export const installScene = scene("start", screen("home").replace(' loading="laz
 const copy = (text) =>
   `<span class="cmd"><code>${text}</code><button type="button" data-copy="${esc(text)}" aria-label="Copy the command"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>${tick()}</button></span>`;
 export function install({ version, file, size, hash, storeLink }) {
-  return `${head("Install Tykdo in Chrome", `Tykdo ${version} is installed from a file and works in Chrome 120 or later on Windows, macOS and Linux. Download it, unzip it, load the folder in Chrome's extension page and pin the icon. It takes about two minutes.`, `<p class="act">${storeLink ? `<a class="btn big" href="${storeLink}">Add to Chrome</a>` : `<a class="btn big" href="${file}" download>Download Tykdo ${version}</a>`}</p><p class="fine">ZIP, ${size}. SHA-256 <code>${hash}</code></p>`)}
-<section class="part"><div class="pair"><div><h2>Put it in Chrome</h2><p class="intro">Chrome shows a notice about developer mode, because this version does not come from the Web Store yet.</p>${picture("install", "side")}</div><ol class="steps">
+  return `${head("Install Tykdo in Chrome", `Tykdo ${version} is installed from a file and works in Chrome 120 or later on Windows, macOS and Linux. Download it, unzip it, load the folder in Chrome's extension page and pin the icon. It takes about two minutes.`, `<p class="act">${storeLink ? `<a class="btn big" href="${storeLink}">Add to Chrome</a>` : `<a class="btn big" href="${file}" download>Download Tykdo ${version}</a>`}</p><p class="fine">ZIP, ${size}. SHA-256 <code>${hash}</code></p>`, "install")}
+<section class="part"><div class="pair"><div><h2>Put it in Chrome</h2><p class="intro">Chrome shows a notice about developer mode, because this version does not come from the Web Store yet.</p></div><ol class="steps">
 <li><h3>Unzip the file</h3><p>Choose a folder that you keep, such as Documents\\Tykdo. If the folder is deleted, the extension stops.</p></li>
 <li><h3>Open the extension page</h3><p>Type ${copy("chrome://extensions")} in the address bar and switch on Developer mode at the top right.</p></li>
 <li><h3>Load the folder</h3><p>Press Load unpacked and choose the unzipped folder, the one with manifest.json in it.</p></li>
@@ -177,7 +207,7 @@ export function support(site) {
   const contact = site.email
     ? `<p>Write to <a href="mailto:${site.email}">${site.email}</a>. Say which version you use, what you wrote and what happened. Leave out passwords, keys and private details.</p>`
     : `<p>There is no contact address yet. It will be shown here and on the privacy page as soon as there is one.</p>`;
-  return `${head("Help with Tykdo", "Most problems have one of four causes: Ollama is not running or does not know the extension, the page was opened before Tykdo was loaded, a free limit is used up, or the website draws its fields in an unusual way. Find yours below.", picture("support", "side"))}
+  return `${head("Help with Tykdo", "Most problems have one of four causes: Ollama is not running or does not know the extension, the page was opened before Tykdo was loaded, a free limit is used up, or the website draws its fields in an unusual way. Find yours below.", "", "support")}
 <section class="part" id="ollama"><div class="pair"><div><h2>Ollama does not answer</h2></div><div class="text"><p><b>“Ollama is not running.”</b> Start the Ollama app and press Check Ollama again.</p><p><b>“Ollama does not know this extension yet.”</b> Tykdo shows an address that starts with chrome-extension. Allow it once:</p><ul class="plain"><li><b>Windows:</b> search for “environment variables”, add OLLAMA_ORIGINS with that address as its value, then quit and start Ollama.</li><li><b>macOS:</b> run <code>launchctl setenv OLLAMA_ORIGINS "the address"</code>, then quit and start Ollama.</li><li><b>Linux:</b> run <code>systemctl edit ollama</code>, add <code>Environment="OLLAMA_ORIGINS=the address"</code> under [Service] and restart it.</li></ul><p><b>It is very slow.</b> Close other large programs. The model needs about 4 GB of free memory. The first answer after a start or a pause can take a minute on a slow disk, because the model is loaded again.</p></div></div></section>
 <section class="part sheeted"><div class="pair"><div><h2>Common problems</h2></div>${faq([
     ["Tykdo cannot see the page", "Reload the page and open Tykdo on it again with its icon. Chrome does not allow extensions on its own pages, the Web Store or the new tab page."],
@@ -234,6 +264,6 @@ export const changes = (md) =>
       .join(""),
   );
 export const missing = () =>
-  head("This page does not exist", "The address may have a typing error, or the page has moved. These pages cover most of what people look for.", picture("lost", "side") + `<ul class="plain go"><li><a href="/">Home</a></li><li><a href="/install/">Install Tykdo</a></li><li><a href="/uses/fill-forms/">Fill forms</a></li><li><a href="/support/">Help</a></li></ul>`);
+  head("This page does not exist", "The address may have a typing error, or the page has moved. These pages cover most of what people look for.", `<ul class="plain go"><li><a href="/">Home</a></li><li><a href="/install/">Install Tykdo</a></li><li><a href="/uses/fill-forms/">Fill forms</a></li><li><a href="/support/">Help</a></li></ul>`, "lost");
 export const broken = () =>
   head("The website has a problem", "This page could not be loaded. The Tykdo extension on your computer is not affected. Try again in a minute.", `<p class="act"><a class="btn big" href="/">Go to the home page</a></p>`);
