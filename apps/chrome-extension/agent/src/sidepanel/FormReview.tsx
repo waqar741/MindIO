@@ -1,5 +1,10 @@
 import { useState } from "react";
-import type { FormReview as Review, Row } from "../tools/form";
+import { Sparkles } from "lucide-react";
+import type { Config } from "../shared/types";
+import { askPrompt, readAnswers } from "../tools/ask";
+import { consent, fit } from "../tools/form";
+import { AskAI } from "./AskAI";
+import { ready, type FormReview as Review, type Row } from "../tools/form";
 export type Picks = Record<number, { on: boolean; value: string }>;
 /** Suggested ticks. Never replace something already typed without a choice. */
 export function suggest(form: Review): Picks {
@@ -7,10 +12,7 @@ export function suggest(form: Review): Picks {
     form.rows.map((r) => [
       r.id,
       {
-        on:
-          !!r.value &&
-          r.value !== r.now &&
-          (!r.now || r.kind === "select" || r.now === "No"),
+        on: ready(r),
         value: r.value,
       },
     ]),
@@ -24,12 +26,16 @@ export function FormReview({
   form,
   picks,
   change,
+  config,
 }: {
+  config: Config;
   form: Review;
   picks: Picks;
   change: (next: Picks) => void;
 }) {
-  const [all, showAll] = useState(false);
+  const [all, showAll] = useState(false),
+    [asking, ask] = useState(false),
+    [drafts, mark] = useState<Record<number, string>>({});
   const done = form.rows.filter((r) => r.value && r.value === r.now);
   const known = form.rows.filter((r) => r.value && r.value !== r.now);
   const missing = form.rows.filter((r) => !r.value);
@@ -37,6 +43,34 @@ export function FormReview({
   const gaps = [...missing].sort(
     (a, b) => Number(!!b.required && !b.now) - Number(!!a.required && !a.now),
   );
+  const open = missing
+    .filter((r) => !r.now && r.kind !== "checkbox" && !consent(r))
+    .slice(0, 30);
+  // Saved details stay on this device unless the person adds them.
+  const details = form.rows
+    .filter(
+      (r) => r.value && !r.draft && !r.source?.startsWith("Saved details"),
+    )
+    .map((r) => ({ name: r.label, value: r.value }));
+  function take(text: string, from: string) {
+    const next = { ...picks },
+      marks = { ...drafts };
+    let n = 0;
+    readAnswers(text, open.length).forEach((answer, i) => {
+      if (!answer) return;
+      const { value } = fit(open[i], answer);
+      if (!value) return;
+      next[open[i].id] = { on: true, value };
+      marks[open[i].id] = "Draft from " + from + ". Check it before you fill.";
+      n++;
+    });
+    if (!n)
+      return "No answer here fits the questions. Number each one, such as 1. and 2.";
+    change(next);
+    mark(marks);
+    showAll(true);
+    ask(false);
+  }
   const line = (r: Row) => {
     const p = picks[r.id] ?? { on: false, value: "" };
     const set = (value: string) =>
@@ -90,7 +124,7 @@ export function FormReview({
           )}
           <small>
             {p.value && p.value !== r.value
-              ? "Typed by you"
+              ? (drafts[r.id] ?? "Typed by you")
               : r.value
                 ? (r.guess ? "Check match: " : "") + r.source
                 : r.now && r.now !== "No"
@@ -116,6 +150,20 @@ export function FormReview({
             <button className="pill" onClick={() => showAll(true)}>
               Show {gaps.length - 6} more
             </button>
+          )}
+          {open.length > 0 && !asking && (
+            <button className="pill" onClick={() => ask(true)}>
+              <Sparkles />
+              Ask another AI for drafts
+            </button>
+          )}
+          {asking && (
+            <AskAI
+              initial={askPrompt(open, details)}
+              config={config}
+              use={take}
+              action="Use these answers"
+            />
           )}
         </>
       )}

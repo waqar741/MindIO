@@ -1,5 +1,6 @@
 import { transferIntent } from "./transfer";
 import { formIntent } from "./form";
+import { seoIntent } from "./seo";
 // Only the user's composer text can select browser mode. A command is
 // still subject to the site's grant, task boundaries and action review.
 function command(prompt: string) {
@@ -23,6 +24,7 @@ export function browserIntent(prompt: string) {
   return (
     !!transferIntent(prompt) ||
     formIntent(prompt) ||
+    seoIntent(prompt) ||
     wantsAction(prompt) ||
     /^(?:summari[zs]e|read|describe|scan) (?:this|the current) (?:page|tab|website)\b/i.test(
       command(prompt),

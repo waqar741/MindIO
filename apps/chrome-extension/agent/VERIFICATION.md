@@ -1,4 +1,32 @@
-# Mind IO 0.6.0 verification
+# Mind IO 0.7.0 verification
+
+Linux cloud container, 23 December 2026. 4 virtual CPUs, 16 GB RAM, no graphics card, Node 22.24.0, Ollama 0.40.25, preinstalled Chromium selected in a temporary copy of the browser tests. All pages, people and keys are synthetic.
+
+| Check | Result |
+| --- | --- |
+| Repository root unit tests | 34 passed |
+| Agent unit tests | 65 passed |
+| Browser suites | 57 checks passed: release 2, panel 1, transfer 7, form 4, Autopilot 14, services 3, general 26 |
+| Field matching, real `qwen3:4b-instruct`, one run | 50 of 50 correct, none invented. Median 15.7 s for each full form |
+| Two-step form with unusual labels, real model | 4 of 4 fields, sent and confirmed in 6.8 s |
+| SEO title and description in an editor, real model | Filled in 7.6 s |
+| SEO check of one page, real model | 15.0 s |
+
+`tests/autopilot.mjs` runs the built extension on these jobs: a three-step form, a missing detail, four CSV rows with one refusal and one duplicate, an ad draft that saves but does not publish, a surprise confirmation, a site SEO check with a broken link, SEO fields with one made-up number refused, a recorded job repeated for two CSV rows, and drafts pasted from another AI.
+
+`tests/services.mjs` points the real Groq and OpenRouter addresses at a local stand-in. It checks the address, key and model sent, one attempt at a used-up service, the move to the next and the rest period.
+
+![Autopilot choices](autopilot.png) ![Service limits](limits.png)
+
+**Found and fixed with the real model:** it sometimes used its whole answer for thinking and returned nothing, although thinking was off. The request now also asks for JSON in words, and a clear message appears if it still happens.
+
+**Also found and fixed:** a page saying “not submitted” counted as sent, because only the word “submitted” was checked.
+
+**Not tested:** Windows, any live website including Meta Ads and WordPress, any real online service or key, a laptop with other programs open, and runs longer than a few minutes.
+
+The sections below describe earlier versions.
+
+## Mind IO 0.6.0 verification
 
 Linux cloud container, 23 December 2026. 4 virtual CPUs, 16 GB RAM, no graphics card, Node 22.24.0, Ollama 0.40.25, preinstalled Chromium selected in a temporary copy of the browser tests. Not yet run on Windows or on a live website.
 

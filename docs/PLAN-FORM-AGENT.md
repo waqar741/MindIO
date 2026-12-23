@@ -1,14 +1,14 @@
 # Plan: a local browser agent for 16 GB laptops
 
-Written 23 December 2026. Agent 0.6.0 builds phases 1 and 2 and most of phase 3.
+Written 23 December 2026. Agent 0.7.0 builds phases 1 to 5. See [SYSTEM-DESIGN.md](SYSTEM-DESIGN.md) for how it works now.
 
 | Phase | Status |
 | --- | --- |
 | 1. Capture | Built and tested |
-| 2. Answer sheet and filling | Built and tested |
-| 3. Local speed | Built, except the low-memory warning and the time breakdown |
-| 4. Ask another AI | Next |
-| 5. Automation, including Meta Ads | Planned |
+| 2. Answer sheet and filling | Built and tested, now with several steps, scripted dropdowns and CSV rows |
+| 3. Local speed | Built, with a low-memory warning |
+| 4. Ask another AI | Built. API route and copy-and-paste route |
+| 5. Automation, including Meta Ads | Built and tested on a synthetic ads page. Not tried on Meta itself |
 | 6. Proof on real hardware | Started in the cloud, not yet on your laptop |
 
 ## Measured results
@@ -151,7 +151,7 @@ Each phase ends with something usable and its tests passing.
 - Exact matching, then model matching by number only.
 - One review table with field, value, source, edit and tick. One approval fills them all.
 - Read every field back. Report filled, changed by the site, and left blank.
-- Submit is always a separate approval.
+- Submit is a separate approval, unless you turn on Autopilot with saving allowed.
 - **Done when:** the 20-field form fills with one approval, and no value lacks a source.
 
 ### 3. Local speed
@@ -185,7 +185,7 @@ A small local model is dependable at matching and unreliable at planning. So the
 | 20-field form, model loaded | Under 30 seconds (target, unmeasured) |
 
 ### Later
-Repeating a saved form without a model, multi-page forms, PDF and Word sources, screenshots for canvas pages, and Chrome Web Store release work.
+PDF and Word sources, screenshots for canvas pages, and Chrome Web Store release work.
 
 ## Not changing
 The approval step, site blocking, stop button and local-only default stay. The dashboard, daemon and multi-laptop work wait until this extension is good on one laptop.

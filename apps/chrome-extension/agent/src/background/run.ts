@@ -4,7 +4,7 @@ import { wantsAction } from "../tools/intent";
 import { chatInstructions, replyLanguage } from "./language";
 import { Context } from "../tools/context";
 import { getKey } from "../providers/vault";
-import { resilient } from "../providers/models";
+import { ask, type Routed } from "../providers/failover";
 import { remote } from "../providers/registry";
 import { ProviderError } from "../providers/chat";
 import {
@@ -20,16 +20,39 @@ import {
 } from "../tools/actions";
 import {
   type ChatFile,
+  type Config,
+  type Move,
   type Upload,
   type Task,
   finished,
+  pattern,
 } from "../shared/types";
 import type { Snapshot } from "../content/page";
 import { inject, observe, perform, sleep, Stale } from "./control";
 import { setup, tabAction } from "./tabs";
 import { runTransfer } from "./transfer";
-import { runForm, saved as savedName } from "./form";
-import { formIntent, quoted } from "../tools/form";
+import { formRow, runForm, saved as savedName, type Tools } from "./form";
+import { prune, store, tidySession } from "./memory";
+import {
+  addMove,
+  goTo,
+  record,
+  recipeRow,
+  replay,
+  runRows,
+  type Gate,
+} from "./recipe";
+import { runSeo } from "./seo";
+import { decide, inScope, scope } from "../tools/autopilot";
+import { compact, describe, sentence } from "../tools/recipe";
+import { seoIntent } from "../tools/seo";
+import {
+  formIntent,
+  quoted,
+  readRows,
+  wantsRows,
+  wantsSubmit,
+} from "../tools/form";
 export const runs = new Map<string, Run>();
 export const save = (t: Task) =>
   chrome.storage.session.set({ ["run:" + t.id]: t });
@@ -45,12 +68,28 @@ export async function finish(t: Task) {
   t.upload = false;
   await save(t);
   await persist(t);
+  void tidySession()
+    .then(() => prune(t.config.keep))
+    .catch(() => {});
+}
+/** A mark on the toolbar icon, for work that runs in the background. */
+function badge(t: Task, text: string) {
+  if (t.chat || !t.config.auto) return;
+  void chrome.action.setBadgeText({ tabId: t.tab, text }).catch(() => {});
+}
+let awake = 0;
+function keepAwake(on: boolean) {
+  awake = Math.max(0, awake + (on ? 1 : -1));
+  if (on) chrome.power?.requestKeepAwake("system");
+  else if (!awake) chrome.power?.releaseKeepAwake();
 }
 async function persist(t: Task) {
   if (!t.config.history) return;
-  const { config, log, ...fields } = t;
-  await chrome.storage.local.set({
-    ["past:" + t.id]: {
+  // Recorded steps and spreadsheet rows hold typed values. Leave them out.
+  const { config, log, trace, batch, recipe, ...fields } = t;
+  await store(
+    "past:" + t.id,
+    {
       ...fields,
       config: { ...config, allow: "", block: "" },
       log: log.map(({ shot, ...l }) => l),
@@ -60,7 +99,8 @@ async function persist(t: Task) {
       group: -1,
       sites: {},
     },
-  });
+    config.keep,
+  );
 }
 // The session record wins while Chrome is running. A browser exit drops
 // that record, leaving an inert transcript with no pending action to replay.
@@ -86,6 +126,17 @@ export class Run {
   }
   cancel(stop: boolean) {
     const t = this.t;
+    if (t.batch && t.committed) {
+      // It was being sent. Never send it again without the person.
+      t.batch.results.push({
+        name: "Row " + (t.batch.next + 1),
+        state: "Unclear. Stopped while it was being sent",
+        ok: false,
+      });
+      t.batch.next++;
+      t.step = 0;
+      t.committed = false;
+    }
     this.abort.abort();
     this.resolve?.(false);
     t.approval = undefined;
@@ -97,6 +148,21 @@ export class Run {
     t.status = stop || t.committed ? "Stopped" : "Paused";
     if (t.committed)
       t.note = "Stopped. Check the page before repeating this action.";
+    if (t.record && stop) {
+      t.trace = compact(t.trace ?? []);
+      t.status = "Done";
+      t.answer = t.trace.length
+        ? "Recorded " +
+          t.trace.length +
+          (t.trace.length === 1 ? " step:" : " steps:") +
+          "\n\n" +
+          t.trace
+            .map(
+              (m, i) => i + 1 + ". " + sentence(m).replace(/[*_`[\]<>\\]/g, ""),
+            )
+            .join("\n")
+        : "No steps were recorded.";
+    }
     void save(t);
     if (!t.chat) void inject(t, "clear").catch(() => {});
   }
@@ -142,32 +208,35 @@ export class Run {
         ((n + 300) * c.inputRate + maxTokens * c.outputRate) / 1e6 > c.limit
       )
         throw new Guard("This message exceeds the estimated cost limit.");
-      let key = "";
-      try {
-        key = await getKey(c);
-      } catch {
-        throw new Guard("Unlock the provider key in Settings.");
-      }
+      await this.unlocked();
       let last = 0,
         lastCheckpoint = 0;
-      const r = await resilient()(
+      const r = await ask(
         c,
-        key,
         { prompt, history, system, maxTokens },
-        AbortSignal.any([signal, AbortSignal.timeout(120000)]),
-        (chunk) => {
-          if (signal.aborted) return;
-          t.answer += chunk;
-          if (Date.now() - last > 70) {
-            last = Date.now();
-            void save(t);
-            if (last - lastCheckpoint >= 2000) {
-              lastCheckpoint = last;
-              void checkpointChat(t).catch(() => {});
+        {
+          signal,
+          timeout: 120000,
+          affordable: (x) =>
+            ((n + 300) * x.inputRate + maxTokens * x.outputRate) / 1e6 <=
+            c.limit,
+          // The next service starts its answer again from the beginning.
+          onSwitch: () => (t.answer = ""),
+          onDelta: (chunk) => {
+            if (signal.aborted) return;
+            t.answer += chunk;
+            if (Date.now() - last > 70) {
+              last = Date.now();
+              void save(t);
+              if (last - lastCheckpoint >= 2000) {
+                lastCheckpoint = last;
+                void checkpointChat(t).catch(() => {});
+              }
             }
-          }
+          },
         },
       );
+      this.used(r);
       signal.throwIfAborted();
       if (r.call)
         throw new Guard(
@@ -178,7 +247,8 @@ export class Run {
       t.input = r.input;
       t.output = r.output;
       t.inference = Date.now() - t.started;
-      t.cost = (t.input * c.inputRate + t.output * c.outputRate) / 1e6;
+      t.cost =
+        (t.input * r.config.inputRate + t.output * r.config.outputRate) / 1e6;
       t.status = "Done";
     } catch (e) {
       if (!signal.aborted) {
@@ -196,18 +266,78 @@ export class Run {
       }
     }
   }
-  async approve(note: string) {
+  async unlocked() {
+    try {
+      await getKey(this.t.config);
+    } catch {
+      throw new Guard("Unlock your API key in Settings.");
+    }
+  }
+  /** Says so when a backup service answered. */
+  used({ config }: Routed) {
     const t = this.t;
+    const name =
+      config.provider === t.config.provider && config.model === t.config.model
+        ? undefined
+        : config.provider + " · " + config.model;
+    if (name && name !== t.served && !t.chat)
+      t.log.push({
+        action: "read",
+        label: "Switched to " + name,
+        ms: 0,
+        ok: true,
+      });
+    t.served = name;
+  }
+  checkTime = () => {
+    const t = this.t;
+    if (t.config.auto && t.until && Date.now() > t.until)
+      throw new Guard(
+        "Autopilot reached its time limit of " +
+          t.config.autoMinutes +
+          " minutes. Resume to give it the same time again.",
+      );
+  };
+  /** Asks the person unless Autopilot’s rules allow this step. */
+  async gate(
+    a: Action,
+    s: Snapshot,
+    note: string,
+    own = this.t.prompt,
+    beyond = "",
+  ) {
+    const t = this.t;
+    if (!needsReview(a)) return;
+    const item = "id" in a ? s.controls.find((x) => x.id === a.id) : undefined;
+    const v = beyond
+      ? { go: false, why: beyond }
+      : decide(a, item, s, t.config, own, !remote(t.config));
+    if (v.go) return;
+    if ("id" in a) {
+      await inject(t, "preview", s, a, this.abort.signal).catch(() => {});
+      this.abort.signal.throwIfAborted();
+    }
+    await this.approve(
+      note + (t.config.auto && v.why ? "\nAsking because " + v.why + "." : ""),
+    );
+  }
+  async approve(note: string) {
+    const t = this.t,
+      waiting = Date.now();
     this.abort.signal.throwIfAborted();
     t.approval = crypto.randomUUID();
     t.note = note;
     t.status = "Waiting";
+    badge(t, "!");
     const ok = await new Promise<boolean>((resolve) => {
       this.resolve = resolve;
       void save(t);
     });
     this.resolve = undefined;
     t.approval = undefined;
+    // Time spent waiting for a person does not count.
+    if (t.until) t.until += Date.now() - waiting;
+    badge(t, "");
     this.abort.signal.throwIfAborted();
     if (!ok) throw new Guard("Action declined");
     t.note = "";
@@ -235,28 +365,25 @@ export class Run {
       (size * c.inputRate + q.maxTokens * c.outputRate) / 1e6 + t.cost > c.limit
     )
       throw new Guard("Estimated request exceeds the remaining budget.");
-    let key = "";
-    try {
-      key = await getKey(c);
-    } catch {
-      throw new Guard("Unlock your API key in Settings.");
-    }
-    const r = await resilient()(
-      c,
-      key,
-      q,
-      AbortSignal.any([
-        this.abort.signal,
-        AbortSignal.timeout(remote(c) ? 90000 : 240000),
-      ]),
-      () => {},
-    );
-    this.abort.signal.throwIfAborted();
+    await this.unlocked();
+    const r = await ask(c, q, {
+      signal: this.abort.signal,
+      timeout: remote(c) ? 90000 : 240000,
+      affordable: (x) =>
+        (size * x.inputRate + q.maxTokens * x.outputRate) / 1e6 + t.cost <=
+        c.limit,
+    });
+    this.used(r);
+    this.spent(r, start);
+    return r.text;
+  }
+  spent(r: Routed, start: number) {
+    const t = this.t,
+      { inputRate, outputRate }: Config = r.config;
     t.input += r.input;
     t.output += r.output;
     t.inference += Date.now() - start;
-    t.cost += (r.input * c.inputRate + r.output * c.outputRate) / 1e6;
-    return r.text;
+    t.cost += (r.input * inputRate + r.output * outputRate) / 1e6;
   }
   async plan(s: Snapshot, image?: string): Promise<Action> {
     const t = this.t,
@@ -281,26 +408,19 @@ export class Run {
 
     for (let i = 0; i < 2; i++) {
       const start = Date.now();
-      const estimate =
-        ((new TextEncoder().encode(instructions + prompt).length +
-          1200 +
-          (image ? 4000 : 0)) *
-          c.inputRate +
-          768 * c.outputRate) /
-        1e6;
-      if (remote(c) && estimate + t.cost > c.limit)
+      const size =
+        new TextEncoder().encode(instructions + prompt).length +
+        1200 +
+        (image ? 4000 : 0);
+      const affordable = (x: Config) =>
+        (size * x.inputRate + 768 * x.outputRate) / 1e6 + t.cost <= c.limit;
+      if (remote(c) && !affordable(c))
         throw new Guard("Estimated request exceeds the remaining budget.");
-      let key = "";
-      try {
-        key = await getKey(c);
-      } catch {
-        throw new Guard("Unlock your API key in Settings.");
-      }
+      await this.unlocked();
       let partial = "",
         lastSave = 0;
-      const r = await resilient()(
+      const r = await ask(
         c,
-        key,
         {
           system: instructions,
           prompt: prompt + (i ? "\nReturn one valid action only." : ""),
@@ -310,32 +430,32 @@ export class Run {
             ? { schema: actionSchema(s, t.tabs) }
             : {}),
         },
-        AbortSignal.any([
+        {
           signal,
-          AbortSignal.timeout(remote(c) ? 90000 : 240000),
-        ]),
-        (chunk) => {
-          partial += chunk;
-          if (signal.aborted || Date.now() - lastSave < 100) return;
-          const match = partial.match(
-            /^\s*\{\s*"action"\s*:\s*"done"\s*,\s*"value"\s*:\s*"((?:[^"\\]|\\.)*)/,
-          );
-          if (match) {
-            try {
-              t.answer = JSON.parse('"' + match[1] + '"');
-              lastSave = Date.now();
-              void save(t);
-            } catch {
-              /* wait for complete escape */
+          timeout: remote(c) ? 90000 : 240000,
+          affordable,
+          onSwitch: () => (partial = ""),
+          onDelta: (chunk) => {
+            partial += chunk;
+            if (signal.aborted || Date.now() - lastSave < 100) return;
+            const match = partial.match(
+              /^\s*\{\s*"action"\s*:\s*"done"\s*,\s*"value"\s*:\s*"((?:[^"\\]|\\.)*)/,
+            );
+            if (match) {
+              try {
+                t.answer = JSON.parse('"' + match[1] + '"');
+                lastSave = Date.now();
+                void save(t);
+              } catch {
+                /* wait for complete escape */
+              }
             }
-          }
+          },
         },
       );
       t.answer = "";
-      t.input += r.input;
-      t.output += r.output;
-      t.inference += Date.now() - start;
-      t.cost += (r.input * c.inputRate + r.output * c.outputRate) / 1e6;
+      this.used(r);
+      this.spent(r, start);
       if (!Number.isFinite(t.cost) || t.cost > c.limit)
         throw new Guard("Cost limit reached");
       try {
@@ -349,6 +469,109 @@ export class Run {
     }
     throw new Guard("No usable plan");
   }
+  tools(): Tools {
+    return {
+      signal: this.abort.signal,
+      save,
+      checkTime: this.checkTime,
+      ask: (q) => this.structured(q),
+      approve: (note) => this.approve(note),
+      review: async (note) => {
+        this.fills = undefined;
+        await this.approve(note);
+        return this.fills ?? [];
+      },
+    };
+  }
+  /** Jobs with a fixed plan run in code instead of asking a model each step. */
+  async special() {
+    const t = this.t,
+      tools = this.tools(),
+      signal = this.abort.signal;
+    const recipe = t.recipe;
+    const gate: Gate = (a, s, note) =>
+      // Recorded text is the person’s own, so it counts as given.
+      this.gate(a, s, t.origin + "\n" + note, "value" in a ? a.value : "");
+    const rows =
+      t.batch ||
+      (this.details && (recipe || wantsRows(t.prompt))
+        ? readRows(this.details.text, this.details.name)
+        : undefined);
+    if (Array.isArray(rows)) {
+      if (!rows.length)
+        throw new Guard(
+          "Attach a CSV file with a heading row and at least one more row.",
+        );
+      if (!recipe && !wantsSubmit(t.prompt))
+        throw new Guard(
+          "To use every row, end your request with “and submit”. Otherwise each row would replace the last one.",
+        );
+      if (
+        recipe &&
+        !recipe.moves.some(
+          (m) =>
+            m.input &&
+            Object.keys(rows[0]).some(
+              (h) => h.toLowerCase() === m.input!.toLowerCase(),
+            ),
+        )
+      )
+        throw new Guard(
+          "No column heading matches this automation. Use these headings: " +
+            recipe.moves
+              .flatMap((m) => m.input ?? [])
+              .join(", ")
+              .slice(0, 400),
+        );
+      const { url } = await chrome.tabs.get(t.tab);
+      t.batch = { rows, next: 0, results: [], url: recipe?.url ?? url! };
+    }
+    if (recipe) {
+      const { url } = await chrome.tabs.get(t.tab);
+      if (url !== recipe.url && !t.step) await goTo(t, recipe.url, signal);
+      if (t.batch)
+        await runRows(
+          t,
+          (row) => recipeRow(t, recipe, row, tools, gate),
+          tools,
+        );
+      else {
+        await replay(t, recipe, tools, gate);
+        t.answer =
+          "Finished **" +
+          recipe.name.replace(/[*_`[\]<>\\]/g, "") +
+          "**. All " +
+          recipe.moves.length +
+          " steps ran. Check the page to confirm the result.";
+      }
+      return true;
+    }
+    if (t.batch || formIntent(t.prompt)) {
+      const saved = (await chrome.storage.local.get("details")).details;
+      const extra =
+        typeof saved === "string" && saved.trim()
+          ? [{ name: savedName, text: saved }]
+          : [];
+      if (t.batch)
+        await runRows(t, (row) => formRow(t, row, extra, tools), tools);
+      else
+        await runForm(
+          t,
+          [
+            { name: "Your message", text: t.prompt },
+            ...(this.details ? [this.details] : []),
+            ...extra,
+          ],
+          tools,
+        );
+      return true;
+    }
+    if (seoIntent(t.prompt)) {
+      await runSeo(t, tools);
+      return true;
+    }
+    return false;
+  }
   async start() {
     const t = this.t,
       signal = this.abort.signal;
@@ -358,6 +581,12 @@ export class Run {
       stale = 0,
       image: string | undefined,
       flagged = "";
+    const seen = new Map<string, number>();
+    if (t.config.auto) {
+      t.until = Date.now() + t.config.autoMinutes * 60000;
+      keepAwake(true);
+      badge(t, "");
+    }
     try {
       t.status = "Thinking";
       t.note = "";
@@ -382,36 +611,30 @@ export class Run {
         t.status = "Done";
         return;
       }
-      if (!t.demo && formIntent(t.prompt)) {
-        const saved = (await chrome.storage.local.get("details")).details;
-        await runForm(
-          t,
-          [
-            { name: "Your message", text: t.prompt },
-            ...(this.details ? [this.details] : []),
-            ...(typeof saved === "string" && saved.trim()
-              ? [{ name: savedName, text: saved }]
-              : []),
-          ],
-          {
-            signal,
-            save,
-            ask: (q) => this.structured(q),
-            approve: (note) => this.approve(note),
-            review: async (note) => {
-              this.fills = undefined;
-              await this.approve(note);
-              return this.fills ?? [];
-            },
-          },
-        );
+      if (t.record) {
+        await record(t, signal, save);
+        return;
+      }
+      if (!t.demo && (await this.special())) {
         signal.throwIfAborted();
         t.note = "";
         t.status = "Done";
         return;
       }
-      while (t.round < t.config.steps) {
+      if (t.config.auto && !t.round) {
+        t.log.push({
+          action: "read",
+          label: "Autopilot. " + scope(t.config),
+          ms: 0,
+          ok: true,
+        });
+      }
+      const most = t.config.auto
+        ? Math.max(t.config.steps, 60)
+        : t.config.steps;
+      while (t.round < most) {
         signal.throwIfAborted();
+        this.checkTime();
         t.status = "Thinking";
         t.note = "";
         await save(t);
@@ -481,7 +704,9 @@ export class Run {
         const key = JSON.stringify([t.tab, a, s.url, s.text.slice(0, 200)]);
         same = last === key ? same + 1 : 1;
         last = key;
-        if (same >= 3)
+        seen.set(key, (seen.get(key) ?? 0) + 1);
+        // The second test catches going back and forth between two steps.
+        if (same >= 3 || seen.get(key)! >= 4)
           throw new Guard("Repeated action without progress. Check the page.");
         t.upload = a.action === "upload";
         this.file = undefined;
@@ -491,37 +716,46 @@ export class Run {
           (item.popup || site(item.link, t.config) !== t.origin) &&
           item.link;
         t.destination = "url" in a ? a.url : newTab || undefined;
-        if ("id" in a && needsReview(a)) {
-          await inject(t, "preview", s, a, signal).catch(() => {});
-          signal.throwIfAborted();
-        }
-        if (needsReview(a))
-          await this.approve(
-            [
-              t.origin,
-              newTab
-                ? "Open link in a new task tab"
-                : a.action === "click" && item
-                  ? "Click “" + item.label + "”"
-                  : label,
-              item?.link,
-              "url" in a ? a.url : "",
-              // Say so when the model proposes text you never gave it.
-              a.action === "type" && !quoted(t.prompt, a.value)
-                ? "This text is not in your message. Check it carefully:"
+        const going = t.destination;
+        const beyond =
+          going &&
+          !(
+            (inScope(going, t.origin, t.config) ||
+              Object.values(t.sites).includes(new URL(going).origin)) &&
+            (await chrome.permissions.contains({ origins: [pattern(going)] }))
+          )
+            ? "it opens a site you did not name"
+            : "";
+        await this.gate(
+          a,
+          s,
+          [
+            t.origin,
+            newTab
+              ? "Open link in a new task tab"
+              : a.action === "click" && item
+                ? "Click “" + item.label + "”"
+                : label,
+            item?.link,
+            "url" in a ? a.url : "",
+            // Say so when the model proposes text you never gave it.
+            a.action === "type" && !quoted(t.prompt, a.value)
+              ? "This text is not in your message. Check it carefully:"
+              : "",
+            a.action === "key" && t.search
+              ? "Press Enter to search for “" + t.search.query + "”"
+              : "value" in a
+                ? a.value
                 : "",
-              a.action === "key" && t.search
-                ? "Press Enter to search for “" + t.search.query + "”"
-                : "value" in a
-                  ? a.value
-                  : "",
-              a.action === "screenshot"
-                ? "Share this viewport with the selected model?"
-                : "",
-            ]
-              .filter(Boolean)
-              .join("\n"),
-          );
+            a.action === "screenshot"
+              ? "Share this viewport with the selected model?"
+              : "",
+          ]
+            .filter(Boolean)
+            .join("\n"),
+          t.prompt,
+          beyond,
+        );
         t.destination = undefined;
         signal.throwIfAborted();
         t.status = "Acting";
@@ -534,6 +768,8 @@ export class Run {
           } else if (!(await tabAction(t, a, signal)))
             image = await perform(t, s, a, signal, this.file);
           signal.throwIfAborted();
+          const move = describe(a, s);
+          if (move) addMove(t, move);
           if (image) for (const l of t.log) delete l.shot;
           t.log.push({
             action: a.action,
@@ -542,6 +778,7 @@ export class Run {
             ok: true,
             shot: image,
           });
+          if (t.log.length > 200) t.log.splice(1, t.log.length - 200);
           stale = 0;
         } catch (e) {
           if (!(e instanceof Stale)) throw e;
@@ -570,7 +807,8 @@ export class Run {
       }
       if (t.status !== "Done" && !signal.aborted) {
         t.status = "Error";
-        t.note = "Step limit reached.";
+        t.note =
+          "Step limit of " + most + " reached. Raise it in Settings if needed.";
       }
     } catch (e) {
       if (!signal.aborted) {
@@ -591,6 +829,10 @@ export class Run {
               : "Interrupted. Verify the page before retrying.";
       }
     } finally {
+      if (t.config.auto) {
+        keepAwake(false);
+        badge(t, finished(t) ? "✓" : "!");
+      }
       delete t.review;
       delete t.form;
       await inject(t, "clear").catch(() => {});

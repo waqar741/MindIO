@@ -15,6 +15,19 @@ export async function models(c: Config) {
     .filter((id: unknown) => typeof id === "string" && id.length < 180)
     .slice(0, 300) as string[];
 }
+export const pause = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((ok, fail) => {
+    signal.throwIfAborted();
+    const stop = () => {
+      clearTimeout(timer);
+      fail(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", stop);
+      ok();
+    }, ms);
+    signal.addEventListener("abort", stop, { once: true });
+  });
 export const resilient =
   (stream: Stream = chat): Stream =>
   async (c, key, request, signal, delta) => {
@@ -44,9 +57,17 @@ export const resilient =
           continue;
         }
         if (!e.retry) throw e;
+        // Asking again at once only uses up a free plan. Wait if it is
+        // short, otherwise let the caller switch service.
+        if (e.status === 429 || e.status === 402) {
+          if (e.daily || attempt || (e.after ?? 0) > 12000 || e.status === 402)
+            throw e;
+          await pause(Math.max(e.after ?? 1500, 400), signal);
+          continue;
+        }
         if (cfg.fallback && cfg.model !== cfg.fallback)
           cfg = { ...cfg, model: cfg.fallback };
-        await new Promise((r) => setTimeout(r, 400 * 2 ** attempt));
+        await pause(400 * 2 ** attempt, signal);
       }
     }
   };

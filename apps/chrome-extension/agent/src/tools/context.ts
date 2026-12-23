@@ -1,6 +1,6 @@
 import type { Snapshot } from "../content/page";
 import type { Task } from "../shared/types";
-import { remote } from "../providers/registry";
+import { compact } from "../providers/registry";
 // The provider is stateless. Keep current target IDs in every turn, including on a text-only diff.
 export class Context {
   private recent = new Map<number, { url: string; lines: string[] }>();
@@ -18,9 +18,10 @@ export class Context {
       .slice(-3)
       .map(([tab, x]) => ({ tab, text: x.lines.join("\n").slice(0, 600) }));
     this.recent.set(t.tab, { url: s.url, lines });
-    // Without a graphics card, reading the page is most of the wait. Controls
-    // are ranked below, so a local model gets the useful part of a page.
-    const local = !remote(t.config);
+    // Without a graphics card, reading the page is most of the wait, and free
+    // plans count every token. Controls are ranked below, so a short summary
+    // still holds the useful part of a page.
+    const local = compact(t.config);
     let hidden = s.omitted ?? 0;
     const wanted = new Set(
       t.prompt.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [],

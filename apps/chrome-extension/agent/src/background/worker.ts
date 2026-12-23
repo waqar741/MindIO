@@ -3,6 +3,7 @@ import { site, Guard } from "../tools/actions";
 import { Run, runs, save, finish } from "./run";
 import { cleanup } from "./tabs";
 import { inject } from "./control";
+import { addMove } from "./recipe";
 import { message } from "../shared/messages";
 import { baseFor } from "../providers/registry";
 import { transferIntent } from "../tools/transfer";
@@ -31,6 +32,7 @@ const all = async () =>
 const ready = (async () => {
   for (const t of await all())
     if (!finished(t) && t.status !== "Paused") {
+      const was = t.status;
       t.approval = undefined;
       t.upload = false;
       t.destination = undefined;
@@ -53,6 +55,18 @@ const ready = (async () => {
         continue;
       }
       await inject(t, "clear").catch(() => {});
+      // Nothing was in progress on the page, so Autopilot can carry on.
+      if (
+        t.config.auto &&
+        was === "Thinking" &&
+        !t.recipe &&
+        !t.record &&
+        (!t.fileName || t.batch) &&
+        (t.restarts = (t.restarts ?? 0) + 1) <= 3
+      ) {
+        void new Run(t).start();
+        continue;
+      }
       await save(t);
     }
 })();
@@ -76,8 +90,13 @@ async function handle(raw: unknown, s: chrome.runtime.MessageSender) {
     !(s.url?.startsWith(panel) && /^\?tab=\d+$/.test(s.url.slice(panel.length)))
   ) {
     if (m.type === "stop" && run && s.tab?.id === run.t.tab) run.cancel(true);
+    if (m.type === "recorded" && run?.t.record && s.tab?.id === run.t.tab) {
+      addMove(run.t, m.move);
+      await save(run.t);
+    }
     return {};
   }
+  if (m.type === "recorded") return {};
   if (m.type === "chat") {
     const t = fresh(m.prompt, m.config);
     t.chat = true;
@@ -150,9 +169,18 @@ async function handle(raw: unknown, s: chrome.runtime.MessageSender) {
       t.parentId = m.parentId;
       t.transfer = m.demo ? undefined : transferIntent(t.prompt);
       if (t.transfer) t.sourceUrl = tab.url;
+      t.startUrl = tab.url;
+      if (m.record) t.record = true;
+      else if (m.recipe) t.recipe = m.recipe;
+      if (t.record || t.recipe) t.transfer = undefined;
       const next = new Run(t);
       if (m.attachment) {
-        if (!formIntent(t.prompt) || t.transfer || m.demo)
+        if (
+          (!formIntent(t.prompt) && !m.recipe) ||
+          t.transfer ||
+          m.demo ||
+          m.record
+        )
           throw new Guard(
             "A file can only be used to fill a form. Start with “Fill this form”.",
           );
@@ -199,7 +227,7 @@ async function handle(raw: unknown, s: chrome.runtime.MessageSender) {
     t.upload = false;
     t.destination = undefined;
     // File contents are never stored, so they do not survive a pause.
-    if (t.fileName && !t.chat)
+    if (t.fileName && !t.chat && !t.batch)
       throw new Guard("Start again and attach " + t.fileName + " once more.");
     void new Run(t).start();
   }

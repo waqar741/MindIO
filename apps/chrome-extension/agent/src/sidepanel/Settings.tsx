@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { defaults, languages, type Config, pattern } from "../shared/types";
 import {
+  catalog,
+  kinds,
   providers,
   localNames,
   baseFor,
@@ -18,6 +20,9 @@ import {
 import { getKey, storeKey } from "../providers/vault";
 import { models } from "../providers/models";
 import { chat, ProviderError } from "../providers/chat";
+import { remember, wake } from "../providers/failover";
+import { Services } from "./Services";
+import { Memory } from "./Memory";
 type Props = {
   value: Config;
   close: () => void;
@@ -31,7 +36,9 @@ export function Settings({ value, close, commit, clear }: Props) {
     [msg, note] = useState(""),
     [ids, list] = useState<string[]>([]),
     [found, discover] = useState<Config[]>([]),
+    [version, bump] = useState(0),
     [details, write] = useState("");
+  const about = catalog.find((p) => p.name === c.provider);
   useEffect(() => {
     void chrome.storage.local
       .get("details")
@@ -48,7 +55,14 @@ export function Settings({ value, close, commit, clear }: Props) {
     change({
       provider,
       base: providers[provider],
-      model: model || (provider === "Ollama" ? defaults.model : ""),
+      model:
+        model ||
+        (provider === "Ollama"
+          ? defaults.model
+          : (catalog.find((p) => p.name === provider)?.model ?? "")),
+      free: ["free", "trial"].includes(
+        catalog.find((p) => p.name === provider)?.kind ?? "",
+      ),
       fallback: "",
       tools: !localNames.includes(provider),
       vision: false,
@@ -126,9 +140,13 @@ export function Settings({ value, close, commit, clear }: Props) {
           AbortSignal.timeout(30000),
           () => {},
         );
+        await wake(c);
+        bump((n) => n + 1);
         note("Connected. Streaming works.");
       } else {
         await chrome.storage.local.set({ settings: c });
+        await remember(c);
+        bump((n) => n + 1);
         commit(c);
         close();
       }
@@ -211,8 +229,14 @@ export function Settings({ value, close, commit, clear }: Props) {
             value={c.provider}
             onChange={(e) => select(e.target.value)}
           >
-            {Object.keys(providers).map((p) => (
-              <option key={p}>{p}</option>
+            {kinds.map(([kind, name]) => (
+              <optgroup key={kind} label={name}>
+                {catalog
+                  .filter((p) => p.kind === kind)
+                  .map((p) => (
+                    <option key={p.name}>{p.name}</option>
+                  ))}
+              </optgroup>
             ))}
           </select>
         </label>
@@ -231,6 +255,23 @@ export function Settings({ value, close, commit, clear }: Props) {
           </label>
         ) : (
           <small>{c.base}</small>
+        )}
+        {about && (
+          <small>
+            {about.note}
+            {["free", "trial"].includes(about.kind)
+              ? " Limits change often, so check them in your account."
+              : ""}
+          </small>
+        )}
+        {about?.keys && (
+          <button
+            className="secondaryButton"
+            onClick={() => void chrome.tabs.create({ url: about.keys })}
+          >
+            <KeyRound />
+            Get a key for {about.name}
+          </button>
         )}
         <button className="secondaryButton" onClick={detect}>
           <Radio />
@@ -258,7 +299,7 @@ export function Settings({ value, close, commit, clear }: Props) {
             <option key={m} value={m} />
           ))}
         </datalist>
-        <details>
+        <details key={c.provider} open={!!about?.keys}>
           <summary>Fallback and credentials</summary>
           {input("Fallback model on this endpoint (optional)", "fallback")}
           <h2>
@@ -338,6 +379,23 @@ export function Settings({ value, close, commit, clear }: Props) {
         ) : (
           <small>Testing sends a short prompt and can incur API charges.</small>
         )}
+        <details>
+          <summary>Online services</summary>
+          <Services
+            version={version}
+            pick={(s) => {
+              key("");
+              pass("");
+              list([]);
+              change({ ...s, fallback: "", vision: false });
+            }}
+          />
+          {toggle("Move to the next one when a limit is reached", "backup")}
+          <small>
+            The same request, with its page text, then goes to that service.
+            Work on a local model never moves online.
+          </small>
+        </details>
         {choose("Theme", "theme", ["System", "Light", "Dark"])}
         {choose("Reply language", "language", [...languages])}
         <details>
@@ -411,6 +469,7 @@ export function Settings({ value, close, commit, clear }: Props) {
         </details>
         <details>
           <summary>Local data</summary>
+          <Memory value={c} change={change} />
           {toggle("Save and restore conversations", "history")}
           <small>
             Keep chats, partial replies and finished tasks on this device.

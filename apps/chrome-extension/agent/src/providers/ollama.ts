@@ -10,12 +10,24 @@ import type { Config } from "../shared/types";
 // a long page could be cut without any warning.
 export const KEEP = "30m";
 const root = (c: Config) => endpoint(c).replace(/\/v1$/, "");
+// Some models think in prose first, even with thinking off, and use up the
+// whole answer. Saying it in words as well as in the schema prevents that.
+function inJson(format: object) {
+  const keys = Object.keys(
+    (format as { properties?: object }).properties ?? {},
+  );
+  return (
+    "\nReply with only a JSON object" +
+    (keys.length && keys.length <= 6 ? " with " + keys.join(", ") : "") +
+    "."
+  );
+}
 export const ollama: Stream = async (c, key, q, signal, delta) => {
   const format = q.schema ?? (q.tool as { parameters?: object })?.parameters;
   const r = await request(root(c) + "/api/chat", key, signal, {
     model: c.model,
     messages: [
-      { role: "system", content: q.system },
+      { role: "system", content: q.system + (format ? inJson(format) : "") },
       ...(q.history ?? []),
       {
         role: "user",
@@ -48,6 +60,7 @@ export async function decodeLines(
     .getReader();
   let buffer = "",
     text = "",
+    thought = false,
     total = 0;
   try {
     for (;;) {
@@ -62,6 +75,7 @@ export async function decodeLines(
         const part = JSON.parse(line);
         if (part.error)
           throw new ProviderError("Ollama could not run this model");
+        if (part.message?.thinking) thought = true;
         const piece = part.message?.content;
         if (piece) {
           text += piece;
@@ -69,6 +83,10 @@ export async function decodeLines(
         }
         if (!part.done) continue;
         const truncated = part.done_reason === "length";
+        if (!text && thought)
+          throw new ProviderError(
+            "This model used its whole answer for thinking. Choose an instruct model, such as qwen3:4b-instruct.",
+          );
         if (!text || (truncated && !plainChat))
           throw new ProviderError("Incomplete model response");
         return {
@@ -103,4 +121,27 @@ export async function unload(c: Config) {
     model: c.model,
     keep_alive: 0,
   });
+}
+/** A plain warning when a model may not fit in the memory that is free. */
+export async function room(c: Config, free: number) {
+  const signal = AbortSignal.timeout(4000);
+  type List = { models?: { name: string; size: number }[] };
+  const get = async (path: string) =>
+    ((await (await request(root(c) + path, "", signal)).json()) as List)
+      .models ?? [];
+  const name = (x: { name: string }) =>
+    x.name === c.model || x.name === c.model + ":latest";
+  if ((await get("/api/ps")).some(name)) return "";
+  const size = (await get("/api/tags")).find(name)?.size;
+  if (!size) return "";
+  // Working memory for the context comes on top of the model file.
+  const need = size * 1.15 + c.context * 80_000;
+  const gb = (n: number) => (n / 1073741824).toFixed(1) + " GB";
+  return need > free
+    ? "Low memory: " +
+        gb(free) +
+        " is free and this model needs about " +
+        gb(need) +
+        ". Close some tabs or choose a smaller model."
+    : "";
 }

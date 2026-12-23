@@ -1,9 +1,54 @@
 import { page, type Input, type Snapshot } from "../content/page";
-import type { Task, Upload } from "../shared/types";
+import { pattern, type Task, type Upload } from "../shared/types";
 import { Guard, type Action, site } from "../tools/actions";
+import { inScope } from "../tools/autopilot";
 import { owned } from "./tabs";
 export class Stale extends Error {}
 export const sleep = (n: number) => new Promise((r) => setTimeout(r, n));
+// A page dialog freezes everything until someone answers it. When nobody is
+// watching, close it with the answer that changes nothing, and report it.
+type Dialog = { type: string; message: string };
+const dialogs = new Map<number, (d: Dialog) => boolean>();
+chrome.debugger?.onEvent.addListener((source, method, params) => {
+  if (method !== "Page.javascriptDialogOpening" || !source.tabId) return;
+  const answer = dialogs.get(source.tabId);
+  if (!answer) return;
+  void chrome.debugger
+    .sendCommand({ tabId: source.tabId }, "Page.handleJavaScriptDialog", {
+      accept: answer(params as Dialog),
+    })
+    .catch(() => {});
+});
+/** Loads an address even if the old page warns about unsaved text. */
+export async function load(t: Task, url: string, signal: AbortSignal) {
+  signal.throwIfAborted();
+  const target = { tabId: t.tab };
+  let attached = false;
+  if (t.config.trusted && t.config.auto)
+    try {
+      await chrome.debugger.attach(target, "1.3");
+      attached = true;
+      await chrome.debugger.sendCommand(target, "Page.enable");
+      dialogs.set(
+        t.tab,
+        (d) => d.type === "beforeunload" || d.type === "alert",
+      );
+    } catch {
+      /* load without it */
+    }
+  try {
+    await chrome.tabs.update(t.tab, { url });
+    // Give Chrome time to leave the old page before reading the new one.
+    await sleep(400);
+    for (let i = 0; i < 40 && attached; i++) {
+      if ((await chrome.tabs.get(t.tab)).status === "complete") break;
+      await sleep(250);
+    }
+  } finally {
+    dialogs.delete(t.tab);
+    if (attached) await chrome.debugger.detach(target).catch(() => {});
+  }
+}
 export async function inject(
   t: Task,
   mode: Input["mode"],
@@ -55,10 +100,19 @@ export async function observe(t: Task, signal: AbortSignal) {
     if (tab.status === "complete" && !tab.pendingUrl) {
       if (!tab.url) throw new Guard("Page access lost. Attach the tab again.");
       const origin = site(tab.url, t.config);
-      if (origin !== t.origin)
-        throw new Guard(
-          "Destination changed. Attach the new site to continue.",
-        );
+      if (origin !== t.origin) {
+        // Autopilot may follow only to sites named before it started.
+        if (
+          !t.config.auto ||
+          !inScope(tab.url, t.origin, t.config) ||
+          !(await chrome.permissions.contains({ origins: [pattern(origin)] }))
+        )
+          throw new Guard(
+            "Destination changed. Attach the new site to continue.",
+          );
+        t.origin = origin;
+        t.sites[t.tab] = origin;
+      }
       try {
         return (await inject(t, "observe", undefined, undefined, signal))
           .snapshot!;
@@ -113,7 +167,15 @@ export async function perform(
       /* fallback before any input */
     }
   }
+  let asked: Dialog | undefined;
   try {
+    if (attached && t.config.auto && a.action !== "screenshot") {
+      dialogs.set(t.tab, (d) => {
+        if (d.type !== "alert") asked = d;
+        return d.type === "alert";
+      });
+      await chrome.debugger.sendCommand(target, "Page.enable");
+    }
     const p = await inject(t, "prepare", s, a, signal);
     if (!attached && a.action === "screenshot")
       throw new Guard(
@@ -199,7 +261,15 @@ export async function perform(
           );
       await mouse("mouseReleased", p.end ?? p.point, i);
     }
+    if (attached && t.config.auto) await sleep(60);
   } finally {
+    dialogs.delete(t.tab);
     if (attached) await chrome.debugger.detach(target).catch(() => {});
   }
+  if (asked)
+    throw new Guard(
+      "The page asked “" +
+        (asked.message || "Leave this page?").slice(0, 200) +
+        "” and I chose Cancel. Do this step yourself, then resume.",
+    );
 }

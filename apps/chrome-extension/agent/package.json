@@ -1,12 +1,12 @@
 {
   "name": "mind-io-agent",
-  "private": true, "version": "0.6.0", "type": "module",
+  "private": true, "version": "0.7.0", "type": "module",
   "scripts": {
     "demo": "node tests/demo.mjs",
     "test:ollama": "node --import tsx tests/ollama-local.mjs",
     "build": "tsc --noEmit && vite build",
     "test": "node --import tsx --test tests/*.test.ts",
-    "e2e": "npm run build && node tests/release.mjs && node tests/tab-panel.mjs && node tests/transfer.mjs && node tests/form.mjs && node tests/browser.mjs",
+    "e2e": "npm run build && node tests/release.mjs && node tests/tab-panel.mjs && node tests/transfer.mjs && node tests/form.mjs && node tests/autopilot.mjs && node tests/services.mjs && node tests/browser.mjs",
     "format": "prettier --write src tests vite.config.ts"
   },
   "dependencies": {

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  confirms,
   allowed,
   changes,
   consent,
@@ -285,4 +286,27 @@ test("a local model can only choose actions that exist on the page", () => {
   assert.deepEqual(find("select")[0].properties.value.enum, ["Leads", "Sales"]);
   assert.equal(find("switch").length, 0);
   assert.ok(!JSON.stringify(offered).includes("4"));
+});
+
+test("only a real confirmation counts as sent", () => {
+  for (const x of [
+    "Thank you, your application was received.",
+    "Draft saved",
+    "Saved!",
+    "Campaign created",
+    "Contact added successfully",
+  ])
+    assert.ok(confirms(x), x);
+  for (const x of [
+    "Your application was not submitted",
+    "Your form wasn’t submitted. Try again.",
+    "We could not save it. Thank you for your patience.",
+    "Error: thank you page failed to load",
+    "Date added",
+    "Last updated",
+    "No changes saved",
+    "Unsaved",
+    "Save",
+  ])
+    assert.ok(!confirms(x), x);
 });

@@ -30,9 +30,12 @@ export type Control = {
   searchField?: boolean;
   fieldLabel?: string;
   clickable?: boolean;
+  // Pressing this sends the form it belongs to.
+  submits?: boolean;
 };
 export type Snapshot = {
   url: string;
+  lang?: string;
   stamp: string;
   controls: Control[];
   omitted?: number;
@@ -53,6 +56,7 @@ type FrameState = {
   entries: Map<number, Entry>;
   url: string;
   esc: (e: KeyboardEvent) => void;
+  off?: () => void;
 };
 export type Input = {
   file?: Upload;
@@ -67,7 +71,8 @@ export type Input = {
     | "clear"
     | "check"
     | "fill"
-    | "values";
+    | "values"
+    | "record";
   fills?: { id: number; value: string }[];
   stamp?: string;
   action?: Action;
@@ -89,6 +94,7 @@ export async function page(req: Input): Promise<Result> {
   if (req.mode === "clear") {
     if (state?.owner === req.task) {
       state.stopped = true;
+      state.off?.();
       state.root.remove();
       window.removeEventListener("keydown", state.esc, true);
       delete host.mindIO;
@@ -101,6 +107,7 @@ export async function page(req: Input): Promise<Result> {
     if (req.mode !== "observe") return { error: "Document changed" };
     if (state) {
       state.stopped = true;
+      state.off?.();
       state.root.remove();
       window.removeEventListener("keydown", state.esc, true);
     }
@@ -155,6 +162,7 @@ export async function page(req: Input): Promise<Result> {
     const stop = () => {
       if (!state) return;
       state.stopped = true;
+      state.off?.();
       root.remove();
       void chrome.runtime.sendMessage({ type: "stop", id: req.task });
     };
@@ -277,8 +285,7 @@ export async function page(req: Input): Promise<Result> {
           ? "radio"
           : type === "checkbox" || /^(checkbox|switch)$/.test(role)
             ? "checkbox"
-            : role === "combobox" ||
-                input.list ||
+            : (role === "combobox" && !input.list) ||
                 el.getAttribute("aria-haspopup") === "listbox" ||
                 /^(color|range)$/.test(type)
               ? "custom"
@@ -310,8 +317,15 @@ export async function page(req: Input): Promise<Result> {
         before = before.previousElementSibling;
       }
     }
+    // Chrome sets :user-invalid once a person or a submit has tried the field.
+    let refused = false;
+    try {
+      refused = el.matches(":user-invalid");
+    } catch {
+      /* older Chrome */
+    }
     const invalid =
-      el.getAttribute("aria-invalid") === "true"
+      refused || el.getAttribute("aria-invalid") === "true"
         ? tidy(
             refs(el, "aria-errormessage") ||
               refs(el, "aria-describedby") ||
@@ -337,7 +351,7 @@ export async function page(req: Input): Promise<Result> {
         ? { required: true }
         : {}),
       ...(el.matches(":disabled,[aria-disabled=true],[aria-readonly=true]") ||
-      (kind !== "select" && input.readOnly)
+      (kind !== "select" && kind !== "custom" && input.readOnly)
         ? { locked: true }
         : {}),
       ...(group ? { group } : {}),
@@ -448,6 +462,13 @@ export async function page(req: Input): Promise<Result> {
         (el.hasAttribute("tabindex") &&
           getComputedStyle(el).cursor === "pointer"))
         ? { clickable: true }
+        : {}),
+      ...(el.matches("button,input[type=submit],input[type=image]") &&
+      (el as HTMLButtonElement).form &&
+      /^(submit|image)$/.test((el as HTMLButtonElement).type) &&
+      !el.closest("[role=search]") &&
+      !(el as HTMLButtonElement).form!.querySelector("input[type=search]")
+        ? { submits: true }
         : {}),
       ...(el.matches(
         'input:not([readonly]):not(:disabled):is([type="search"],[type="text"],:not([type]))',
@@ -617,6 +638,7 @@ export async function page(req: Input): Promise<Result> {
     return {
       snapshot: {
         url: s.url,
+        lang: tidy(document.documentElement.lang, 20),
         stamp: s.stamp,
         text,
         wall,
@@ -627,6 +649,107 @@ export async function page(req: Input): Promise<Result> {
           : {}),
       },
     };
+  }
+  if (req.mode === "record") {
+    if (s.off) return {};
+    s.shadow.querySelector(".pill")!.firstChild!.textContent =
+      "Mind IO · Recording your steps";
+    const written = new WeakMap<Element, string>();
+    let entered = 0;
+    const send = (
+      el: HTMLElement,
+      action: "click" | "type" | "select" | "key" | "check",
+      value?: string,
+    ) => {
+      const c = describe(el, 0);
+      if (c.sensitive) return;
+      const group = c.field?.group || c.field?.section;
+      const twins = [...s.entries.values()].filter(
+        (x) =>
+          x.info.label === c.label &&
+          x.info.role === c.role &&
+          (x.info.field?.group || x.info.field?.section) === group,
+      );
+      const nth = Math.max(
+        0,
+        twins.findIndex((x) => x.el === el),
+      );
+      void chrome.runtime
+        .sendMessage({
+          type: "recorded",
+          id: req.task,
+          move: {
+            action,
+            label: c.label,
+            role: c.role.slice(0, 80),
+            ...(group ? { group } : {}),
+            ...(nth ? { nth } : {}),
+            ...(value === undefined ? {} : { value }),
+          },
+        })
+        .catch(() => {});
+    };
+    const target = (e: Event, selector: string) =>
+      (e.composedPath()[0] as Element | undefined)?.closest?.<HTMLElement>(
+        selector,
+      );
+    const note = (el: HTMLElement) => {
+      const field = details(el);
+      if (!field || el.matches("input[type=file]")) return;
+      if (field.kind === "radio" || field.kind === "checkbox")
+        return send(el, "check", String(ticked(el)));
+      const value = current(el);
+      if (written.get(el) === value) return;
+      written.set(el, value);
+      send(el, field.kind === "select" ? "select" : "type", value);
+    };
+    const onChange = (e: Event) => {
+      const el = target(e, fieldSelector);
+      if (e.isTrusted && el) note(el);
+    };
+    const onLeave = (e: Event) => {
+      const el = target(e, "[contenteditable=true]");
+      if (e.isTrusted && el) note(el);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.isTrusted || e.key !== "Enter" || e.shiftKey) return;
+      const el = target(e, "input");
+      if (
+        !el ||
+        /^(checkbox|radio|submit|button)$/.test((el as HTMLInputElement).type)
+      )
+        return;
+      entered = performance.now();
+      note(el);
+      send(el, "key", "Enter");
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!e.isTrusted || performance.now() - entered < 150) return;
+      const el = target(
+        e,
+        "a[href],button,summary,[onclick],input,select,textarea,label,[role=button],[role=link],[role=tab],[role=menuitem],[role=option],[role=combobox],[tabindex]",
+      );
+      if (!el || el.matches("select,textarea,label,[contenteditable=true]"))
+        return;
+      if (
+        el.matches("input") &&
+        !/^(submit|button|image)$/.test((el as HTMLInputElement).type) &&
+        el.getAttribute("role") !== "combobox"
+      )
+        return;
+      send(el, "click");
+    };
+    window.addEventListener("change", onChange, true);
+    window.addEventListener("focusout", onLeave, true);
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("click", onClick, true);
+    s.off = () => {
+      window.removeEventListener("change", onChange, true);
+      window.removeEventListener("focusout", onLeave, true);
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("click", onClick, true);
+    };
+    return {};
   }
   if (req.mode === "fill" || req.mode === "values") {
     if (!alive()) return { error: "Stale observation" };

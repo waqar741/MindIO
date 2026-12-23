@@ -1507,3 +1507,114 @@ dialog.effort::backdrop {
   font-size: 13px;
   margin-top: 12px;
 }
+.modechip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 3px 9px;
+  margin: 0 0 6px 2px;
+  border: 1px solid var(--rim);
+  border-radius: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.modechip svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.modechip.on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.choice {
+  align-items: flex-start;
+  height: auto;
+  text-align: left;
+}
+.choice span {
+  display: block;
+  white-space: normal;
+}
+.choice small {
+  display: block;
+  color: var(--muted);
+}
+.choice[aria-checked="true"] {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.autopilot label,
+.automation label,
+.askAI label {
+  display: block;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.autopilot label.row {
+  display: flex;
+}
+.autopilot select,
+.autopilot input:not([type="checkbox"]),
+.automation input,
+.askAI textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--soft);
+  border: 1px solid var(--rim);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.askAI textarea {
+  resize: vertical;
+}
+.autopilot small,
+.automation small,
+.askAI small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.automation .option small {
+  margin-left: auto;
+  flex: none;
+}
+.automation ol,
+.moves {
+  margin: 8px 0;
+  padding-left: 22px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.memoryRow {
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.memoryRow small {
+  display: block;
+}
+.memoryRow .entry {
+  display: block;
+  text-align: left;
+  min-width: 0;
+}
+dialog:is(.autopilot, .automations, .askai) .layer {
+  max-height: 82dvh;
+  overflow-y: auto;
+}
+.autopilot + .row,
+.automation .row.flex-wrap {
+  margin-top: 14px;
+}
+.automation > small {
+  margin-top: 8px;
+}
+.memoryRow .entry span {
+  display: block;
+}

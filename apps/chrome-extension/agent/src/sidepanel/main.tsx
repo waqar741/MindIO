@@ -34,6 +34,9 @@ import {
   ArrowDown,
   CheckCheck,
   LoaderCircle,
+  Sparkles,
+  Zap,
+  Workflow,
 } from "lucide-react";
 import { Logo } from "./Brand";
 import { Layer } from "./Layer";
@@ -53,6 +56,13 @@ import { SiteAccess } from "./SiteAccess";
 import { browserIntent, clickTarget } from "../tools/intent";
 import { transferIntent } from "../tools/transfer";
 import { formIntent } from "../tools/form";
+import { AskAI } from "./AskAI";
+import { Autopilot } from "./Autopilot";
+import { Automations, saveRecipe } from "./Automations";
+import { autoPatterns } from "../tools/autopilot";
+import { canSave, compact as tidyMoves, sentence } from "../tools/recipe";
+import { room } from "../providers/ollama";
+import type { Recipe } from "../shared/types";
 import { FormReview, suggest, chosen, type Picks } from "./FormReview";
 import { unload, warm } from "../providers/ollama";
 import { restoreView, transcript } from "./conversations";
@@ -61,6 +71,8 @@ import "./style.css";
 const hostTab = new URLSearchParams(location.search).get("tab");
 const panelKey = hostTab && /^\d+$/.test(hostTab) ? "panel:" + hostTab : "";
 
+const hostOf = (page?: chrome.tabs.Tab) =>
+  page?.url && /^https?:/.test(page.url) ? new URL(page.url).host : undefined;
 function download(content: string, name: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
@@ -173,7 +185,8 @@ function App() {
   const [listening, listen] = useState(false),
     [file, pick] = useState<File>(),
     [attachment, attachFile] = useState<ChatFile>(),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [low, warnLow] = useState("");
   const [selected, select] = useState<Task>(),
     [title, rename] = useState(""),
     [nearBottom, follow] = useState(true);
@@ -231,6 +244,27 @@ function App() {
       .catch(() => {});
     return () => stop.abort();
   }, [typing, cfg.provider, cfg.model, cfg.context]);
+  useEffect(() => {
+    warnLow("");
+    if (!typing || cfg.provider !== "Ollama" || !chrome.system?.memory) return;
+    let live = true;
+    void chrome.permissions
+      .contains({ origins: [pattern(cfg.base)] })
+      .then((ok) => (ok ? chrome.system.memory.getInfo() : undefined))
+      .then((m) => m && room(cfg, m.availableCapacity))
+      .then((x) => live && x && warnLow(x))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [typing, cfg.provider, cfg.model]);
+  const [here, look] = useState<chrome.tabs.Tab>();
+  useEffect(() => {
+    if (view === "automations")
+      void currentTab()
+        .then(look)
+        .catch(() => look(undefined));
+  }, [view]);
   const active = t && !finished(t),
     running = tasks.filter((x) => visited.current.has(x.id) && !finished(x));
   const close = () => show("");
@@ -437,6 +471,42 @@ function App() {
       setError("Could not start speech recognition.");
     }
   }
+  /** Records a job, or repeats a saved one, on the attached or current tab. */
+  async function automate(job: { record: true } | { recipe: Recipe }) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    close();
+    try {
+      const page = tab ?? (await currentTab());
+      if (!page.url || !/^https?:/.test(page.url))
+        return setError("Open the page for this automation first.");
+      if (!(await ensureSites([pattern(page.url), ...autoPatterns(cfg)])))
+        return setError("Chrome needs access to this site.");
+      const r = await chrome.runtime.sendMessage({
+        type: "start",
+        config: cfg,
+        demo: false,
+        tab: page.id,
+        url: page.url,
+        prompt:
+          "recipe" in job ? "Run " + job.recipe.name : "Record an automation",
+        ...job,
+        ...("recipe" in job && attachment ? { attachment } : {}),
+      });
+      if (r.error) return setError(r.error);
+      if ("recipe" in job)
+        void chrome.storage.local.get("recipe:" + job.recipe.id).then((v) => {
+          const old = v["recipe:" + job.recipe.id] as Recipe | undefined;
+          if (old) return saveRecipe({ ...old, used: Date.now() });
+        });
+      chooseTask(r.id);
+    } catch {
+      setError("Couldn’t start. Check site access and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function start(demo = false, message = prompt) {
     if (busy || active || pendingTab || (!demo && !message.trim())) return;
     if (attachment && tab && !filling)
@@ -482,7 +552,7 @@ function App() {
       }
       const origins = [
         ...new Set([
-          ...(page?.url ? [pattern(page.url)] : []),
+          ...(page?.url ? [pattern(page.url), ...autoPatterns(cfg)] : []),
           ...(demo || direct ? [] : [pattern(cfg.base)]),
         ]),
       ];
@@ -573,6 +643,10 @@ function App() {
     rename: "Rename conversation",
     delete: "Delete conversation",
     clear: "Clear history",
+    autopilot: "How should I work?",
+    automations: "Automations",
+    askai: "Ask another AI",
+    saveAutomation: "Save as automation",
   };
   const excerpt = filter.trim().toLowerCase();
   const provider = remote(cfg) ? new URL(cfg.base).host : cfg.provider;
@@ -698,7 +772,7 @@ function App() {
                 {active && t.status !== "Paused" && t.status !== "Waiting" && (
                   <LoaderCircle className="spin" />
                 )}
-                {active && !t.chat && !t.committed && (
+                {active && !t.chat && !t.committed && !t.record && (
                   <button
                     onClick={() =>
                       send(t.status === "Paused" ? "resume" : "pause")
@@ -711,7 +785,7 @@ function App() {
                 {active && (
                   <button className="stop" onClick={() => send("stop")}>
                     <Square />
-                    Stop
+                    {t.record ? "Finish recording" : "Stop"}
                   </button>
                 )}
               </div>
@@ -785,6 +859,30 @@ function App() {
                 </div>
               </section>
             )}
+            {t.record && active && (
+              <ol className="moves" aria-label="Recorded steps">
+                {tidyMoves(t.trace ?? [])
+                  .slice(-8)
+                  .map((m, i) => (
+                    <li key={i}>{sentence(m)}</li>
+                  ))}
+              </ol>
+            )}
+            {finished(t) && canSave(t) && (
+              <button
+                className="pill"
+                onClick={() => {
+                  rename(t.record ? "" : t.title);
+                  show("saveAutomation");
+                }}
+              >
+                <Workflow />
+                Save as automation
+              </button>
+            )}
+            {t.served && (
+              <small className="stats">Answered by {t.served}</small>
+            )}
             {(!t.chat || !active) && <Activity key={t.id} t={t} />}
             {finished(t) && t.opened.length > 0 && (
               <button className="pill" onClick={() => send("cleanup")}>
@@ -846,7 +944,12 @@ function App() {
             </div>
             <p>{t.note}</p>
             {t.form && (
-              <FormReview form={t.form} picks={picks} change={setPicks} />
+              <FormReview
+                form={t.form}
+                picks={picks}
+                change={setPicks}
+                config={cfg}
+              />
             )}
             {t.review && (
               <>
@@ -944,12 +1047,16 @@ function App() {
             <span>
               {t.status === "Paused"
                 ? "Waiting for you"
-                : "Working on this tab"}
+                : t.record
+                  ? "Recording your steps"
+                  : t.config.auto
+                    ? "Autopilot is working"
+                    : "Working on this tab"}
             </span>
             <button
               className="stop"
-              title="Stop now"
-              aria-label="Stop now"
+              title={t.record ? "Finish" : "Stop now"}
+              aria-label={t.record ? "Finish recording now" : "Stop now"}
               onClick={() => send("stop")}
             >
               <Square />
@@ -1004,6 +1111,21 @@ function App() {
                 </button>
               </div>
             )}
+            {browserMode && !pendingTab && !transfer && (
+              <button
+                className={"modechip" + (cfg.auto ? " on" : "")}
+                onClick={() => show("autopilot")}
+              >
+                {cfg.auto ? <Zap /> : <ShieldCheck />}
+                {cfg.auto
+                  ? cfg.autoSave
+                    ? "Autopilot, also saves and submits"
+                    : "Autopilot, asks before saving"
+                  : "Asks at each step"}
+                <ChevronDown />
+              </button>
+            )}
+            {low && <small className="explain">{low}</small>}
             {browserMode && !pendingTab && !tasks.some((x) => !x.chat) && (
               <small className="explain">
                 {transfer
@@ -1177,6 +1299,20 @@ function App() {
                 <AtSign />
                 Choose a tab
               </button>
+              <button className="option" onClick={() => show("automations")}>
+                <Workflow />
+                Automations
+                <ChevronRight />
+              </button>
+              <button
+                className="option"
+                disabled={!!tab}
+                onClick={() => show("askai")}
+              >
+                <Sparkles />
+                Ask another AI
+                <ChevronRight />
+              </button>
               <button className="option" onClick={() => show("ideas")}>
                 <Lightbulb /> Prompt ideas <ChevronRight />
               </button>
@@ -1215,6 +1351,10 @@ function App() {
               </div>
               {(tab
                 ? [
+                    "Fill this form with my saved details.",
+                    "Check the SEO of this page.",
+                    "Check the SEO of the whole site.",
+                    "Write the SEO title and description and fill them in.",
                     "Summarize this page in three points.",
                     "Find the main heading and the most important links.",
                     "Which fields on this form are required?",
@@ -1408,6 +1548,82 @@ function App() {
                   Delete
                 </button>
               )}
+            </>
+          )}
+          {view === "autopilot" && (
+            <>
+              <Autopilot value={cfg} change={change} />
+              <div className="row">
+                <button className="primary" onClick={close}>
+                  Done
+                </button>
+              </div>
+            </>
+          )}
+          {view === "automations" && (
+            <Automations
+              host={hostOf(tab ?? here)}
+              mode={
+                cfg.auto
+                  ? cfg.autoSave
+                    ? "Runs on Autopilot and may save or submit."
+                    : "Runs on Autopilot and asks before saving."
+                  : "Asks at each step. Turn on Autopilot above the message box to run it in one go."
+              }
+              file={attachment}
+              record={() => void automate({ record: true })}
+              run={(recipe) => void automate({ recipe })}
+              chooseFile={() => upload.current?.click()}
+            />
+          )}
+          {view === "askai" && (
+            <>
+              <h2>Ask another AI</h2>
+              <AskAI
+                initial={prompt}
+                config={cfg}
+                action="Attach this answer"
+                use={(text, from) => {
+                  attachFile({ name: from + " answer.txt", text });
+                  close();
+                  requestAnimationFrame(() => editor.current?.focus());
+                }}
+              />
+            </>
+          )}
+          {view === "saveAutomation" && t && (
+            <>
+              <h2>Save as automation</h2>
+              <input
+                aria-label="Automation name"
+                placeholder="Name"
+                maxLength={80}
+                value={title}
+                onChange={(e) => rename(e.target.value)}
+              />
+              <p>
+                {tidyMoves(t.trace ?? []).length} steps. Text you typed is saved
+                on this device and can be changed before each run.
+              </p>
+              <div className="row">
+                <button onClick={close}>Cancel</button>
+                <button
+                  className="primary"
+                  disabled={!title.trim()}
+                  onClick={async () => {
+                    await saveRecipe({
+                      id: crypto.randomUUID(),
+                      name: title.trim(),
+                      url: t.startUrl ?? t.origin + "/",
+                      moves: tidyMoves(t.trace ?? []),
+                      made: Date.now(),
+                    });
+                    show("automations");
+                  }}
+                >
+                  Save
+                </button>
+              </div>
             </>
           )}
           {view === "rename" && (

@@ -2,9 +2,9 @@
 
 Supervised Manifest V3 agent for desktop Chrome 120+. This build is independent of the coordinator, dashboard and older inspection pilot. Use it on non-sensitive test pages while evaluating it. It is an unpacked development build.
 
-## Load or update Mind IO 0.6.0
+## Load or update Mind IO 0.7.0
 
-1. In Chrome open `chrome://extensions`. If you already loaded this agent, press **Reload** on its card and reopen the panel. Keep the same folder. New installs use **Developer mode → Load unpacked** and select **apps/chrome-extension/agent/dist**. Check the card shows **0.6.0**. The parent directory contains a separate pilot.
+1. In Chrome open `chrome://extensions`. If you already loaded this agent, press **Reload** on its card and reopen the panel. Keep the same folder. New installs use **Developer mode → Load unpacked** and select **apps/chrome-extension/agent/dist**. Check the card shows **0.7.0**. The parent directory contains a separate pilot.
 2. Pin Mind IO and click its toolbar icon or use **Alt+Shift+M**. The shortcut can be reassigned at `chrome://extensions/shortcuts`. This opens a [tab-specific Chrome panel](https://developer.chrome.com/docs/extensions/reference/api/sidePanel) only on the tab where you invoked it. Switch back to see that chat again. Opening Mind IO on another tab in the same window starts a separate view. With history on, the first panel opened in a new regular Chrome window restores the most recently selected saved conversation. If a task activates another tab, return to the original tab to review the next action. Dark is the default for new installs. To change an existing theme use **+ → Settings → Theme → Dark → Save**.
 3. **Chat** by typing a message and pressing Enter. Shift+Enter inserts a line break. Chat has no tab access and creates no tab group. Chrome may ask once for the selected model server. Ollama uses the installed `qwen3:4b-instruct` tag by default. Click the model name to choose an installed model or **+ → Settings** for other providers. **Test connection** sends a short question and may incur charges.
 4. **Use a page** by typing a clear browser command on the tab where you opened Mind IO. Look for the blue **Use** chip and check the site. Press × to send the draft as plain chat instead. If the chip doesn't appear, click the monitor icon to attach the tab manually. A browser command starts a separate task without sending chat history. When a command would send the page to a remote provider, automatic attachment asks you to review and send again. If Chrome withholds the URL, allow Mind IO on this site in Chrome's Extensions menu and stay on the same tab. The panel attaches automatically when access is available. In older Chrome versions use the pinned toolbar action. No website address needs to be typed. Confirm the site chip before sending. Chrome may request persistent site access on first use. Existing grants are reused. Type @ or use **+ → Choose a tab** to choose from sites already visible to the extension.
@@ -22,6 +22,28 @@ The **+** menu includes history, suggestions, text attachments and settings. Onc
 4. The form is submitted only if you ask, as in `Fill this form and submit it.`, and only after a second approval.
 
 The model cannot write values. It only pairs a field with one of your numbered details, and code copies the value. Details found in ordinary sentences are kept only if they appear word for word in your text. Another person's fields, such as an emergency contact, are never offered your own details. Passwords, card fields, files, agreements and custom dropdowns are left to you. Saved details are not encrypted and are never sent to an online model.
+
+### Run a whole job without questions
+
+Press the chip above the message box and choose **Autopilot**. Pressing Run then approves the whole task, within the time limit and sites shown there. Tick **Save and submit without asking** if it may save too. It still asks before anything that spends money, publishes, sends a message, deletes, changes an account or accepts terms. Press Escape on the page to stop it. See [the full list and the reasons](../../../docs/SYSTEM-DESIGN.md#working-without-questions).
+
+| Job | What to do |
+| --- | --- |
+| Form over several steps | `Fill this form and submit.` with your details. Add `accept the terms` if you accept them |
+| One form for each spreadsheet row | Attach a CSV with **+**, then `Fill this form for every row and submit`. Up to 200 rows |
+| SEO of a page or site | `Check the SEO of this page` or `Check the SEO of the whole site`. Reads up to 25 pages |
+| SEO fields in an editor | `Write the SEO title and description and fill them in`. It never publishes |
+| Any repeated job, such as an ad draft | **+ → Automations → Record a new one on this tab**. Do it once, press Stop, then **Save as automation**. Run it again with new values or a CSV |
+
+A recorded automation uses no model, so it is the reliable choice for long jobs on a 16 GB computer. Budgets and Publish in an ads manager always wait for you.
+
+### Use a free or paid online service
+
+Open **+ → Settings → Provider**, choose a service, press **Get a key**, paste the key and save. Save more than one, and Mind IO moves to the next when a limit is reached. Turn that off under **Online services**. Work on a local model never moves online.
+
+### Ask another AI
+
+Choose **Ask another AI** on a form or in the **+** menu. Send the prompt to a saved service, or copy it into ChatGPT, Claude, Gemini or Grok and paste the answer back. You see the prompt first, and answers come back as drafts to check.
 
 ### Click a visible control
 
@@ -62,16 +84,19 @@ To exercise a controlled page manually from this directory run `npm.cmd run demo
 
 ## Models and privacy
 
-| Provider | API base |
-| --- | --- |
-| Ollama | http://127.0.0.1:11434/v1 |
-| LM Studio | http://127.0.0.1:1234/v1 |
-| llama.cpp | http://127.0.0.1:8080/v1 |
-| OpenAI | https://api.openai.com/v1 |
-| Anthropic | https://api.anthropic.com/v1 |
-| Gemini | https://generativelanguage.googleapis.com/v1beta/openai |
-| OpenRouter | https://openrouter.ai/api/v1 |
-| Custom | Enter the full compatible base including version path. HTTPS or loopback HTTP only. |
+| Provider | Cost | API base |
+| --- | --- | --- |
+| Ollama | Local | http://127.0.0.1:11434 |
+| LM Studio | Local | http://127.0.0.1:1234/v1 |
+| llama.cpp | Local | http://127.0.0.1:8080/v1 |
+| Groq | Free plan | https://api.groq.com/openai/v1 |
+| OpenRouter | Free models, with `:free` in the name | https://openrouter.ai/api/v1 |
+| Gemini | Free plan. Google may use free requests to improve its products | https://generativelanguage.googleapis.com/v1beta/openai |
+| NVIDIA NIM, Cohere, Cerebras, Hugging Face | Trial or small free allowance | Filled in for you |
+| Mistral, Grok (xAI), DeepSeek, OpenAI, Anthropic | Paid | Filled in for you |
+| Custom | Any | Enter the full compatible base including version path. HTTPS or loopback HTTP only. |
+
+Free limits change often. Check them in your account. Groq and Grok are different companies.
 
 - Start an already-installed local server, bound to loopback. For Ollama use `ollama list` to check the exact tag. The default is `qwen3:4b-instruct`. Ollama alone is enough. No model is downloaded. **Detect local models** probes the three loopback model lists concurrently after a user gesture. Select a returned ID or type it manually. **List models** uses the selected endpoint's `/models` route. Some compatible services support inference without this route.
 - The shared transport uses streaming OpenAI-compatible Chat Completions, including [Ollama](https://docs.ollama.com/api/openai-compatibility), [Anthropic compatibility](https://platform.claude.com/docs/en/api/openai-sdk), [Gemini compatibility](https://ai.google.dev/gemini-api/docs/openai) and [OpenRouter](https://openrouter.ai/docs/api/reference/overview). Set **Native tool calls** and **Vision** according to the actual model. If tools fail with an unsupported request the adapter can retry in strict JSON mode. Use a fallback model only if you approve it on the same endpoint. OpenRouter and third-party proxies may route requests upstream under their own terms.
@@ -98,6 +123,8 @@ $env:MIND_MODEL = "qwen3:4b-instruct"; node tests/form.mjs
 The browser harness creates a temporary profile and a copy of the built extension. The release smoke test first loads the unmodified bundle and checks initial host grants, panel behavior and provider selection. A separate throwaway copy uses an extension button to trigger the packaged toolbar listener and check native Chrome panel scopes. The interaction harness pre-grants loopback access in the test copy and selects a mock server on a random port through the Custom provider UI. It runs the packaged side-panel document in an extension tab. This exercises real worker messages, DOM injection, Chrome tab groups and trusted input without a user's profile or a live provider. The temporary profile is removed when the suite finishes. See [Playwright extension testing](https://playwright.dev/docs/chrome-extensions). The root `npm.cmd test` checks the original pilot, dashboard, daemon, router and transport separately.
 
 ## Architecture
+
+See [system design](../../../docs/SYSTEM-DESIGN.md) for job types, the risk gate, memory and edge cases. The chart below shows the general step-by-step agent.
 
 ```mermaid
 flowchart TD
@@ -145,14 +172,21 @@ agent/
     background/
       worker.ts       per-tab panel activation, trusted messages and lifecycle
       language.ts     reply preferences and short greeting handling
+      form.ts         form steps, submit and result checks
+      recipe.ts       record, replay and CSV rows
+      seo.ts          site check and SEO fields
+      memory.ts       storage limits and learned form matches
       run.ts          observe, plan, approve, dispatch and verify
       control.ts      CDP, DOM fallback, capture and observation
       tabs.ts         group ownership, navigation and cleanup
       transfer.ts     reviewed Gemini round trip and Docs dispatch
+    content/seo.ts    page facts, robots, sitemap and link checks
     content/page.ts   isolated DOM scanner, stable IDs and cursor
     content/transfer.ts   isolated editor and new reply checks
     providers/
       chat.ts         SSE transport, tools, vision and errors
+      failover.ts     saved services, limits and switching
+      ollama.ts       native local transport and memory check
       models.ts       discovery, bounded retries and fallback
       registry.ts     provider endpoints and key scope
       vault.ts        local credentials and passphrase mode
@@ -168,9 +202,16 @@ agent/
       grants.ts       optional permission tracking and reuse
       SiteAccess.tsx  site access request and cancellation
       attachment.ts   host scoping and tab identity checks
+      Autopilot.tsx, Automations.tsx, AskAI.tsx, FormReview.tsx
+      Services.tsx, Memory.tsx
       Settings.tsx    providers, controls and permissions
       style.css       Tailwind and responsive themes
     tools/
+      autopilot.ts    what may run unasked
+      form.ts         matching, fitting and CSV rows
+      seo.ts          SEO rules and draft checks
+      recipe.ts       recorded steps
+      ask.ts          prompt and answers for another AI
       actions.ts      schema, site restrictions and review policy
       context.ts      bounded snapshot cache and diffs
       search.ts       literal search planning and revalidation
@@ -178,6 +219,8 @@ agent/
       click.ts        single-control matching and result checks
       transfer.ts     explicit transfer requests and draft parsing
   tests/
+    autopilot.mjs     Autopilot, CSV, SEO and automations in Chromium
+    services.mjs      switching between online services
     demo.html
     demo.mjs
     ollama-local.mjs

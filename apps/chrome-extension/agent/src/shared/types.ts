@@ -33,6 +33,15 @@ export const defaults = {
   allow: "",
   block: "",
   trusted: true,
+  // Autopilot: one approval at the start instead of one for each step.
+  auto: false,
+  autoSave: false,
+  autoMinutes: 20,
+  autoSites: "",
+  // Move to another saved online service when the chosen one is full.
+  backup: true,
+  // Days to keep finished conversations. 0 keeps them until space runs low.
+  keep: 0,
 };
 export type Config = typeof defaults;
 export type Upload = { name: string; type: string; data: string };
@@ -48,6 +57,33 @@ export type Turn = {
   content: string;
   file?: string;
 };
+/** One repeatable step, described the way a person would recognise it. */
+export type Move = {
+  action: "click" | "type" | "select" | "key" | "check" | "go";
+  label: string;
+  role?: string;
+  group?: string;
+  // Which one, when several controls share the same description.
+  nth?: number;
+  value?: string;
+  // Inputs can be changed before each run.
+  input?: string;
+};
+export type Recipe = {
+  id: string;
+  name: string;
+  url: string;
+  moves: Move[];
+  made: number;
+  used?: number;
+};
+export type RowResult = { name: string; state: string; ok: boolean };
+export type Batch = {
+  rows: Record<string, string>[];
+  next: number;
+  results: RowResult[];
+  url: string;
+};
 export type ChatFile = { name: string; text: string };
 export type Task = {
   parentId?: string;
@@ -55,6 +91,18 @@ export type Task = {
   form?: import("../tools/form").FormReview;
   transfer?: import("../tools/transfer").TransferKind;
   committed?: boolean;
+  // When an Autopilot run has to stop.
+  until?: number;
+  restarts?: number;
+  // The service that answered last, if it was not the chosen one.
+  served?: string;
+  trace?: Move[];
+  record?: boolean;
+  recipe?: Recipe;
+  batch?: Batch;
+  // The next step of a saved automation, so a pause never repeats one.
+  step?: number;
+  startUrl?: string;
   sourceUrl?: string;
   geminiQuestion?: string;
   clickFrom?: string;
