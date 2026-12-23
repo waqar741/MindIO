@@ -73,6 +73,7 @@ Store icon: `public/icon128.png`. Five screenshots of 1280 × 800 and tiles of 4
 
 - [ ] Test on Windows with a normal Chrome profile
 - [ ] Test on the real sites you care about
-- [ ] Publish the website, so the privacy address works
-- [ ] Add the publisher name and contact address
+- [x] Publish the website: https://tykdo.vercel.app, privacy address https://tykdo.vercel.app/privacy/
+- [x] Add the publisher name
+- [ ] Add a contact address. The owner chose none for the website; check what the store needs before sending it in
 - [ ] Expect a longer review: `debugger` and wide optional access get a closer look

@@ -9,7 +9,11 @@ node check.mjs      # links, titles, headings, structured data, wording
 node tests.mjs      # every page at 12 widths, the panel, keyboard, phone (needs Playwright)
 ```
 
-## Before it goes live
+## Live address
+
+https://tykdo.vercel.app is the Vercel project `tykdo` in the team `itdax`, first published on 24 December 2026 from commit `dfe82f6`. The privacy address for the Chrome Web Store is https://tykdo.vercel.app/privacy/.
+
+## Before each release
 
 1. Fill in `site.json`: publisher, email and country. Write `none` for the email if there is no public address, and `Everywhere` for the country if no single law is chosen. Until then Privacy and Terms show a marked gap.
 2. Set `SITE_URL`, for example `https://tykdo.com`. Without it the pages tell search engines not to list them. On Vercel the project's production address is used if `SITE_URL` is missing.
