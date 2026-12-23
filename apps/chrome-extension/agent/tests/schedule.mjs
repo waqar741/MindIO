@@ -157,9 +157,12 @@ try {
             save,
           },
         });
-        await chrome.alarms.create("plan:" + recipe.id, {
-          when: Date.now() + when,
-        });
+        // A worker that is just starting gives a schedule without a timer its
+        // normal time. Let it finish, or it would replace the short one.
+        const name = "plan:" + recipe.id;
+        await chrome.alarms.create(name, { when: Date.now() + 3600000 });
+        await new Promise((r) => setTimeout(r, 1000));
+        await chrome.alarms.create(name, { when: Date.now() + when });
       },
       recipe,
       { ...defaults, speed: "Fast" },
