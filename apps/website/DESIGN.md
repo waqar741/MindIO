@@ -23,7 +23,7 @@ It follows the CrewKnot rules for quality and does not repeat the CrewKnot websi
 | Part | Form | What moves |
 | --- | --- | --- |
 | Navigation | The tabs of a browser. The open page is the tab in front | The tab slides to the next page, a soft tab follows the pointer, a brass line fills with the scroll |
-| Menu | Unrolls out of its tab, with a large picture | The picture changes with the job. It rolls up the same way |
+| Menu | Unrolls out of its tab when you point at it, with a large picture and the sentence to write for that job | Lines arrive one by one, picture and sentence change with the job, the page behind dims. It rolls up the same way |
 | Panel | A list that is ticked as you read. It is also the way through the page | Ticks draw themselves |
 | Question | The approval card of the extension, never a browser popup | Grows out of the button that was pressed. On a phone it is a sheet at the bottom |
 | Fill | A form with a Send button that stays yours | Fields fill, the sheet settles |
@@ -35,7 +35,7 @@ It follows the CrewKnot rules for quality and does not repeat the CrewKnot websi
 | Safety | A gate and eight keys | The gate opens, or shakes and stays shut |
 | Install | A ticket with four stubs | It tears along its lines with the scroll |
 | Questions | A conversation, as in the panel | The answer opens and the mark is written |
-| Footer | A receipt for this visit, above the brass tick | The receipt is printed and can be torn off, the tick is drawn |
+| Footer | A belt: empty forms go behind the brass gate and come out done | It runs while it is on the screen, counts, and can be made faster or stopped. Links get a tick, the brass tick is drawn |
 
 - One curve, `--ease`, for what arrives, and `--back` for what leaves. Leaving is quicker.
 - Motion that follows the scroll is plain CSS. A browser without it, or a person who wants less motion, sees the finished state.

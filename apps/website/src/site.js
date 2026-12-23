@@ -55,29 +55,86 @@ function glide(box, links, then = () => {}) {
 glide($(".wide"), ".tab");
 const shown = $$(".show .art");
 const jobLinks = $$(".jobs a");
-glide($(".jobs"), "a", (a) => shown.forEach((p, i) => p.classList.toggle("on", jobLinks[i] === a)));
-
-// The receipt in the footer counts what this page did, in this window only.
-const tally = {};
-const count = (k, n = 1) => {
-  tally[k] = (tally[k] ?? 0) + n;
-  const out = $(`[data-tally=${k}]`);
-  if (out) out.textContent = tally[k];
-};
-const paper = $("[data-paper]");
-const tear = $("[data-tear]");
-tear.hidden = false;
-tear.addEventListener("click", () => {
-  if (paper.classList.contains("torn")) return;
-  paper.classList.remove("fresh");
-  paper.classList.add("torn");
-  setTimeout(() => {
-    for (const k in tally) count(k, -tally[k]);
-    paper.classList.remove("torn");
-    paper.offsetWidth;
-    paper.classList.add("fresh");
-  }, calm.matches ? 0 : 760);
+const line = $("[data-line]");
+glide($(".jobs"), "a", (a) => {
+  shown.forEach((p, i) => p.classList.toggle("on", jobLinks[i] === a));
+  if (line.textContent === a.dataset.say) return;
+  line.textContent = a.dataset.say;
+  line.classList.remove("new");
+  line.offsetWidth;
+  line.classList.add("new");
 });
+
+// With a mouse the menu opens by pointing at it. A click works as well.
+const drop = $(".drop");
+let soon, since = 0;
+const later = (open, ms) => {
+  clearTimeout(soon);
+  soon = setTimeout(() => {
+    if (open && !drop.open) since = Date.now();
+    drop.open = open;
+  }, ms);
+};
+$("summary", drop).addEventListener("pointerenter", (e) => e.pointerType === "mouse" && later(true, 110));
+$(".sheet", drop).addEventListener("pointerenter", () => drop.open && clearTimeout(soon));
+document.addEventListener("keydown", (e) => e.key === "Escape" && clearTimeout(soon));
+drop.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && later(false, 260));
+$("summary", drop).addEventListener("click", (e) => {
+  clearTimeout(soon);
+  // It has just opened under the pointer, so this click does not close it.
+  if (drop.open && Date.now() - since < 500) e.preventDefault();
+});
+
+// The belt in the footer runs only while it is on the screen.
+const belt = $("[data-belt]");
+if (!calm.matches) {
+  const rows = $$(".lane ol", belt);
+  const forms = rows[0].children.length;
+  rows.forEach((r) => [...r.children].forEach((li) => r.append(li.cloneNode(true))));
+  const each = 3400;
+  const runs = rows.map((r) => r.animate([{ transform: "translateX(-50%)" }, { transform: "none" }], { duration: each * forms, iterations: Infinity }));
+  runs.forEach((r) => r.pause());
+  const arch = $(".arch", belt);
+  const [stop, faster] = [$("[data-stop]"), $("[data-faster]")];
+  stop.hidden = faster.hidden = false;
+  let near = false, halted = false, rate = 1, through = 0, clock;
+  const line = () => belt.getAnimations({ subtree: true }).filter((a) => a.animationName === "belt");
+  const turn = () => {
+    const on = near && !halted && !document.hidden;
+    $(".run", belt).style.setProperty("--state", on ? "running" : "paused");
+    runs.forEach((r) => (on ? r.play() : r.pause()));
+    [...runs, ...line()].forEach((r) => (r.playbackRate = rate));
+    clearInterval(clock);
+    if (on) clock = setInterval(look, 120);
+  };
+  // A form is through when its middle has passed the gate.
+  function look() {
+    const [a, b] = rows[0].children;
+    const one = b.offsetLeft - a.offsetLeft;
+    const first = ((belt.clientWidth / 2 - a.offsetWidth / 2) % one) / one;
+    const n = Math.max(0, Math.floor(runs[0].currentTime / each - first) + 1);
+    if (n === through) return;
+    through = n;
+    $("[data-through]").textContent = n;
+    $("[data-word]").textContent = n === 1 ? "form" : "forms";
+    arch?.animate([{ transform: "none" }, { transform: "scale(1.02,.975)" }, { transform: "none" }], { duration: 320, easing: "ease-out" });
+  }
+  new IntersectionObserver((x) => {
+    near = x.at(-1).isIntersecting;
+    turn();
+  }).observe($(".run", belt));
+  document.addEventListener("visibilitychange", turn);
+  stop.addEventListener("click", () => {
+    halted = !halted;
+    stop.textContent = halted ? "Start the belt" : "Stop the belt";
+    turn();
+  });
+  faster.addEventListener("click", () => {
+    rate = rate === 1 ? 4 : 1;
+    faster.textContent = rate === 1 ? "Faster" : "Slower";
+    turn();
+  });
+}
 
 $$("[data-copy]").forEach((b) =>
   b.addEventListener("click", async () => {
@@ -174,7 +231,6 @@ function start() {
     const below = b.bottom + 12 + h < innerHeight - 16;
     const y = below ? b.bottom + 12 : fits(b.top - 12 - h, innerHeight - h);
     for (const [k, v] of Object.entries({ "--x": x, "--y": y, "--ox": b.left + b.width / 2 - x, "--oy": below ? 0 : h })) card.style.setProperty(k, v + "px");
-    count("ask");
     return new Promise((r) => {
       decided = (yes) => {
         decided = () => {};
@@ -271,7 +327,6 @@ function start() {
         if (found) done++;
       }
       const left = rows.length - done;
-      count("fill");
       told("fill", left ? `${done} filled, ${left} left for you. Nothing was guessed.` : `All ${done} filled. You press Send.`);
     },
     async sheet(mine) {
@@ -288,7 +343,6 @@ function start() {
         r.classList.add(r.dataset.row);
         $("td span", r).textContent = r.dataset.result;
         deal(r, forms[i]);
-        count("sheet");
         await wait(mine, 240);
       }
       told("sheet", "2 sent, 1 refused by the page, 1 skipped. No row was sent twice.");
@@ -311,7 +365,6 @@ function start() {
         ["Links without a name", empty ? `${empty} to fix` : "None", !!empty],
         ["Search engines", closed ? "Told not to list this page" : "May list this page", closed],
       ];
-      count("seo");
       list.replaceChildren();
       for (const l of lines) {
         list.append(row(...l));
@@ -352,7 +405,6 @@ function start() {
         s.classList.add("did");
         tape[i].classList.add("did");
       }
-      count("repeat");
       told("repeat", "Draft saved. Publish waits for you.");
       for (const d of days) {
         d.classList.add("done");
@@ -376,7 +428,6 @@ function start() {
         await wait(mine, 260);
       }
       bar.classList.remove("on");
-      count("read");
     },
     async ai() {
       const v = $("input[name=ai]:checked").value;

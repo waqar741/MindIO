@@ -6,7 +6,7 @@ export function layout(page, site, { uses }) {
   const here = (path) => (page.path === path ? ' aria-current="page"' : "");
   const brand = `<a class="brand tab" href="/"${here("/")}>${mark}<span>Tykdo</span></a>`;
   const inJobs = page.path.startsWith("/uses/");
-  const jobs = `<div class="show" aria-hidden="true">${uses.map((u) => bare(u.id, u === (uses.find((x) => page.path.includes(x.id)) ?? uses[0]) ? "on" : "")).join("")}</div><div class="jobs"><i class="glide" aria-hidden="true"></i>${uses.map((u) => `<a href="/uses/${u.id}/"${here(`/uses/${u.id}/`)}><b>${u.name}</b><span>${u.short}</span></a>`).join("")}</div>`;
+  const jobs = `<div class="show" aria-hidden="true">${uses.map((u) => bare(u.id, u === (uses.find((x) => page.path.includes(x.id)) ?? uses[0]) ? "on" : "")).join("")}<p class="line"><span data-line>${(uses.find((x) => page.path.includes(x.id)) ?? uses[0]).say}</span></p></div><div class="jobs"><i class="glide" aria-hidden="true"></i>${uses.map((u) => `<a href="/uses/${u.id}/"${here(`/uses/${u.id}/`)} data-say="${u.say}"><b>${u.name}</b><span>${u.short}</span></a>`).join("")}</div>`;
   const links = `<a class="tab" href="/safety/"${here("/safety/")}>Safety</a><a class="tab" href="/ai-options/"${here("/ai-options/")}>AI options</a><a class="tab" href="/support/"${here("/support/")}>Help</a>`;
   return `<!doctype html>
 <html lang="en">
@@ -47,7 +47,7 @@ ${page.data ? `<script type="application/ld+json">${JSON.stringify({ "@context":
 </header>
 <main id="main" tabindex="-1">${page.body}</main></div>
 ${page.panel ? `<aside class="dock" aria-label="Example of the Tykdo panel"><div class="docked"><div class="dockbar">${mark}<b>Tykdo</b></div>${page.tour ? `<nav class="tour" aria-label="On this page">${page.tour.map(([id, name]) => `<a href="#${id}">${tick()}<span>${name}</span></a>`).join("")}</nav>` : ""}<div class="scenes" data-scenes>${page.panel}</div><a class="btn" href="/install/">Get Tykdo</a></div></aside>` : ""}</div>
-<footer class="foot">${footer(uses, site, page)}</footer>
+<footer class="foot">${footer(uses, site)}</footer>
 ${page.path === "/" ? popup : ""}
 </body>
 </html>
@@ -56,18 +56,13 @@ ${page.path === "/" ? popup : ""}
 /** The question the extension asks before a risky button. */
 const popup = `<dialog class="ask-card" data-ask aria-labelledby="ask-title"><form method="dialog"><p class="who">${mark}Tykdo asks</p><h2 id="ask-title"></h2><p data-why></p><div class="answers"><button value="no">Leave it</button><button value="yes" class="yes">Approve once</button></div></form><div class="approved" aria-live="polite">${tick()}<p data-done></p></div></dialog>`;
 
-const counted = [
-  ["fill", "Forms filled"],
-  ["sheet", "Rows worked through"],
-  ["seo", "SEO checks"],
-  ["repeat", "Recordings run"],
-  ["read", "Pages read"],
-  ["ask", "Times it asked you"],
-];
-function footer(uses, site, page) {
-  const lines = [...(page.path === "/" ? counted.map(([k, n]) => [n, `<b data-tally="${k}">0</b>`]) : []), ["Cookies set", "<b>0</b>"], ["Trackers", "<b>0</b>"], ["To pay", "<b>Nothing</b>"]];
-  return `<div class="close"><div><h2>Give it the boring form first</h2><p>One that you fill in every week. Tykdo fills it, you read it through, and you press Send.</p><p class="act"><a class="btn big" href="/install/">Get Tykdo</a></p></div>
-<div class="slip"><div class="paper" data-paper><p>${mark}<b>Receipt</b></p><dl>${lines.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><button type="button" data-tear hidden>Tear it off</button></div></div></div>
-<div class="floor">${backdrop("footer")}<div class="ends"><nav aria-label="Jobs"><h2>What it does</h2>${uses.map((u) => `<a href="/uses/${u.id}/">${u.name}</a>`).join("")}</nav><nav aria-label="Use it"><h2>Use it</h2><a href="/install/">Install</a><a href="/ai-options/">AI options</a><a href="/support/">Help</a><a href="/changelog/">What is new</a></nav><nav aria-label="Rules"><h2>Rules</h2><a href="/safety/">Safety</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div>
+/** Forms people really fill in again and again. The last word says how each one ends. */
+const forms = ["Leave request", "Supplier sign-up", "School trip", "Expense claim", "Job application", "Course booking", "Club renewal", "Address change", "Guest list", "Product listing", "Warranty card", "Room booking"];
+const lane = (cls) => `<div class="lane ${cls}"><ol>${forms.map((f, i) => `<li class="${i % 5 === 3 ? "yours" : ""}"><b>${f}</b><i></i><i></i><i></i>${tick()}</li>`).join("")}</ol></div>`;
+function footer(uses, site) {
+  return `<div class="close"><h2>Boring forms go in. Done ones come out.</h2><a class="btn big" href="/install/">Get Tykdo</a></div>
+<div class="belt" data-belt><div class="run" aria-hidden="true">${lane("empty")}${lane("full")}${bare("gate", "arch")}</div>
+<p class="meter"><span><b data-through>0</b> <span data-word>forms</span> through the gate while you watched</span><button type="button" data-faster hidden>Faster</button><button type="button" data-stop hidden>Stop the belt</button></p></div>
+<div class="floor">${backdrop("footer")}<div class="ends"><nav aria-label="Jobs"><h2>What it does</h2>${uses.map((u) => `<a href="/uses/${u.id}/">${tick()}${u.name}</a>`).join("")}</nav><nav aria-label="Use it"><h2>Use it</h2>${[["install", "Install"], ["ai-options", "AI options"], ["support", "Help"], ["changelog", "What is new"]].map(([h, n]) => `<a href="/${h}/">${tick()}${n}</a>`).join("")}</nav><nav aria-label="Rules"><h2>Rules</h2>${[["safety", "Safety"], ["privacy", "Privacy"], ["terms", "Terms"]].map(([h, n]) => `<a href="/${h}/">${tick()}${n}</a>`).join("")}</nav></div>
 <p class="small">© <span data-year>2026</span> ${site.publisher || "Tykdo"}. Names of other products belong to their owners.</p></div>`;
 }

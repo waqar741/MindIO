@@ -26,7 +26,7 @@ code{font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;font-size
 small{font-size:.9rem;color:var(--soft)}
 ::selection{background:var(--brass);color:var(--deep)}
 :focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:4px}
-.dock :focus-visible,.close :focus-visible,.floor :focus-visible,.night :focus-visible,.scene :focus-visible{outline-color:var(--brass)}
+.dock :focus-visible,.foot :focus-visible,.night :focus-visible,.scene :focus-visible{outline-color:var(--brass)}
 .gold :focus-visible{outline-color:var(--steel)}
 main:focus{outline:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -122,9 +122,20 @@ summary::-webkit-details-marker{display:none}
 .stage:not(.alone) .drop .sheet{width:min(47rem,calc(100vw - var(--dock) - 2*var(--side)))}
 @media(max-width:999px){.stage:not(.alone) .drop .sheet{width:min(47rem,calc(100vw - 2*var(--side)))}}
 .drop[open] summary{background:var(--sheet)}
-.show{display:grid;place-items:center;background:#d9e2f0}
-.show .art{grid-area:1/1;width:15rem;opacity:0;rotate:-7deg;scale:.9;transition:opacity .22s,rotate .5s var(--ease),scale .5s var(--ease)}
-.show .on{opacity:1;rotate:0deg;scale:1}
+.show{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;background:#d9e2f0;padding:1rem}
+.show .art{grid-area:1/1;width:14rem;opacity:0;transform:translateY(2.5rem) rotate(-14deg) scale(.8);transition:opacity .2s,transform .5s var(--ease)}
+.show .on{opacity:1;transform:none}
+.show .on~.art{transform:translateY(-2.5rem) rotate(14deg) scale(.8)}
+.line{grid-row:2;width:100%;min-height:5.6rem;display:flex;align-items:flex-end;justify-content:flex-end}
+.line span{background:var(--steel);color:#fff;border-radius:1rem 1rem .2rem 1rem;padding:.6rem .9rem;font-size:.92rem;line-height:1.4;transform-origin:100% 100%}
+.line .new{animation:say .32s var(--ease)}
+@keyframes say{from{opacity:0;transform:translateY(.8rem) scale(.9)}}
+.drop[open] .jobs a{animation:rowin .42s var(--ease) both}
+@keyframes rowin{from{opacity:0;transform:translateY(-1.1rem)}}
+.jobs a:nth-of-type(2){animation-delay:.05s!important}.jobs a:nth-of-type(3){animation-delay:.1s!important}.jobs a:nth-of-type(4){animation-delay:.15s!important}.jobs a:nth-of-type(5){animation-delay:.2s!important}
+/* The page steps back while the menu is open */
+.top::after{content:"";position:fixed;inset:4.4rem 0 0;z-index:-1;background:#0d173380;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.top:has(.drop[open])::after{opacity:1;visibility:visible}
 .jobs{position:relative;padding:.7rem}
 .jobs .glide{background:#e0e8f4}
 .jobs a{position:relative;display:block;padding:.6rem 1rem;color:var(--ink);text-decoration:none}
@@ -388,30 +399,42 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
 .ask-card.ok .approved{visibility:visible}
 .ask-card.ok path{stroke-dashoffset:0;transition-duration:.5s}
 
-/* The end: a receipt for this visit, then the brass tick on its own paper */
-.foot{position:relative;z-index:13;color:var(--frost);overflow:clip}
-.close{background:var(--steel);padding:clamp(3.5rem,6.5vw,7rem) var(--side) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,23rem);gap:2rem clamp(2rem,8vw,10rem);align-items:end;border-top:1px solid #41558d}
-.close>div:first-child{padding-bottom:clamp(3.5rem,6.5vw,7rem)}
-.close h2{font-size:clamp(2.2rem,4.8vw,5.2rem);max-width:9em}
-.close p{color:#d3dcee;margin-top:1.1rem;max-width:32rem;font-size:1.1rem}
-.slip{position:relative;padding:.55rem .9rem 0;border-top:.9rem solid var(--deep);border-radius:.5rem;clip-path:inset(0 -2rem -6rem)}
-.paper{background:var(--sheet);color:var(--ink);padding:1.2rem 1.3rem 1.8rem;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/1rem 51% repeat-x,linear-gradient(#000,#000) 0 0/100% 51% no-repeat}
-.paper p{display:flex;align-items:center;gap:.5rem;margin:0 0 .6rem;color:inherit;font:600 1.3rem/1.2 Besley,serif}
-.paper .mark{width:1.7rem}
-.paper dl div{display:flex;justify-content:space-between;gap:1rem;padding:.28rem 0;border-bottom:2px dotted #a9b7d1}
-.paper dd{font-variant-numeric:tabular-nums}
-.paper button{display:block;width:100%;min-height:2.75rem;margin-top:.6rem;border:0;background:none;color:var(--link);font-weight:650;text-decoration:underline;text-underline-offset:.25em}
-.paper.torn{animation:tear .75s var(--back) both}
-@keyframes tear{20%{transform:translateY(.5rem) rotate(1.5deg)}to{transform:translate(3rem,32rem) rotate(16deg);opacity:0}}
-.paper.fresh{animation:print .8s steps(12) both}
-@keyframes print{from{transform:translateY(-102%)}}
+/* The end: a belt. Empty forms go behind the brass gate and come out done.
+   Two equal rows run in step, one cut off left of the gate, one right of it. */
+.foot{position:relative;z-index:13;color:var(--frost);overflow:clip;background:var(--steel)}
+.close{padding:clamp(3.5rem,6vw,6.5rem) var(--side) clamp(1.5rem,3vw,3rem);display:flex;flex-wrap:wrap;gap:1.5rem 3rem;align-items:flex-end;justify-content:space-between;border-top:1px solid #41558d}
+.close h2{font-size:clamp(2.2rem,5.4vw,6rem);max-width:11em}
+.run{position:relative;height:17rem;--one:11.6rem}
+.run::after{content:"";position:absolute;inset:auto 0 2.2rem;height:.9rem;background:repeating-linear-gradient(90deg,#7d92c9 0 .25rem,#0000 .25rem calc(var(--one)/8)),var(--deep);background-size:var(--one) 100%;animation:belt 3.4s linear infinite;animation-play-state:var(--state,paused)}
+@keyframes belt{to{background-position-x:var(--one)}}
+.lane{position:absolute;inset:0}
+.lane.empty{clip-path:inset(0 50% 0 0)}
+.lane.full{clip-path:inset(0 0 0 50%)}
+.lane ol{position:absolute;left:0;bottom:3.1rem;list-style:none;margin:0;padding:0;display:flex;width:max-content}
+.lane li{position:relative;width:calc(var(--one) - 1.4rem);height:11rem;margin-right:1.4rem;background:var(--sheet);color:var(--ink);border-top:.4rem solid var(--fog);padding:.8rem .9rem;line-height:1.2;font-size:.98rem}
+.lane i{display:block;height:3px;margin-top:1.45rem;background:var(--line)}
+.lane .tick{display:none}
+.full li{border-color:var(--brass)}
+.full i{background:var(--brass);width:92%}
+.full i:nth-of-type(2){width:64%}
+.full .tick{display:block;position:absolute;right:.6rem;bottom:.5rem;width:2rem;height:2rem}
+.full .yours i:last-of-type{background:var(--ember)}
+.arch{position:absolute;left:50%;bottom:.7rem;width:17.5rem;height:17.5rem;margin-left:-9.1rem;max-width:none;transform-origin:50% 90%}
+.meter{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1.6rem;padding:0 var(--side) 1.2rem;color:#d3dcee}
+.meter>span{margin-right:auto}
+.meter b{display:inline-block;min-width:1.1em;font:600 1.9rem/1 Besley,serif;color:var(--brass);font-variant-numeric:tabular-nums}
+.meter button{min-height:2.75rem;padding:0 .2rem;border:0;background:none;color:var(--frost);font-weight:650;text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:.3em}
 .floor{position:relative;background:#0f1726;padding:clamp(3rem,5.5vw,5.5rem) var(--side) 0}
 .floor:has(.backdrop) .ends{min-height:23rem}
 .floor .backdrop{object-position:right bottom}
 .ends{position:relative;display:grid;grid-template-columns:repeat(3,auto) minmax(0,1fr);gap:2rem clamp(2.5rem,5.5vw,7rem)}
 .ends h2{font:700 1rem/1.4 Hanken,sans-serif;letter-spacing:0;margin-bottom:.6rem;color:var(--brass)}
-.ends a{display:block;width:fit-content;padding:.45rem 0;color:#d9e1f1;text-decoration:none;background:linear-gradient(var(--brass),var(--brass)) 0 88%/0 2px no-repeat;transition:background-size .3s var(--ease)}
-@media(hover:hover){.ends a:hover{background-size:100% 2px}}
+.ends a{position:relative;display:block;width:fit-content;padding:.45rem 0;color:#d9e1f1;text-decoration:none;transition:translate .3s var(--ease),color .2s}
+.ends .tick{position:absolute;left:-1.6rem;top:.75rem;width:1.15rem;height:1.15rem;stroke:var(--brass)}
+.ends .tick path{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .3s var(--ease)}
+.ends a:focus-visible,.ends a:active{translate:1.6rem 0;color:#fff}
+.ends a:is(:focus-visible,:active) path{stroke-dashoffset:0}
+@media(hover:hover){.ends a:hover{translate:1.6rem 0;color:#fff}.ends a:hover path{stroke-dashoffset:0}}
 .small{position:relative;margin-top:clamp(2.5rem,5vw,5rem);padding-block:1.4rem;font-size:.92rem;color:#b9c4de}
 
 /* Motion that follows the scroll. Without it everything simply stands there. */
@@ -444,8 +467,10 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
     .ticket li:nth-child(4){--tx:.8rem;--ty:-.3rem;--tr:1.4deg}
     .shown .screen{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
     @keyframes rise{from{transform:translateY(38%)}}
-    .paper:not(.torn,.fresh){animation:out linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
-    @keyframes out{from{transform:translateY(-85%)}}
+    .ends a{animation:write-in linear both;animation-timeline:view();animation-range:entry 0% entry 260%}
+    @keyframes write-in{from{clip-path:inset(0 100% 0 -2rem)}to{clip-path:inset(0 -2rem 0 -2rem)}}
+    .close h2{animation:words linear both;animation-timeline:view();animation-range:entry 20% cover 38%}
+    @keyframes words{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% 0)}}
     .floor .backdrop{animation:drawn linear both;animation-timeline:view();animation-range:entry 5% entry 100%}
     @keyframes drawn{from{clip-path:inset(0 52% 0 0)}to{clip-path:inset(0)}}
     .next .art{animation:arrive linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
@@ -462,7 +487,7 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
 @media(max-width:1160px){
   .pair,.shown,.talk{grid-template-columns:minmax(0,1fr)}
   .talk>h2{position:static}
-  .drop .sheet{grid-template-columns:12rem minmax(0,1fr)}.show .art{width:10rem}
+  .drop .sheet{grid-template-columns:12rem minmax(0,1fr)}.show .art{width:9rem}
   .deal{padding:0}
   .yard{grid-template-columns:minmax(0,1fr)}
   .gate{width:15rem;margin:-1rem 0 0}
@@ -496,6 +521,7 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
   .brand::before,.brand::after{display:none}
   .get{margin:0 .4rem 0 0}
   .phone{display:block}
+  .top::after{display:none}
   .phone summary{width:2.9rem;height:2.9rem;display:grid;place-content:center;gap:.5rem;cursor:pointer;list-style:none}
   .phone i{width:1.5rem;height:2.5px;background:var(--steel);border-radius:2px;transition:translate .25s var(--ease),rotate .25s var(--ease)}
   .phone[open] i:first-child{translate:0 .33rem;rotate:45deg}
@@ -512,9 +538,6 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
   .phone .rest{display:grid;grid-template-columns:repeat(3,auto);gap:0 1.5rem;justify-content:start;margin-top:.8rem}
   .phone .sheet .rest a{display:flex;font:650 1.1rem/1.2 Hanken,sans-serif;min-height:3rem;border:0}
   .phone .sheet a[aria-current]{color:var(--link)}
-  .close{grid-template-columns:minmax(0,1fr);gap:0}
-  .close>div:first-child{padding-bottom:2.6rem}
-  .slip{max-width:24rem;width:100%}
   /* The brass would run behind the links, so the picture goes under them */
   .floor{display:flex;flex-direction:column;align-items:stretch}
   .floor .backdrop{position:static;order:1;width:calc(100% + 2*var(--side));max-width:none;height:auto;aspect-ratio:2/1;margin-inline:calc(-1*var(--side))}
@@ -672,14 +695,18 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
   .next a{grid-template-columns:minmax(0,1fr) 6rem}
   .legal h2{margin-top:1.8rem}
   .legal{padding-top:0}
-  .close{padding-top:2.4rem}
+  .close{padding-block:2.2rem 1rem;gap:1.1rem}
   .close h2{font-size:2.1rem}
-  .close p{margin-top:.7rem;font-size:1rem}
-  .close .act{margin-top:1.1rem}
-  .close>div:first-child{padding-bottom:1.6rem}
-  .paper{padding:.8rem 1.1rem 1.4rem}
-  .paper dl div{padding:.14rem 0}
-  .paper button{margin-top:0}
+  .run{height:11.4rem;--one:7.7rem}
+  .run::after{bottom:1.2rem;height:.6rem}
+  .lane ol{bottom:1.8rem}
+  .lane li{height:7.6rem;padding:.5rem .6rem;font-size:.82rem;margin-right:.9rem;width:calc(var(--one) - .9rem)}
+  .lane i{margin-top:.85rem;height:2px}
+  .full .tick{width:1.4rem;height:1.4rem;right:.4rem;bottom:.3rem}
+  .arch{width:11.6rem;height:11.6rem;margin-left:-6rem;bottom:.2rem}
+  .meter{font-size:.95rem;padding-bottom:.6rem}
+  .meter b{font-size:1.4rem}
+  .meter>span{width:100%}
   .floor{padding-top:1.8rem}
   /* Two columns: the jobs, and the two shorter lists beside them */
   .ends{gap:1.2rem 1.5rem}
