@@ -424,18 +424,33 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
 .meter>span{margin-right:auto}
 .meter b{display:inline-block;min-width:1.1em;font:600 1.9rem/1 Besley,serif;color:var(--brass);font-variant-numeric:tabular-nums}
 .meter button{min-height:2.75rem;padding:0 .2rem;border:0;background:none;color:var(--frost);font-weight:650;text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:.3em}
-.floor{position:relative;background:#0f1726;padding:clamp(3rem,5.5vw,5.5rem) var(--side) 0}
-.floor:has(.backdrop) .ends{min-height:23rem}
-.floor .backdrop{object-position:right bottom}
-.ends{position:relative;display:grid;grid-template-columns:repeat(3,auto) minmax(0,1fr);gap:2rem clamp(2.5rem,5.5vw,7rem)}
-.ends h2{font:700 1rem/1.4 Hanken,sans-serif;letter-spacing:0;margin-bottom:.6rem;color:var(--brass)}
-.ends a{position:relative;display:block;width:fit-content;padding:.45rem 0;color:#d9e1f1;text-decoration:none;transition:translate .3s var(--ease),color .2s}
-.ends .tick{position:absolute;left:-1.6rem;top:.75rem;width:1.15rem;height:1.15rem;stroke:var(--brass)}
-.ends .tick path{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .3s var(--ease)}
-.ends a:focus-visible,.ends a:active{translate:1.6rem 0;color:#fff}
-.ends a:is(:focus-visible,:active) path{stroke-dashoffset:0}
-@media(hover:hover){.ends a:hover{translate:1.6rem 0;color:#fff}.ends a:hover path{stroke-dashoffset:0}}
-.small{position:relative;margin-top:clamp(2.5rem,5vw,5rem);padding-block:1.4rem;font-size:.92rem;color:#b9c4de}
+/* The links: an open filing drawer. Every link is a folder with its own tab.
+   Folders of one group are cut side by side and stand one step behind each other. */
+.floor{position:relative;background:#0f1726;padding-top:clamp(2.2rem,3.5vw,3.5rem);--tab:3.1rem;--step:.55rem}
+.folders{--n:5;--paper:#a9b7d3;--edge:#6b7fab;position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-inline:calc(var(--side) + 2.4rem);height:calc(var(--tab) + var(--n)*var(--step) + 2.9rem);transition:translate .5s var(--back)}
+.folders:nth-of-type(2){--n:4;--paper:var(--fog);--edge:#8396bd;margin-inline:calc(var(--side) + 1.2rem)}
+.folders:nth-of-type(3){--n:3;--paper:var(--sheet);--edge:#a3b3d1;margin-inline:var(--side)}
+.folders h2{position:absolute;z-index:1;left:1.3rem;bottom:.75rem;font-size:1.15rem;letter-spacing:-.01em;color:var(--ink);background:var(--paper);pointer-events:none;transition:background .2s}
+.folders:has(a:last-of-type:is(:hover,:active,:focus-visible,[aria-current])) h2{background:var(--brass)}
+.folders a{--k:0;position:relative;height:var(--tab);margin-top:calc(var(--k)*var(--step));color:var(--ink);text-decoration:none}
+.folders a:nth-of-type(2){--k:1}.folders a:nth-of-type(3){--k:2}.folders a:nth-of-type(4){--k:3}.folders a:nth-of-type(5){--k:4}
+.leaf{position:absolute;inset:0;transition:translate .35s var(--ease)}
+.leaf::before{content:"";position:absolute;top:calc(100% - 1px);left:calc(var(--c,var(--k))*-100%);width:calc(var(--n)*100%);height:11rem;background:var(--paper);border:1px solid var(--edge);border-radius:0 .5rem 0 0;transition:background .2s}
+.leaf b{position:absolute;inset:0;display:flex;align-items:center;padding:0 1.3rem;background:var(--paper);border:1px solid var(--edge);border-bottom:0;border-radius:.8rem .8rem 0 0;font-weight:620;line-height:1.2;transition:background .2s}
+.folders a:last-of-type .leaf::before{border-radius:.5rem 0 0}
+.folders a[aria-current]{--paper:var(--brass);--edge:#a9782a}
+.folders a[aria-current] .leaf{translate:0 -.35rem}
+.folders a:is(:focus-visible,:active){--paper:var(--brass);--edge:#a9782a}
+.folders a:is(:focus-visible,:active) .leaf{translate:0 -.8rem}
+@media(hover:hover){.folders a:hover{--paper:var(--brass);--edge:#a9782a}.folders a:hover .leaf{translate:0 -.8rem}}
+/* Shut: the folders go down behind the front */
+.shut .folders{translate:0 30rem}
+.front{position:relative;z-index:1;min-height:clamp(13rem,17vw,21rem);padding:1.8rem var(--side);display:grid;align-content:end;justify-items:start;background:#0d1628;border-top:.55rem solid #2b3d74;box-shadow:0 -.8rem 1.6rem #0008;overflow:clip}
+.front .backdrop{inset:0 0 0 auto;width:min(100%,clamp(26rem,46vw,60rem));object-position:right 88%;mask:linear-gradient(90deg,#0000,#000 32%)}
+.plate{display:flex;align-items:center;gap:.8rem;background:var(--sheet);color:var(--ink);border:.3rem solid var(--brass);border-radius:.35rem;padding:.6rem 1.1rem .6rem .8rem;line-height:1.25}
+.plate .mark{flex:none;width:2.1rem;height:auto}
+.small{margin-top:.9rem;font-size:.92rem;line-height:1.45;color:#b9c4de}
+.shutter{display:flex;align-items:center;min-height:2.75rem;color:var(--frost);font-weight:650;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:.3em}
 
 /* Motion that follows the scroll. Without it everything simply stands there. */
 @view-transition{navigation:auto}
@@ -467,11 +482,11 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
     .ticket li:nth-child(4){--tx:.8rem;--ty:-.3rem;--tr:1.4deg}
     .shown .screen{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
     @keyframes rise{from{transform:translateY(38%)}}
-    .ends a{animation:write-in linear both;animation-timeline:view();animation-range:entry 0% entry 260%}
-    @keyframes write-in{from{clip-path:inset(0 100% 0 -2rem)}to{clip-path:inset(0 -2rem 0 -2rem)}}
+    .leaf{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 260%}
+    @keyframes rise{from{transform:translateY(calc(4rem + var(--k)*1.6rem))}}
     .close h2{animation:words linear both;animation-timeline:view();animation-range:entry 20% cover 38%}
     @keyframes words{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% 0)}}
-    .floor .backdrop{animation:drawn linear both;animation-timeline:view();animation-range:entry 5% entry 100%}
+    .front .backdrop{animation:drawn linear both;animation-timeline:view();animation-range:entry 5% entry 100%}
     @keyframes drawn{from{clip-path:inset(0 52% 0 0)}to{clip-path:inset(0)}}
     .next .art{animation:arrive linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
     @keyframes arrive{from{transform:translateX(60%) rotate(20deg)}}
@@ -515,6 +530,21 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
   .scene .screen{max-height:none;width:100%;max-width:22rem}
 }
 @media(max-width:860px){
+  /* Two folders side by side, the next pair in front of them */
+  .floor{--tab:2.8rem;--step:.35rem;padding-top:1.7rem}
+  .folders,.folders:nth-of-type(n){--n:2;height:auto;padding-bottom:1rem;row-gap:.3rem}
+  .folders{margin-inline:calc(var(--side) - .2rem)}
+  .folders:nth-of-type(2){margin-inline:calc(var(--side) - .6rem)}
+  .folders:nth-of-type(3){margin-inline:calc(var(--side) - 1rem)}
+  .folders h2{display:none}
+  .folders a:nth-of-type(odd){--c:0;margin-top:0}
+  .folders a:nth-of-type(even){--c:1;margin-top:var(--step);margin-bottom:calc(-1*var(--step))}
+  .leaf b{padding:0 .75rem;font-size:1rem}
+  .folders a:nth-of-type(odd) .leaf::before{border-radius:0 .5rem 0 0}
+  .folders a:nth-of-type(even) .leaf::before{border-radius:.5rem 0 0}
+  .front{min-height:0;padding-block:1.2rem .7rem}
+  .front .backdrop{width:min(56%,22rem);object-position:right 100%;mask:linear-gradient(90deg,#0000,#000 18%)}
+  .small{max-width:min(11rem,46vw);margin-top:.6rem;font-size:.88rem}
   .wide{display:none}
   .top{height:3.9rem;align-items:center;padding-inline:var(--side)}
   .brand{height:2.75rem;padding:0;background:none!important}
@@ -539,10 +569,6 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
   .phone .sheet .rest a{display:flex;font:650 1.1rem/1.2 Hanken,sans-serif;min-height:3rem;border:0}
   .phone .sheet a[aria-current]{color:var(--link)}
   /* The brass would run behind the links, so the picture goes under them */
-  .floor{display:flex;flex-direction:column;align-items:stretch}
-  .floor .backdrop{position:static;order:1;width:calc(100% + 2*var(--side));max-width:none;height:auto;aspect-ratio:2/1;margin-inline:calc(-1*var(--side))}
-  .floor:has(.backdrop) .ends{min-height:0}
-  .ends{grid-template-columns:repeat(3,auto);justify-content:space-between}
   /* The doors open downwards */
   .js .doors[data-doors]{grid-template-columns:minmax(0,1fr);gap:.4rem;transition:none}
   .doors{grid-template-columns:minmax(0,1fr)}
@@ -582,7 +608,6 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
   .ticket li:not(.stub){display:grid;grid-template-columns:3rem minmax(0,1fr);align-items:center;padding-block:1rem;border-right:0;border-bottom:3px dotted #8b9ac0}
   .ticket li:not(.stub)::before{font-size:2.8rem;margin:0}
   .cmd code{white-space:normal;padding-block:.5rem}
-  .ends{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem}
   .btn.get{min-height:2.75rem;padding-inline:1rem}
   .next a{grid-template-columns:minmax(0,1fr) 7rem}
   .next .art{margin-block:-1rem}
@@ -707,14 +732,6 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
   .meter{font-size:.95rem;padding-bottom:.6rem}
   .meter b{font-size:1.4rem}
   .meter>span{width:100%}
-  .floor{padding-top:1.8rem}
-  /* Two columns: the jobs, and the two shorter lists beside them */
-  .ends{gap:1.2rem 1.5rem}
-  .ends nav:first-child{grid-row:1/3}
-  .ends a{padding:.32rem 0}
-  .ends h2{margin-bottom:.2rem;font-size:1rem}
-  .small{margin-top:1.2rem;padding-block:.9rem}
-  .floor .backdrop{aspect-ratio:5/2}
 }
 @media(max-width:380px){
   .brand{font-size:1.4rem;gap:.4rem}.mark{width:1.8rem}

@@ -37,7 +37,7 @@ ${hidden ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hre
 <script src="${site.js}" defer></script>
 ${page.data ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": page.data }).replaceAll("<", "\\u003c")}</script>` : ""}
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">Skip to the text</a>
 <div class="stage${page.panel ? "" : " alone"}"><div class="page">
 <header class="top">${brand}
@@ -47,7 +47,7 @@ ${page.data ? `<script type="application/ld+json">${JSON.stringify({ "@context":
 </header>
 <main id="main" tabindex="-1">${page.body}</main></div>
 ${page.panel ? `<aside class="dock" aria-label="Example of the Tykdo panel"><div class="docked"><div class="dockbar">${mark}<b>Tykdo</b></div>${page.tour ? `<nav class="tour" aria-label="On this page">${page.tour.map(([id, name]) => `<a href="#${id}">${tick()}<span>${name}</span></a>`).join("")}</nav>` : ""}<div class="scenes" data-scenes>${page.panel}</div><a class="btn" href="/install/">Get Tykdo</a></div></aside>` : ""}</div>
-<footer class="foot">${footer(uses, site)}</footer>
+<footer class="foot">${footer(uses, site, here)}</footer>
 ${page.path === "/" ? popup : ""}
 </body>
 </html>
@@ -59,10 +59,11 @@ const popup = `<dialog class="ask-card" data-ask aria-labelledby="ask-title"><fo
 /** Forms people really fill in again and again. The last word says how each one ends. */
 const forms = ["Leave request", "Supplier sign-up", "School trip", "Expense claim", "Job application", "Course booking", "Club renewal", "Address change", "Guest list", "Product listing", "Warranty card", "Room booking"];
 const lane = (cls) => `<div class="lane ${cls}"><ol>${forms.map((f, i) => `<li class="${i % 5 === 3 ? "yours" : ""}"><b>${f}</b><i></i><i></i><i></i>${tick()}</li>`).join("")}</ol></div>`;
-function footer(uses, site) {
+function footer(uses, site, here) {
+  const file = (name, links) => `<nav class="folders" aria-label="${name}"><h2>${name}</h2>${links.map(([to, text]) => `<a href="${to}"${here(to)}><span class="leaf"><b>${text}</b></span></a>`).join("")}</nav>`;
   return `<div class="close"><h2>Boring forms go in. Done ones come out.</h2><a class="btn big" href="/install/">Get Tykdo</a></div>
 <div class="belt" data-belt><div class="run" aria-hidden="true">${lane("empty")}${lane("full")}${bare("gate", "arch")}</div>
 <p class="meter"><span><b data-through>0</b> <span data-word>forms</span> through the gate while you watched</span><button type="button" data-faster hidden>Faster</button><button type="button" data-stop hidden>Stop the belt</button></p></div>
-<div class="floor">${backdrop("footer")}<div class="ends"><nav aria-label="Jobs"><h2>What it does</h2>${uses.map((u) => `<a href="/uses/${u.id}/">${tick()}${u.name}</a>`).join("")}</nav><nav aria-label="Use it"><h2>Use it</h2>${[["install", "Install"], ["ai-options", "AI options"], ["support", "Help"], ["changelog", "What is new"]].map(([h, n]) => `<a href="/${h}/">${tick()}${n}</a>`).join("")}</nav><nav aria-label="Rules"><h2>Rules</h2>${[["safety", "Safety"], ["privacy", "Privacy"], ["terms", "Terms"]].map(([h, n]) => `<a href="/${h}/">${tick()}${n}</a>`).join("")}</nav></div>
-<p class="small">© <span data-year>2026</span> ${site.publisher || "Tykdo"}. Names of other products belong to their owners.</p></div>`;
+<div class="floor" data-drawer>${file("What it does", uses.map((u) => [`/uses/${u.id}/`, u.name]))}${file("Use it", [["/install/", "Install"], ["/ai-options/", "AI options"], ["/support/", "Help"], ["/changelog/", "What is new"]])}${file("Rules", [["/safety/", "Safety"], ["/privacy/", "Privacy"], ["/terms/", "Terms"]])}
+<div class="front">${backdrop("footer")}<div class="plate">${mark}<b>© <span data-year>2026</span> ${site.publisher || "Tykdo"}</b></div><p class="small">Names of other products belong to their owners.</p><a class="shutter" href="#top" data-shut>Back to the top</a></div></div>`;
 }

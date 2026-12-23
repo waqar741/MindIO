@@ -35,7 +35,8 @@ It follows the CrewKnot rules for quality and does not repeat the CrewKnot websi
 | Safety | A gate and eight keys | The gate opens, or shakes and stays shut |
 | Install | A ticket with four stubs | It tears along its lines with the scroll |
 | Questions | A conversation, as in the panel | The answer opens and the mark is written |
-| Footer | A belt: empty forms go behind the brass gate and come out done | It runs while it is on the screen, counts, and can be made faster or stopped. Links get a tick, the brass tick is drawn |
+| End of the page | A belt: empty forms go behind the brass gate and come out done | It runs while it is on the screen, counts, and can be made faster or stopped |
+| Footer links | An open filing drawer. Every link is a folder with its own tab, the brass tick is on the front | Folders rise out of the drawer, the touched one is pulled up in brass, one hops when a form comes off the belt, and the drawer shuts on the way back to the top |
 
 - One curve, `--ease`, for what arrives, and `--back` for what leaves. Leaving is quicker.
 - Motion that follows the scroll is plain CSS. A browser without it, or a person who wants less motion, sees the finished state.

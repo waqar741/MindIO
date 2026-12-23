@@ -85,6 +85,16 @@ $("summary", drop).addEventListener("click", (e) => {
   if (drop.open && Date.now() - since < 500) e.preventDefault();
 });
 
+// Back to the top: the drawer shuts first.
+$("[data-shut]").addEventListener("click", (e) => {
+  if (calm.matches) return;
+  e.preventDefault();
+  const drawer = $("[data-drawer]");
+  drawer.classList.add("shut");
+  setTimeout(() => scrollTo({ top: 0, behavior: "smooth" }), 480);
+  setTimeout(() => drawer.classList.remove("shut"), 1900);
+});
+
 // The belt in the footer runs only while it is on the screen.
 const belt = $("[data-belt]");
 if (!calm.matches) {
@@ -97,6 +107,7 @@ if (!calm.matches) {
   const arch = $(".arch", belt);
   const [stop, faster] = [$("[data-stop]"), $("[data-faster]")];
   stop.hidden = faster.hidden = false;
+  const leaves = $$(".leaf");
   let near = false, halted = false, rate = 1, through = 0, clock;
   const line = () => belt.getAnimations({ subtree: true }).filter((a) => a.animationName === "belt");
   const turn = () => {
@@ -117,6 +128,9 @@ if (!calm.matches) {
     through = n;
     $("[data-through]").textContent = n;
     $("[data-word]").textContent = n === 1 ? "form" : "forms";
+    // The form that came out is filed below: one folder hops.
+    const leaf = leaves[(n * 5) % leaves.length];
+    leaf.animate([{ transform: "none" }, { transform: "translateY(-.6rem)" }, { transform: "none" }], { duration: 520, delay: 260, easing: "ease-in-out", composite: "add" });
     arch?.animate([{ transform: "none" }, { transform: "scale(1.02,.975)" }, { transform: "none" }], { duration: 320, easing: "ease-out" });
   }
   new IntersectionObserver((x) => {

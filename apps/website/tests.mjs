@@ -29,14 +29,15 @@ for (const width of [320, 360, 390, 412, 768, 1024, 1280, 1366, 1440, 1536, 1920
     if (path === "/" && width > 999) assert((await page.locator(".dock .docked > .btn").boundingBox()).y < page.viewportSize().height - 40, "the main button is below the first view");
     await page.evaluate(() => document.fonts.ready);
     looked++;
-    // The brass tick starts just before the middle of the footer picture.
+    // No text of the drawer front is on the brass tick, which starts at 48% of the picture.
     const covered = await page.evaluate(() => {
-      const pic = document.querySelector(".foot .backdrop").getBoundingClientRect();
-      return [...document.querySelectorAll(".foot a, .small")].filter((e) => {
+      const pic = document.querySelector(".front .backdrop").getBoundingClientRect();
+      const wide = 1536 * Math.max(pic.width / 1536, pic.height / 1024);
+      const brass = Math.max(pic.left, pic.right - wide * 0.52);
+      return [...document.querySelectorAll(".shutter, .small")].filter((e) => {
         const range = document.createRange();
         range.selectNodeContents(e);
-        const r = range.getBoundingClientRect();
-        return r.bottom > pic.top + 1 && r.top < pic.bottom && r.right > pic.left + pic.width * 0.6;
+        return range.getBoundingClientRect().right > brass;
       }).length;
     });
     if (covered) faults.push(`${width} ${path} ${covered} footer texts are on the brass`);
@@ -149,6 +150,17 @@ const [first, second] = await rows();
 assert.equal(first, second, "the two rows of the belt are not in step");
 await page.waitForTimeout(300);
 assert.deepEqual(await rows(), [first, second], "the belt does not stop");
+// The links in the footer: every folder can be pressed on its own tab, and the drawer shuts on the way up.
+await page.locator(".front").scrollIntoViewIfNeeded();
+await page.evaluate(() => scrollTo(0, 1e6));
+await page.waitForTimeout(700);
+assert.equal(await page.locator(".folders a").evaluateAll((l) => l.filter((a) => {
+  const r = a.getBoundingClientRect();
+  return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("a") !== a;
+}).length), 0, "a folder is covered by another");
+await page.getByRole("link", { name: "Back to the top" }).click();
+await page.waitForFunction(() => scrollY === 0);
+await page.waitForFunction(() => !document.querySelector(".shut"));
 console.log("PASS the question asks again each time, the list is ticked and the belt runs, counts and stops");
 console.log("PASS the panel changes with the section and does each job on the page");
 await go("fill");
