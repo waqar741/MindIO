@@ -203,7 +203,7 @@ export const privacy = (s) =>
 <h2>Chrome's rules</h2><p>The use of information received from Chrome's extension interfaces follows the <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use" rel="noopener">Chrome Web Store User Data Policy</a>, including the Limited Use requirements.</p>
 <h2>This website</h2><p>It sets no cookies and has no analytics. The example form works in your browser and sends nothing. The company that hosts the website may keep technical logs, such as IP address and time, to run and protect it.</p>
 <h2>Your choices</h2><p>Delete single conversations or everything under Settings. Removing Tykdo from Chrome deletes all it stored. For data at an AI service, ask that company.</p>
-<h2>Who is responsible</h2><p>${s.publisher || '<mark class="fillin">[Publisher name]</mark>'}${s.country ? ", " + s.country : ""}. Contact: ${s.email ? `<a href="mailto:${s.email}">${s.email}</a>` : '<mark class="fillin">[Contact address]</mark>'}. If this page changes, the date at the top changes too.</p>`,
+<h2>Who is responsible</h2><p>${s.publisher || '<mark class="fillin">[Publisher name]</mark>'}${s.country && s.country !== "Everywhere" ? ", " + s.country : ""}. Contact: ${s.email ? `<a href="mailto:${s.email}">${s.email}</a>` : '<mark class="fillin">[Contact address]</mark>'}. If this page changes, the date at the top changes too.</p>`,
   );
 export const terms = (s) =>
   plain(
@@ -215,7 +215,7 @@ export const terms = (s) =>
 <h2>Do not use it to</h2><ul class="plain"><li>send spam, create false accounts, reviews or votes, or get around security or access limits;</li><li>handle other people's data without a right to do so;</li><li>make decisions about people's health, credit, work or legal position without a person checking.</li></ul>
 <h2>What we promise, and what we do not</h2><p>Tykdo is an early version and is provided as it is. Models make mistakes and websites change. We do not promise that it works on every website or without interruption. Nothing here limits rights that the law gives you and that cannot be excluded.</p>
 <h2>Other companies</h2><p>Chrome, Ollama, Groq, OpenRouter, Gemini, ChatGPT, Claude, Grok, Meta and WordPress are names of their owners. Tykdo works with or beside them and is not made or endorsed by them.</p>
-<h2>Changes and law</h2><p>If these terms change, the date above changes. The law of ${s.country || '<mark class="fillin">[Country]</mark>'} applies, together with the consumer rights of the place where you live.</p>`,
+<h2>Changes and law</h2><p>If these terms change, the date above changes. ${s.country === "Everywhere" ? "Tykdo is offered everywhere, so these terms do not choose the law of one country. The law and the consumer rights of the place where you live apply." : `The law of ${s.country || '<mark class="fillin">[Country]</mark>'} applies, together with the consumer rights of the place where you live.`}</p>`,
   );
 export const changes = (md) =>
   plain(
