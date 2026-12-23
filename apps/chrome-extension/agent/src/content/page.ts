@@ -1,6 +1,25 @@
 import type { Upload } from "../shared/types";
 import type { Action } from "../tools/actions";
+// What a person can see about a form field. Never set for sensitive fields.
+export type Field = {
+  kind: "text" | "long" | "select" | "radio" | "checkbox" | "custom";
+  type?: string;
+  value?: string;
+  checked?: boolean;
+  required?: boolean;
+  locked?: boolean;
+  group?: string;
+  section?: string;
+  set?: string;
+  auto?: string;
+  max?: number;
+  pattern?: string;
+  options?: string[];
+  error?: string;
+};
 export type Control = {
+  field?: Field;
+  inView?: boolean;
   id: number;
   role: string;
   label: string;
@@ -16,6 +35,7 @@ export type Snapshot = {
   url: string;
   stamp: string;
   controls: Control[];
+  omitted?: number;
   text: string;
   wall: boolean;
   visual: boolean;
@@ -39,12 +59,23 @@ export type Input = {
   expectedQuery?: string;
   task: string;
   origin: string;
-  mode: "observe" | "preview" | "prepare" | "fallback" | "clear" | "check";
+  mode:
+    | "observe"
+    | "preview"
+    | "prepare"
+    | "fallback"
+    | "clear"
+    | "check"
+    | "fill"
+    | "values";
+  fills?: { id: number; value: string }[];
   stamp?: string;
   action?: Action;
   speed?: string;
 };
+export type Filled = { id: number; ok: boolean; now: string; error?: string };
 export type Result = {
+  filled?: Filled[];
   snapshot?: Snapshot;
   point?: Point;
   end?: Point;
@@ -153,6 +184,176 @@ export async function page(req: Input): Promise<Result> {
     s.root.isConnected &&
     s.url === location.href &&
     req.stamp === s.stamp;
+  const tidy = (text: string | null | undefined, max = 120) =>
+    (text || "").replace(/\s+/g, " ").trim().slice(0, max);
+  const fieldSelector =
+    "input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]):not([type=file]),select,textarea,[contenteditable=true],[role=textbox],[role=combobox],[role=radio],[role=checkbox],[role=switch]";
+  const shown = (el: Element) => {
+    const r = el.getBoundingClientRect(),
+      style = getComputedStyle(el);
+    return (
+      r.width > 0 &&
+      r.height > 0 &&
+      style.visibility !== "hidden" &&
+      style.opacity !== "0"
+    );
+  };
+  // Styled radios and checkboxes often hide the native input behind its label.
+  const surface = (el: HTMLElement): HTMLElement => {
+    if (shown(el) || !el.matches("input[type=radio],input[type=checkbox]"))
+      return el;
+    const label = (el as HTMLInputElement).labels?.[0];
+    return label && shown(label) ? label : el;
+  };
+  // A label wrapped around a dropdown must not absorb all of its choices.
+  function labelText(label: HTMLElement | undefined) {
+    if (!label?.querySelector("select,textarea,datalist"))
+      return label?.innerText;
+    const copy = label.cloneNode(true) as HTMLElement;
+    for (const inner of copy.querySelectorAll(
+      "select,textarea,datalist,script,style",
+    ))
+      inner.remove();
+    return copy.textContent;
+  }
+  // Text printed just before a field, used only when it has no real label.
+  function nearby(el: HTMLElement) {
+    let node: Element | null = el;
+    for (let up = 0; node && up < 3; up++) {
+      let before: Node | null = node.previousSibling;
+      while (before) {
+        if (
+          before.nodeType === 1 &&
+          ((before as Element).matches(fieldSelector) ||
+            (before as Element).querySelector(fieldSelector))
+        )
+          return "";
+        const text =
+          before.nodeType === 1 && /^(SCRIPT|STYLE)$/.test(before.nodeName)
+            ? ""
+            : tidy(before.textContent);
+        if (text) return text;
+        before = before.previousSibling;
+      }
+      node = node.parentElement;
+      if (!node || node.matches("form,fieldset,body")) return "";
+    }
+    return "";
+  }
+  const refs = (el: Element, name: string) =>
+    (el.getAttribute(name) || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 4)
+      .map(
+        (key) =>
+          (el.getRootNode() as Document | ShadowRoot).getElementById?.(key)
+            ?.textContent,
+      )
+      .join(" ");
+  function current(el: HTMLElement) {
+    if (el.tagName === "SELECT") {
+      const select = el as HTMLSelectElement;
+      const option = select.options[select.selectedIndex];
+      return option && option.value !== "" ? tidy(option.text, 300) : "";
+    }
+    if (el.matches("input,textarea"))
+      return (el as HTMLInputElement).value.slice(0, 5000);
+    return (el.innerText || "").trim().slice(0, 5000);
+  }
+  const ticked = (el: HTMLElement) =>
+    el.localName === "input"
+      ? (el as HTMLInputElement).checked
+      : el.getAttribute("aria-checked") === "true";
+  function details(el: HTMLElement): Field | undefined {
+    if (!el.matches(fieldSelector)) return;
+    const input = el as HTMLInputElement;
+    const type = el.localName === "input" ? input.type : "";
+    const role = el.getAttribute("role") || "";
+    const kind: Field["kind"] =
+      el.tagName === "SELECT"
+        ? "select"
+        : type === "radio" || role === "radio"
+          ? "radio"
+          : type === "checkbox" || /^(checkbox|switch)$/.test(role)
+            ? "checkbox"
+            : role === "combobox" ||
+                input.list ||
+                el.getAttribute("aria-haspopup") === "listbox" ||
+                /^(color|range)$/.test(type)
+              ? "custom"
+              : el.localName === "textarea" || el.isContentEditable
+                ? "long"
+                : "text";
+    const wrap = el.closest("fieldset,[role=radiogroup],[role=group]");
+    const group = wrap
+      ? tidy(
+          wrap.querySelector(":scope > legend")?.textContent ||
+            wrap.getAttribute("aria-label") ||
+            refs(wrap, "aria-labelledby"),
+        )
+      : "";
+    let section = "";
+    for (
+      let node: Element | null = el, up = 0;
+      node && up < 6 && !section;
+      node = node.parentElement, up++
+    ) {
+      let before = node.previousElementSibling;
+      for (let i = 0; before && i < 40 && !section; i++) {
+        const heading = before.matches("h1,h2,h3,h4,h5,h6,[role=heading]")
+          ? before
+          : [...before.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]")].at(
+              -1,
+            );
+        section = tidy(heading?.textContent, 80);
+        before = before.previousElementSibling;
+      }
+    }
+    const invalid =
+      el.getAttribute("aria-invalid") === "true"
+        ? tidy(
+            refs(el, "aria-errormessage") ||
+              refs(el, "aria-describedby") ||
+              input.validationMessage ||
+              "Marked invalid by the page",
+          )
+        : "";
+    const auto = tidy(el.getAttribute("autocomplete"), 60);
+    const options =
+      el.tagName === "SELECT"
+        ? Array.from((el as unknown as HTMLSelectElement).options)
+            .filter((o) => !o.disabled && o.value !== "" && o.text.trim())
+            .slice(0, 400)
+            .map((o) => tidy(o.text, 300))
+        : undefined;
+    return {
+      kind,
+      ...(type ? { type } : {}),
+      ...(kind === "radio" || kind === "checkbox"
+        ? { checked: ticked(el) }
+        : { value: current(el) }),
+      ...(input.required || el.getAttribute("aria-required") === "true"
+        ? { required: true }
+        : {}),
+      ...(el.matches(":disabled,[aria-disabled=true],[aria-readonly=true]") ||
+      (kind !== "select" && input.readOnly)
+        ? { locked: true }
+        : {}),
+      ...(group ? { group } : {}),
+      ...(section ? { section } : {}),
+      ...(kind === "radio" && input.name ? { set: input.name } : {}),
+      ...(auto && !/^(on|off)$/i.test(auto) ? { auto } : {}),
+      ...(input.maxLength > 0 ? { max: input.maxLength } : {}),
+      ...(input.pattern ? { pattern: input.pattern.slice(0, 200) } : {}),
+      ...(options ? { options } : {}),
+      ...(invalid ? { error: invalid } : {}),
+    };
+  }
+  // Field contents and scroll position change while a form is being filled.
+  // They do not change which control was reviewed.
+  const identity = ({ field: _f, inView: _v, ...rest }: Control) =>
+    JSON.stringify(rest);
   function describe(el: HTMLElement, id: number): Control {
     const attr = (a: string) => el.getAttribute(a) || "";
     const type = attr("type"),
@@ -174,7 +375,12 @@ export async function page(req: Input): Promise<Result> {
     const fieldLabel = (
       attr("aria-label") ||
       labelledBy ||
-      (el as HTMLInputElement).labels?.[0]?.innerText ||
+      labelText((el as HTMLInputElement).labels?.[0]) ||
+      (!el.matches(
+        "input[type=radio],input[type=checkbox],[role=radio],[role=checkbox]",
+      ) && el.matches(fieldSelector)
+        ? nearby(el)
+        : "") ||
       attr("placeholder") ||
       attr("title")
     )
@@ -199,23 +405,34 @@ export async function page(req: Input): Promise<Result> {
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 120);
+    const words = [
+      role,
+      type,
+      attr("autocomplete"),
+      attr("name"),
+      attr("id"),
+      label,
+    ].join(" ");
+    // A postal PIN code and a company secretary are ordinary form details.
+    const postal = /\b(pin|postal|post|zip)[ _-]?code\b|\bpincode\b/i.test(
+      label,
+    );
     const sensitive =
-      /password|passcode|one.time|otp|credit.card|card.number|cc-|cvc|cvv|security.code|pin.code|secret|payment|routing.number/i.test(
-        [
-          role,
-          type,
-          attr("autocomplete"),
-          attr("name"),
-          attr("id"),
-          label,
-        ].join(" "),
-      );
+      type === "password" ||
+      /password|passcode|one.time|(?:^|[^a-z])otp|credit.card|card.number|\bcc-|\bcvc|\bcvv|security.code|secret(?!ar)|payment(?![ _-]?terms)|routing.number/i.test(
+        words,
+      ) ||
+      (!postal && /\bpin\b|\bpin[ _-]?(number|no)\b/i.test(words));
+    const field = sensitive ? undefined : details(el);
     const link = el.closest("a")?.href;
+    const box = surface(el).getBoundingClientRect();
     return {
       id,
       role,
       label,
       sensitive,
+      ...(field ? { field } : {}),
+      ...(box.bottom > 0 && box.top < innerHeight ? { inView: true } : {}),
       ...(fieldLabel &&
       !sensitive &&
       el.matches(
@@ -286,7 +503,9 @@ export async function page(req: Input): Promise<Result> {
     let text = "",
       visual = false,
       wall = false,
-      visited = 0;
+      visited = 0,
+      locked = false;
+    const found: { el: HTMLElement; frames: HTMLIFrameElement[] }[] = [];
     const collect = (
       doc: Document | ShadowRoot,
       frames: HTMLIFrameElement[],
@@ -297,7 +516,7 @@ export async function page(req: Input): Promise<Result> {
         "\n" + (box?.innerText ?? doc.textContent ?? "").slice(0, 6000)
       ).slice(0, Math.max(0, 8000 - text.length));
       for (const node of doc.querySelectorAll<HTMLElement>("*")) {
-        if (++visited > 16000 || s.entries.size >= 140) break;
+        if (++visited > 30000 || found.length >= 3000) break;
         if (node === s.root) continue;
         if (node.shadowRoot) collect(node.shadowRoot, frames);
         if (node.localName === "iframe") {
@@ -317,29 +536,60 @@ export async function page(req: Input): Promise<Result> {
           )
         )
           continue;
-        const r = node.getBoundingClientRect(),
-          style = getComputedStyle(node);
         if (
-          !r.width ||
-          !r.height ||
-          style.visibility === "hidden" ||
-          style.opacity === "0" ||
-          node.closest("[inert],[aria-hidden=true]")
+          !shown(surface(node)) ||
+          node.closest("[inert]") ||
+          surface(node).closest("[aria-hidden=true]")
         )
           continue;
         if (node.matches("canvas,video")) visual = true;
-        if (
-          node.matches("input[type=password],input[autocomplete=one-time-code]")
-        )
-          wall = true;
-        const id = s.ids.get(node) ?? ++s.seq;
-        s.ids.set(node, id);
-        s.entries.set(id, { el: node, info: describe(node, id), frames });
+        if (node.matches("input[autocomplete=one-time-code]")) wall = true;
+        if (node.matches("input[type=password]")) locked = true;
+        found.push({ el: node, frames });
       }
     };
     collect(document, []);
+    // Large menus must never push the form out of view. Keep fields first,
+    // then buttons, then what is on screen, and restore page order after.
+    const rank = (el: HTMLElement) => {
+      if (el.matches(fieldSelector + ",input[type=file]")) return 0;
+      if (
+        el.matches(
+          "button,input,summary,[role=button],[role=tab],[role=menuitem],[role=option],[role=switch],.docs-homescreen-templates-templateview",
+        )
+      )
+        return 1;
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight ? 2 : 3;
+    };
+    const kept = new Set(
+      found
+        .map((x, order) => ({ x, order, rank: rank(x.el) }))
+        .sort((a, b) => a.rank - b.rank || a.order - b.order)
+        .slice(0, 400)
+        .map((v) => v.x),
+    );
+    for (const x of found) {
+      if (!kept.has(x)) continue;
+      const id = s.ids.get(x.el) ?? ++s.seq;
+      s.ids.set(x.el, id);
+      s.entries.set(id, {
+        el: x.el,
+        info: describe(x.el, id),
+        frames: x.frames,
+      });
+    }
+    // A sign-in page stops the task. A longer form that also asks for a new
+    // password does not: only the password itself is left to the person.
     wall =
       wall ||
+      (locked &&
+        [...s.entries.values()].filter(
+          ({ info }) =>
+            info.field &&
+            !info.searchField &&
+            /^(text|long|select)$/.test(info.field.kind),
+        ).length < 3) ||
       /verify (?:you are|you're) (?:a )?human|complete (?:the )?captcha|sign in to continue|log in to continue|verify your identity/i.test(
         text,
       );
@@ -372,8 +622,90 @@ export async function page(req: Input): Promise<Result> {
         wall,
         visual,
         controls,
+        ...(found.length > kept.size
+          ? { omitted: found.length - kept.size }
+          : {}),
       },
     };
+  }
+  if (req.mode === "fill" || req.mode === "values") {
+    if (!alive()) return { error: "Stale observation" };
+    const same = (a: string, b: string) =>
+      a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
+    const yes = (v: string) => v === "true";
+    const filled: Filled[] = [];
+    const fail = (id: number, error: string) =>
+      filled.push({ id, ok: false, now: "", error });
+    const announce = (el: HTMLElement, value: string) => {
+      el.dispatchEvent(
+        new InputEvent("input", { bubbles: true, composed: true, data: value }),
+      );
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    const read = (el: HTMLElement, field: Field) =>
+      field.kind === "radio" || field.kind === "checkbox"
+        ? String(ticked(el))
+        : current(el);
+    if (req.mode === "fill")
+      for (const { id, value } of req.fills ?? []) {
+        if (s.stopped) return { error: "Stopped" };
+        const entry = s.entries.get(id),
+          field = entry?.info.field;
+        if (!entry || !field || entry.info.sensitive || !entry.el.isConnected)
+          continue;
+        const { el } = entry;
+        const now = describe(el, id);
+        if (identity(now) !== identity(entry.info) || !now.field) continue;
+        if (now.field.locked || field.kind === "custom") continue;
+        surface(el).scrollIntoView({ block: "center", behavior: "instant" });
+        el.focus({ preventScroll: true });
+        if (field.kind === "radio" || field.kind === "checkbox") {
+          if (ticked(el) !== yes(value)) el.click();
+        } else if (field.kind === "select") {
+          const option = Array.from(
+            (el as unknown as HTMLSelectElement).options,
+          ).find((o) => !o.disabled && same(o.text, value));
+          if (option && !option.selected) {
+            option.selected = true;
+            announce(el, value);
+          }
+        } else if (el.isContentEditable) {
+          el.textContent = value;
+          announce(el, value);
+        } else {
+          Object.getOwnPropertyDescriptor(
+            Object.getPrototypeOf(el),
+            "value",
+          )?.set?.call(el, value);
+          announce(el, value);
+        }
+        el.blur();
+        await sleep(0);
+      }
+    // Let the page's own scripts react before trusting what a field shows.
+    if (req.mode === "fill") await sleep(150);
+    for (const { id, value } of req.fills ?? []) {
+      const entry = s.entries.get(id),
+        field = entry?.info.field;
+      if (!entry || !field) fail(id, "This field can’t be filled");
+      else if (!entry.el.isConnected) fail(id, "The page replaced this field");
+      else {
+        const now = read(entry.el, field);
+        const bad = details(entry.el)?.error;
+        const ok = same(now, value);
+        filled.push({
+          id,
+          ok: ok && !bad,
+          now,
+          ...(!ok
+            ? { error: now ? "The page shows something else" : "Not accepted" }
+            : bad
+              ? { error: bad }
+              : {}),
+        });
+      }
+    }
+    return { filled };
   }
   if (!alive() || !req.action) return { error: "Stale observation" };
   const a = req.action;
@@ -399,15 +731,16 @@ export async function page(req: Input): Promise<Result> {
       !el.isConnected ||
       frames.some((f) => !f.isConnected || !f.contentDocument) ||
       el.matches(":disabled,[aria-disabled=true]") ||
-      JSON.stringify(describe(el, info.id)) !== JSON.stringify(info)
+      identity(describe(el, info.id)) !== identity(info)
     )
       return;
-    const rect = el.getBoundingClientRect();
+    const box = surface(el);
+    const rect = box.getBoundingClientRect();
     let x = rect.left + rect.width / 2,
       y = rect.top + rect.height / 2;
     const tree = el.getRootNode() as Document | ShadowRoot;
     const hit = tree.elementFromPoint(x, y);
-    if (!hit || !(el === hit || el.contains(hit))) return;
+    if (!hit || !(box === hit || box.contains(hit))) return;
     let parent: Document | ShadowRoot = tree;
     while ("host" in parent) {
       const outer: Element = parent.host;

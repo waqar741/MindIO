@@ -17,8 +17,9 @@ export async function models(c: Config) {
 }
 export const resilient =
   (stream: Stream = chat): Stream =>
-  async (c, key, q, signal, delta) => {
-    let cfg = c;
+  async (c, key, request, signal, delta) => {
+    let cfg = c,
+      q = request;
     for (let attempt = 0; ; attempt++) {
       signal.throwIfAborted();
       try {
@@ -28,6 +29,18 @@ export const resilient =
         if (!(e instanceof ProviderError) || attempt >= 2) throw e;
         if (e.message.startsWith("Unsupported") && cfg.tools) {
           cfg = { ...cfg, tools: false };
+          continue;
+        }
+        // The same instructions are in the prompt, and the answer is checked.
+        if (e.message.startsWith("Unsupported") && q.schema) {
+          q = {
+            ...q,
+            schema: undefined,
+            system:
+              q.system +
+              "\nReply with only a JSON object matching this schema: " +
+              JSON.stringify(q.schema),
+          };
           continue;
         }
         if (!e.retry) throw e;

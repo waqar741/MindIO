@@ -16,7 +16,7 @@ export const defaults = {
   language: "English",
   provider: "Ollama",
   base: "http://127.0.0.1:11434/v1",
-  model: "phi3:latest",
+  model: "qwen3:4b-instruct",
   fallback: "",
   tools: false,
   vision: false,
@@ -52,6 +52,7 @@ export type ChatFile = { name: string; text: string };
 export type Task = {
   parentId?: string;
   review?: import("../tools/transfer").Review;
+  form?: import("../tools/form").FormReview;
   transfer?: import("../tools/transfer").TransferKind;
   committed?: boolean;
   sourceUrl?: string;

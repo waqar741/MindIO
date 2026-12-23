@@ -42,7 +42,7 @@ test("split SSE and token counts", async () => {
 });
 test("local request pins origin, refuses redirects and normalizes errors", async (t) => {
   t.mock.method(globalThis, "fetch", async (url: string, opts: RequestInit) => {
-    assert.equal(url, defaults.base + "/chat/completions");
+    assert.equal(url, "http://127.0.0.1:11434/api/chat");
     assert.equal(opts.redirect, "error");
     return new Response("private", { status: 429 });
   });

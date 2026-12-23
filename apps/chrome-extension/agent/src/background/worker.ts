@@ -6,6 +6,7 @@ import { inject } from "./control";
 import { message } from "../shared/messages";
 import { baseFor } from "../providers/registry";
 import { transferIntent } from "../tools/transfer";
+import { formIntent } from "../tools/form";
 // The toolbar and _execute_action shortcut share this user gesture. There
 // is no global panel path, so opening a panel cannot follow unrelated tabs.
 void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
@@ -34,6 +35,7 @@ const ready = (async () => {
       t.upload = false;
       t.destination = undefined;
       t.review = undefined;
+      t.form = undefined;
       if (t.committed) {
         t.status = "Error";
         t.note =
@@ -148,7 +150,16 @@ async function handle(raw: unknown, s: chrome.runtime.MessageSender) {
       t.parentId = m.parentId;
       t.transfer = m.demo ? undefined : transferIntent(t.prompt);
       if (t.transfer) t.sourceUrl = tab.url;
-      void new Run(t).start();
+      const next = new Run(t);
+      if (m.attachment) {
+        if (!formIntent(t.prompt) || t.transfer || m.demo)
+          throw new Guard(
+            "A file can only be used to fill a form. Start with “Fill this form”.",
+          );
+        next.details = m.attachment;
+        t.fileName = m.attachment.name;
+      }
+      void next.start();
       return { id: t.id };
     } finally {
       reserved.delete(m.tab);
@@ -161,8 +172,13 @@ async function handle(raw: unknown, s: chrome.runtime.MessageSender) {
       m.approval === run.t.approval &&
       run.t.status === "Waiting"
     ) {
-      if (!!run.t.review !== !!m.reviewedText || !run.resolve)
+      if (
+        !!run.t.review !== !!m.reviewedText ||
+        !!run.t.form !== !!m.fills ||
+        !run.resolve
+      )
         throw new Guard("Review the current request again.");
+      run.fills = m.fills;
       run.file = m.upload;
       run.reviewedText = m.reviewedText;
       const accept = run.resolve;
@@ -182,6 +198,9 @@ async function handle(raw: unknown, s: chrome.runtime.MessageSender) {
     t.approval = undefined;
     t.upload = false;
     t.destination = undefined;
+    // File contents are never stored, so they do not survive a pause.
+    if (t.fileName && !t.chat)
+      throw new Guard("Start again and attach " + t.fileName + " once more.");
     void new Run(t).start();
   }
   if (m.type === "stop" && !finished(t)) {

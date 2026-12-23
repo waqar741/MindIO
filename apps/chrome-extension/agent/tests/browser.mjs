@@ -538,7 +538,7 @@ try {
   await status("Stopped");
   console.log("PASS unowned tab blocked");
   await reset();
-  await start("Fill form", [
+  await start("Pick blue and attach the file", [
     { action: "select", id: 3, value: "Blue" },
     { action: "upload", id: 5 },
     done,

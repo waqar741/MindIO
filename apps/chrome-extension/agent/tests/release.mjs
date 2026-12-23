@@ -50,7 +50,7 @@ try {
     .selectOption({ label: "Ollama" });
   assert.equal(
     await page.getByLabel("Model ID", { exact: true }).inputValue(),
-    "phi3:latest",
+    "qwen3:4b-instruct",
   );
   await page.getByRole("button", { name: "Back", exact: true }).click();
   assert.ok(

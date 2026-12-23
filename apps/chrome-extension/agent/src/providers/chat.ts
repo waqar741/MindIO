@@ -1,4 +1,5 @@
 import { baseFor } from "./registry";
+import { ollama } from "./ollama";
 import type { Config } from "../shared/types";
 export type RequestData = {
   system: string;
@@ -7,6 +8,7 @@ export type RequestData = {
   history?: { role: "user" | "assistant"; content: string }[];
   maxTokens?: number;
   tool?: object;
+  schema?: object;
 };
 export type Reply = {
   truncated?: boolean;
@@ -90,6 +92,9 @@ export async function request(
   }
 }
 export const chat: Stream = async (c, key, q, signal, delta) => {
+  if (c.provider === "Ollama") {
+    return ollama(c, key, q, signal, delta);
+  }
   const content = q.image
     ? [
         { type: "text", text: q.prompt },
@@ -99,7 +104,15 @@ export const chat: Stream = async (c, key, q, signal, delta) => {
   const body = {
     model: c.model,
     messages: [
-      { role: "system", content: q.system },
+      {
+        role: "system",
+        content:
+          q.system +
+          (q.schema
+            ? "\nReply with only a JSON object matching this schema: " +
+              JSON.stringify(q.schema)
+            : ""),
+      },
       ...(q.history ?? []),
       { role: "user", content },
     ],
@@ -107,9 +120,13 @@ export const chat: Stream = async (c, key, q, signal, delta) => {
       ? { max_completion_tokens: q.maxTokens ?? 768 }
       : { max_tokens: q.maxTokens ?? 768 }),
     stream: true,
-    ...(c.provider === "Ollama" && !q.tool ? { temperature: 0.2 } : {}),
-    ...(c.provider === "Ollama" && q.tool && !c.tools
-      ? { response_format: { type: "json_object" }, temperature: 0 }
+    ...(q.schema && c.provider !== "Anthropic"
+      ? {
+          response_format: {
+            type: "json_schema",
+            json_schema: { name: "answer", strict: true, schema: q.schema },
+          },
+        }
       : {}),
     ...(c.provider === "Anthropic"
       ? {}
@@ -126,7 +143,7 @@ export const chat: Stream = async (c, key, q, signal, delta) => {
     q.prompt.length +
       q.system.length +
       (q.history ?? []).reduce((n, x) => n + x.content.length, 0),
-    !q.tool,
+    !q.tool && !q.schema,
   );
 };
 export async function decode(

@@ -1,4 +1,20 @@
-# Mind IO 0.5.0 verification
+# Mind IO 0.6.0 verification
+
+Linux cloud container, 23 December 2026. 4 virtual CPUs, 16 GB RAM, no graphics card, Node 22.24.0, Ollama 0.40.25, preinstalled Chromium selected in a temporary copy of the browser tests. Not yet run on Windows or on a live website.
+
+| Check | Result |
+| --- | --- |
+| Repository root unit tests | 34 passed |
+| Agent unit tests | 36 passed |
+| Browser suites | 40 checks passed: release 2, panel 1, transfer 7, form 4, general 26 |
+| `tests/form.mjs` with real `qwen3:4b-instruct` | Passed. Ready to review in 4.3 s warm and 8.7 to 10.8 s after loading the model |
+| Step-by-step agent with real `qwen3:4b-instruct` | **Failed.** It saved an empty draft on a synthetic ads page. See the plan |
+
+One earlier browser test used the prompt “Fill form” to check dropdown and upload actions. That prompt now opens form filling, so the test uses a different one. Its assertions are unchanged.
+
+The sections below describe 0.5.0.
+
+## Mind IO 0.5.0 verification
 
 Windows, 19 December 2026. Node 22.21.0, npm 10.9.4, Vite 7.3.8, Playwright Chromium 161.0.8219.4. The build emits two non-fatal warnings about annotations in Zod. Rollup removes those comments.
 

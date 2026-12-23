@@ -9,6 +9,7 @@ import { remote } from "../providers/registry";
 import { ProviderError } from "../providers/chat";
 import {
   Guard,
+  actionSchema,
   needsReview,
   parse,
   system,
@@ -27,6 +28,8 @@ import type { Snapshot } from "../content/page";
 import { inject, observe, perform, sleep, Stale } from "./control";
 import { setup, tabAction } from "./tabs";
 import { runTransfer } from "./transfer";
+import { runForm, saved as savedName } from "./form";
+import { formIntent, quoted } from "../tools/form";
 export const runs = new Map<string, Run>();
 export const save = (t: Task) =>
   chrome.storage.session.set({ ["run:" + t.id]: t });
@@ -35,6 +38,7 @@ export async function finish(t: Task) {
   delete t.search;
   delete t.clickFrom;
   delete t.review;
+  delete t.form;
   delete t.sourceUrl;
   t.approval = undefined;
   t.destination = undefined;
@@ -73,6 +77,8 @@ export class Run {
   context = new Context();
   file?: Upload;
   reviewedText?: string;
+  fills?: { id: number; value: string }[];
+  details?: ChatFile;
   abort = new AbortController();
   resolve?: (accepted: boolean) => void;
   constructor(t: Task) {
@@ -84,6 +90,7 @@ export class Run {
     this.resolve?.(false);
     t.approval = undefined;
     t.review = undefined;
+    t.form = undefined;
     t.upload = false;
     t.destination = undefined;
     t.note = stop ? "" : "Check the page before resuming.";
@@ -206,6 +213,51 @@ export class Run {
     t.note = "";
     t.status = "Thinking";
   }
+  /** One bounded structured request. The caller checks the answer. */
+  async structured(q: {
+    system: string;
+    prompt: string;
+    schema: object;
+    maxTokens: number;
+  }) {
+    const t = this.t,
+      c = t.config,
+      start = Date.now();
+    const size = new TextEncoder().encode(
+      q.system + q.prompt + JSON.stringify(q.schema),
+    ).length;
+    if (size / 3 + q.maxTokens > c.context)
+      throw new Guard(
+        "These details are too long for this model’s context. Shorten them or raise the context limit in Settings.",
+      );
+    if (
+      remote(c) &&
+      (size * c.inputRate + q.maxTokens * c.outputRate) / 1e6 + t.cost > c.limit
+    )
+      throw new Guard("Estimated request exceeds the remaining budget.");
+    let key = "";
+    try {
+      key = await getKey(c);
+    } catch {
+      throw new Guard("Unlock your API key in Settings.");
+    }
+    const r = await resilient()(
+      c,
+      key,
+      q,
+      AbortSignal.any([
+        this.abort.signal,
+        AbortSignal.timeout(remote(c) ? 90000 : 240000),
+      ]),
+      () => {},
+    );
+    this.abort.signal.throwIfAborted();
+    t.input += r.input;
+    t.output += r.output;
+    t.inference += Date.now() - start;
+    t.cost += (r.input * c.inputRate + r.output * c.outputRate) / 1e6;
+    return r.text;
+  }
   async plan(s: Snapshot, image?: string): Promise<Action> {
     const t = this.t,
       c = t.config,
@@ -254,6 +306,9 @@ export class Run {
           prompt: prompt + (i ? "\nReturn one valid action only." : ""),
           tool,
           image,
+          ...(c.provider === "Ollama"
+            ? { schema: actionSchema(s, t.tabs) }
+            : {}),
         },
         AbortSignal.any([
           signal,
@@ -324,6 +379,34 @@ export class Run {
           save,
         );
         signal.throwIfAborted();
+        t.status = "Done";
+        return;
+      }
+      if (!t.demo && formIntent(t.prompt)) {
+        const saved = (await chrome.storage.local.get("details")).details;
+        await runForm(
+          t,
+          [
+            { name: "Your message", text: t.prompt },
+            ...(this.details ? [this.details] : []),
+            ...(typeof saved === "string" && saved.trim()
+              ? [{ name: savedName, text: saved }]
+              : []),
+          ],
+          {
+            signal,
+            save,
+            ask: (q) => this.structured(q),
+            approve: (note) => this.approve(note),
+            review: async (note) => {
+              this.fills = undefined;
+              await this.approve(note);
+              return this.fills ?? [];
+            },
+          },
+        );
+        signal.throwIfAborted();
+        t.note = "";
         t.status = "Done";
         return;
       }
@@ -423,6 +506,10 @@ export class Run {
                   : label,
               item?.link,
               "url" in a ? a.url : "",
+              // Say so when the model proposes text you never gave it.
+              a.action === "type" && !quoted(t.prompt, a.value)
+                ? "This text is not in your message. Check it carefully:"
+                : "",
               a.action === "key" && t.search
                 ? "Press Enter to search for “" + t.search.query + "”"
                 : "value" in a
@@ -505,6 +592,7 @@ export class Run {
       }
     } finally {
       delete t.review;
+      delete t.form;
       await inject(t, "clear").catch(() => {});
       try {
         if (finished(t)) await finish(t);

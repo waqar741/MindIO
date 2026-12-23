@@ -52,6 +52,9 @@ import { currentTab } from "./attachment";
 import { SiteAccess } from "./SiteAccess";
 import { browserIntent, clickTarget } from "../tools/intent";
 import { transferIntent } from "../tools/transfer";
+import { formIntent } from "../tools/form";
+import { FormReview, suggest, chosen, type Picks } from "./FormReview";
+import { unload, warm } from "../providers/ollama";
 import { restoreView, transcript } from "./conversations";
 import { remote } from "../providers/registry";
 import "./style.css";
@@ -158,6 +161,7 @@ function App() {
     [tasks, setTasks] = useState<Task[]>([]),
     [error, setError] = useState("");
   const [reviewText, editReview] = useState("");
+  const [picks, setPicks] = useState<Picks>({});
   const [tab, setTab] = useState<chrome.tabs.Tab>(),
     [suggestedTab, suggestTab] = useState<chrome.tabs.Tab>(),
     [chatOnly, asChat] = useState(false),
@@ -182,7 +186,9 @@ function App() {
   const t = tasks.find((x) => x.id === id);
   const turns = transcript(t, tasks);
   const lastAnswer = tasks.find((x) => x.id === t?.parentId)?.answer;
-  const automatic = !tab && !attachment && !chatOnly && browserIntent(prompt);
+  const filling = formIntent(prompt);
+  const automatic =
+    !tab && !chatOnly && (filling || (!attachment && browserIntent(prompt)));
   const browserMode = !!tab || automatic;
   const target = tab ?? (automatic ? suggestedTab : undefined);
   const localClick = browserMode && !!clickTarget(prompt);
@@ -214,6 +220,17 @@ function App() {
   useEffect(() => {
     if (!prompt.trim()) asChat(false);
   }, [prompt]);
+  // Load a local model while the person types, so the first answer is quicker.
+  const typing = !!prompt.trim();
+  useEffect(() => {
+    if (!typing || cfg.provider !== "Ollama") return;
+    const stop = new AbortController();
+    void chrome.permissions
+      .contains({ origins: [pattern(cfg.base)] })
+      .then((ok) => (ok ? warm(cfg, stop.signal) : undefined))
+      .catch(() => {});
+    return () => stop.abort();
+  }, [typing, cfg.provider, cfg.model, cfg.context]);
   const active = t && !finished(t),
     running = tasks.filter((x) => visited.current.has(x.id) && !finished(x));
   const close = () => show("");
@@ -266,6 +283,7 @@ function App() {
           : "") ||
         "",
     );
+    setPicks(t?.form ? suggest(t.form) : {});
     if (t?.approval) close();
   }, [id, t?.approval]);
   useLayoutEffect(() => {
@@ -315,6 +333,12 @@ function App() {
     follow(true);
   }
   function change(config: Config) {
+    // Two loaded models can exhaust a 16 GB laptop. Release the previous one.
+    if (
+      cfg.provider === "Ollama" &&
+      (config.provider !== "Ollama" || config.model !== cfg.model)
+    )
+      void unload(cfg).catch(() => {});
     setCfg(config);
     if (!config.history) void chrome.storage.local.remove("lastConversation");
     void chrome.storage.local.set({ settings: config });
@@ -415,8 +439,10 @@ function App() {
   }
   async function start(demo = false, message = prompt) {
     if (busy || active || pendingTab || (!demo && !message.trim())) return;
-    if (attachment && tab)
-      return setError("Remove the file to run a browser task.");
+    if (attachment && tab && !filling)
+      return setError(
+        "Remove the file, or start with “Fill this form” to use its details.",
+      );
     setBusy(true);
     close();
     setError("");
@@ -474,6 +500,7 @@ function App() {
             demo,
             tab: page.id,
             url: page.url,
+            attachment: filling && !demo ? attachment : undefined,
           }
         : {
             type: "chat",
@@ -517,6 +544,7 @@ function App() {
       approval: t.approval,
       upload,
       reviewedText: t.review ? reviewText.trim() : undefined,
+      fills: t.form ? chosen(picks) : undefined,
     });
     pick(undefined);
   }
@@ -811,10 +839,15 @@ function App() {
                   ? "Ask Gemini"
                   : t.review?.kind === "docs"
                     ? "Insert into Google Docs"
-                    : "Review action"}
+                    : t.form
+                      ? "Review form"
+                      : "Review action"}
               </b>
             </div>
             <p>{t.note}</p>
+            {t.form && (
+              <FormReview form={t.form} picks={picks} change={setPicks} />
+            )}
             {t.review && (
               <>
                 <textarea
@@ -884,13 +917,20 @@ function App() {
               <button
                 className="primary"
                 onClick={approve}
-                disabled={!!t.review && !reviewText.trim()}
+                disabled={
+                  (!!t.review && !reviewText.trim()) ||
+                  (!!t.form && !chosen(picks).length)
+                }
               >
                 {t.review?.kind === "gemini"
                   ? "Open & send"
                   : t.review?.kind === "docs"
                     ? "Insert once"
-                    : "Approve once"}
+                    : t.form
+                      ? "Fill " +
+                        chosen(picks).length +
+                        (chosen(picks).length === 1 ? " field" : " fields")
+                      : "Approve once"}
               </button>
             </div>
           </section>

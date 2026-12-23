@@ -1,5 +1,5 @@
 import { ensureSites } from "./grants";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ChevronLeft,
   Radio,
@@ -30,7 +30,13 @@ export function Settings({ value, close, commit, clear }: Props) {
     [phrase, pass] = useState(""),
     [msg, note] = useState(""),
     [ids, list] = useState<string[]>([]),
-    [found, discover] = useState<Config[]>([]);
+    [found, discover] = useState<Config[]>([]),
+    [details, write] = useState("");
+  useEffect(() => {
+    void chrome.storage.local
+      .get("details")
+      .then((v) => typeof v.details === "string" && write(v.details));
+  }, []);
   function change(part: Partial<Config>) {
     set({ ...c, ...part });
     note("");
@@ -370,6 +376,38 @@ export function Settings({ value, close, commit, clear }: Props) {
             precedence.
           </small>
           {choose("Cursor speed", "speed", ["Fast", "Normal", "Slow"])}
+        </details>
+        <details>
+          <summary>My details</summary>
+          <label>
+            Used only to fill forms
+            <textarea
+              rows={7}
+              maxLength={12000}
+              placeholder={"Full name: \nEmail: \nMobile: \nCity: "}
+              value={details}
+              onChange={(e) => {
+                write(e.target.value);
+                note("");
+              }}
+            />
+          </label>
+          <small>
+            One detail per line, as “name: value”. Stored on this device without
+            encryption, so leave out passwords and card numbers. With an online
+            model selected, these are matched on this device and never sent.
+          </small>
+          <button
+            className="secondaryButton"
+            onClick={async () => {
+              if (details.trim())
+                await chrome.storage.local.set({ details: details.trim() });
+              else await chrome.storage.local.remove("details");
+              note(details.trim() ? "Details saved." : "Details removed.");
+            }}
+          >
+            Save details
+          </button>
         </details>
         <details>
           <summary>Local data</summary>

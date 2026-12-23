@@ -11,6 +11,7 @@ export async function inject(
   action?: Action,
   signal?: AbortSignal,
   file?: Upload,
+  fills?: { id: number; value: string }[],
 ) {
   const tabId = t.tab;
   if (mode !== "clear") {
@@ -31,6 +32,7 @@ export async function inject(
       {
         mode,
         ...(file ? { file } : {}),
+        ...(fills ? { fills } : {}),
         ...(t.search && action?.action === "key"
           ? { expectedQuery: t.search.query }
           : {}),

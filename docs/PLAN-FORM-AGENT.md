@@ -1,6 +1,40 @@
-# Plan: a local form agent for 16 GB laptops
+# Plan: a local browser agent for 16 GB laptops
 
-Written 23 December 2026 against agent 0.5.0. Status: proposed, nothing below is built yet.
+Written 23 December 2026. Agent 0.6.0 builds phases 1 and 2 and most of phase 3.
+
+| Phase | Status |
+| --- | --- |
+| 1. Capture | Built and tested |
+| 2. Answer sheet and filling | Built and tested |
+| 3. Local speed | Built, except the low-memory warning and the time breakdown |
+| 4. Ask another AI | Next |
+| 5. Automation, including Meta Ads | Planned |
+| 6. Proof on real hardware | Started in the cloud, not yet on your laptop |
+
+## Measured results
+
+Real models on 4 virtual CPUs with 16 GB RAM and no graphics card. A laptop will differ.
+
+**Matching 50 fields across three synthetic forms, three runs each:**
+
+| Model | Correct | Typical time per form | Memory |
+| --- | --- | --- | --- |
+| **`qwen3:4b-instruct` (default)** | 100% | 14 s | 4.3 GB |
+| `qwen3.5:4b-q4_K_M` | 100% | 19 s | 3.9 GB |
+| `qwen3.5:2b-q4_K_M` | 96% | 9 s | 2.2 GB |
+| `qwen3.5:9b-q4_K_M` | 98% | 33 s | 6.5 GB |
+
+These times send every field to the model. The extension matches ordinary labels in code first, so real use is quicker. The forms are few and simple, so 100% means no mistakes here, not on every site.
+
+**Old and new code with the same model (different test pages, so compare the outcome, not the seconds):**
+
+| Code | Page | Result |
+| --- | --- | --- |
+| 0.5.0 | 15 fields, 40-link menu | 54 s, 0 of 10 values filled, model claimed success |
+| 0.5.0 | 15 fields, 120-link menu | Error, page too long for the 4,096 context |
+| 0.6.0 | 13 questions, 200-link menu | 4.3 s warm, 8.7 to 10.8 s cold, known values correct, none invented |
+
+**What the 4B model can't do:** plan several steps alone. On a synthetic ads page it created a campaign but saved it empty, on every run of the final version. Phase 5 is designed around that.
 
 ## Goal
 
@@ -9,9 +43,9 @@ A Chrome side panel that works like Claude in Chrome but runs a local model on a
 1. **Local:** the model on the laptop does the work. Nothing leaves the machine.
 2. **Ask another AI:** a prompt goes to Claude, ChatGPT or Gemini, the answer comes back, and it is placed in the form after review.
 
-## What is wrong today
+## What was wrong in 0.5.0
 
-Measured on 23 December 2026 with the current scanner and prompt builder on a synthetic 20-field job form. Token counts are estimated at 3.5 characters per token.
+Measured on 23 December 2026 with its scanner and prompt builder on a synthetic 20-field job form. Token counts are estimated at 3.5 characters per token.
 
 | Page | Prompt size per step | Form fields the model can see | Submit button visible |
 | --- | --- | --- | --- |
@@ -57,9 +91,9 @@ Open questions such as "Why do you want to join?" have no fact to copy. They are
 
 ## Speed on 16 GB
 
-Without a graphics card, reading the prompt is a large part of the wait, so the biggest gain is fewer and shorter model calls.
+Without a graphics card, both reading the page and writing the answer are slow, so the biggest gain is fewer and shorter model calls.
 
-| | Today | Planned |
+| | 0.5.0 | 0.6.0 |
 | --- | --- | --- |
 | Model calls for 20 fields | 20 or more | 0 to 2 |
 | Text read (page with 40 links) | ~46,500 tokens (20 x 2,330) | ~1,500 tokens (target) |
@@ -77,12 +111,12 @@ Other changes:
 
 | Use | Model | Download | Note |
 | --- | --- | --- | --- |
-| Default | `qwen3.5:4b-q4_K_M` | 3.3 GB | Leaves room for Windows and Chrome. Reads images |
-| Better quality, slower | `qwen3.5:9b-q4_K_M` | 6.6 GB | Tight on 16 GB with many tabs open |
-| Already installed | `qwen3:4b-instruct` | none | First baseline |
+| **Default** | `qwen3:4b-instruct` | 2.5 GB, or none if installed | Best result here, and faster than the newer 4B |
+| Reads images | `qwen3.5:4b-q4_K_M` | 3.3 GB | Only needed for screenshots |
+| Not worth it here | `qwen3.5:9b-q4_K_M` | 6.6 GB | More than twice as slow and no more accurate |
 | No Ollama | Chrome's built-in Gemini Nano | Chrome manages it | Needs 16 GB RAM, 4 cores and 22 GB free disk on CPU. Later option |
 
-These are candidates, not winners. Published CPU speeds for the 9B model (about 6 to 12 tokens per second) are estimates from blogs. Phase 5 decides with our own forms.
+Published CPU speeds for the 9B model (about 6 to 12 tokens per second) are estimates from blogs. The measured results above replace those estimates, and phase 6 repeats them on your laptop.
 
 ## Ask another AI
 
@@ -128,7 +162,17 @@ Each phase ends with something usable and its tests passing.
 - API and assisted routes sharing one review screen, with answers split back to the right questions.
 - **Done when:** three open questions go out as one prompt and return to the correct three fields.
 
-### 5. Proof on real hardware
+### 5. Automation, including Meta Ads
+A small local model is dependable at matching and unreliable at planning. So the plan is made once and then replayed by code.
+
+- **Recipes:** a saved list of steps such as open, click, fill, wait and check. Create one by recording yourself once, or have a stronger AI draft it for you to review.
+- Each fill step uses the same answer sheet, so one recipe can run for every row of a CSV file.
+- Every step checks that the expected screen appeared, and stops if it did not. The local model only helps find a button that moved or was renamed.
+- **Meta Ads:** create drafts, fill campaign, audience and creative fields, and read results into a report. Publishing, budgets, billing and deletion always need their own approval, every time. Check Meta's automation terms first, and prefer its official Marketing API for bulk work.
+- Custom dropdowns are needed here first, because ad tools use them everywhere.
+- **Done when:** a recorded recipe creates three correct drafts from three CSV rows on a synthetic ads page, and never publishes.
+
+### 6. Proof on real hardware
 - Twelve synthetic forms: job, address, dropdowns, radios, dates, multi-step, frames, custom widgets, poor labels, heavy menus, missing data, and hidden hostile instructions.
 - Run each candidate model three times on a 16 GB machine.
 

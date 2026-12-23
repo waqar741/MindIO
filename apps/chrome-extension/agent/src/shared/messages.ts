@@ -53,6 +53,9 @@ export const message = z.union([
     prompt: z.string().trim().min(1).max(3000),
     config,
     demo: z.boolean(),
+    attachment: z
+      .strictObject({ name: z.string().max(255), text: z.string().max(24000) })
+      .optional(),
   }),
   z.strictObject({ type: z.enum(["pause", "resume", "stop", "cleanup"]), id }),
   z.strictObject({
@@ -60,6 +63,15 @@ export const message = z.union([
     id,
     approval: z.uuid(),
     reviewedText: z.string().trim().min(1).max(12000).optional(),
+    fills: z
+      .array(
+        z.strictObject({
+          id: z.number().int().positive(),
+          value: z.string().max(5000),
+        }),
+      )
+      .max(200)
+      .optional(),
     upload: z
       .strictObject({
         name: z.string().max(255),
