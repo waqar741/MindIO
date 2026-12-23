@@ -9,6 +9,7 @@ import {
   draftProblem,
   seoFields,
   seoIntent,
+  modest,
   shorten,
   wantsSeoFill,
   wantsSite,
@@ -151,4 +152,23 @@ test("a long draft is shortened only at a natural break", () => {
     "How to season a clay teapot at home",
   );
   assert.equal(d("word ".repeat(20), "").title, "word ".repeat(20));
+});
+
+test("praise that the page does not use is taken out, the rest stays", () => {
+  const d = {
+    title: "Best way to season a clay teapot",
+    description: "Learn the best way to season a pot for best results.",
+    keyphrase: "",
+  };
+  assert.deepEqual(modest(d, "Boil the pot slowly."), {
+    title: "Way to season a clay teapot",
+    description: "Learn the way to season a pot for results.",
+    keyphrase: "",
+  });
+  assert.deepEqual(modest(d, "Our best tips."), d);
+  // Left for the check to refuse, because the sentence would break.
+  assert.match(
+    modest({ ...d, title: "Which pot is best for tea" }, "").title,
+    /best/,
+  );
 });

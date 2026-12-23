@@ -18,11 +18,19 @@ const server = createServer((req, res) => {
   res.writeHead(blocked ? 403 : 200, { "content-type": "application/json" });
   res.end(JSON.stringify({ data: installed.map((id) => ({ id })) }));
 });
+// A free port stands in for Ollama's own, which may be in use here.
+await new Promise((done) => server.listen(0, "127.0.0.1", done));
+const { port } = server.address();
+await new Promise((done) => server.close(done));
 const context = await chromium.launchPersistentContext(join(root, "profile"), {
   channel: "chromium",
   headless: true,
   viewport: { width: 370, height: 780 },
-  args: ["--disable-extensions-except=" + ext, "--load-extension=" + ext],
+  args: [
+    "--disable-extensions-except=" + ext,
+    "--load-extension=" + ext,
+    "--host-resolver-rules=MAP 127.0.0.1:11434 127.0.0.1:" + port,
+  ],
 });
 let passed = 0;
 const ok = (name) => console.log("ok " + ++passed + " " + name);
@@ -50,7 +58,7 @@ try {
   await button(/^On this computer/).click();
   await button("Check Ollama").click();
   await panel.getByText("Ollama is not running.").waitFor();
-  await new Promise((done) => server.listen(11434, "127.0.0.1", done));
+  await new Promise((done) => server.listen(port, "127.0.0.1", done));
   await button("Check Ollama").click();
   await panel.getByText("no model is installed yet").waitFor();
   blocked = true;

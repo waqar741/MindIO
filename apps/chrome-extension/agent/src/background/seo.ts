@@ -12,6 +12,7 @@ import {
   seoFields,
   seoSchema,
   seoSystem,
+  modest,
   shorten,
   siteReport,
   wantsSeoFill,
@@ -61,7 +62,7 @@ async function draft(
         typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "",
       ]),
     ) as Draft;
-    if (i) Object.assign(d, shorten(d));
+    if (i) Object.assign(d, shorten(modest(d, source)));
     why = draftProblem(d, source) ?? "";
     if (!why) return { draft: d };
   }

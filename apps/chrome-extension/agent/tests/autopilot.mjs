@@ -350,6 +350,37 @@ try {
   assert.match(seven.answer, /haven’t saved or published/);
   console.log("PASS SEO fields are drafted from the page and checked");
 
+  // Questions about the page: one look, one answer, checked numbers.
+  let reads = 0;
+  model = (prompt) => {
+    reads++;
+    assert.match(prompt, /Boil the pot|Rinse it/);
+    return prompt.includes("phone")
+      ? "NOT ON THIS PAGE"
+      : "- Boiling takes 2 hours\n- It costs 1,900";
+  };
+  const r1 = await until(
+    (await run("/editor", "Read this page and list the prices and times")).id,
+    "Done",
+  );
+  assert.equal(reads, 1);
+  assert.match(r1.answer, /2 hours/);
+  assert.match(r1.answer, /Check this number: 1,900/);
+  const r2 = await until(
+    (await run("/care", "What is the phone number on this page?")).id,
+    "Done",
+  );
+  assert.equal(r2.answer, "This page doesn’t say.");
+  const r3 = await until(
+    (await run("/steps", "Which fields on this form are required?")).id,
+    "Done",
+  );
+  assert.equal(reads, 2);
+  assert.match(r3.answer, /marked as required/);
+  console.log(
+    "PASS a page question takes one answer, odd numbers are pointed out and nothing is made up",
+  );
+
   // 8. When one service is full, the next saved one answers.
   const second = {
     provider: "Custom",

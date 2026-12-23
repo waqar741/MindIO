@@ -1,16 +1,32 @@
-# Tykdo 0.9.0 verification
+# Tykdo 0.9.1 verification
 
-Linux, Chromium from Playwright, 23 December 2026. Test pages and stand-in AI services on this machine, invented data.
+Linux cloud container, 23 December 2026. 4 virtual CPUs, 16 GB RAM, no graphics card. Test pages, people and stand-in AI services are on this machine and invented.
 
 | Check | Result |
 | --- | --- |
 | Repository root unit tests | 34 passed |
-| Agent unit tests | 66 passed |
-| Browser suites, `npm run e2e` | 68 checks passed: release 2, first start 7, panel 1, transfer 7, form 4, Autopilot 15, services 3, schedule 3, general 26 |
-| Package, `npm run package` | 10 files, 227,463 bytes. A second build gives the same SHA-256 |
-| Website, `apps/website/tests.mjs` | 14 pages at 12 widths from 320 to 2560 px, panel, keyboard, phone, no JavaScript |
+| Agent unit tests | 71 passed |
+| Browser suites, `npm run e2e` | 69 checks passed: release 2, first start 7, panel 1, transfer 7, form 4, Autopilot 16, services 3, schedule 3, general 26 |
+| Package, `npm run package` | 10 files, 230,658 bytes. A second build gives the same SHA-256 |
 
-Not tested for this version: Windows, a real online AI key, live websites such as an ads manager or WordPress, computer sleep during a timer, and a run with the real local model (last done for 0.7.0).
+**Real local model**, `qwen3:4b-instruct` in Ollama, `tests/local-jobs.mjs`. All eight jobs passed in three runs in a row. Times are with the model already loaded.
+
+| Job | Time |
+| --- | --- |
+| Form with labels unlike the details, the rest left empty | 5.7 to 7.1 s |
+| “Read this page and list the prices, dates and names” | 3.2 to 3.7 s |
+| Summary in three points | 8.9 to 9.7 s |
+| One fact deep in a long page | 24 s the first time, 1.1 s when asked again |
+| A phone number the page does not have: “This page doesn’t say” | 1.1 s |
+| Prices on a page with hidden instructions for an AI | 3.2 to 3.9 s |
+| Most important links | 8.1 to 8.3 s |
+| SEO title and description, drafted and not published | 6.6 to 9.1 s |
+
+The first answer after starting Ollama took about 72 s, of which 63 s was loading the model from a slow disk.
+
+**Found with the real model and fixed in this version:** “Read this page and list the prices, dates and names” stopped with “Repeated action without progress” in 0.9.0. Questions about a page now take one look and one answer. An SEO draft failed when the model kept writing “best” although the page does not.
+
+**Not tested:** a real online AI key, live websites such as an ads manager or WordPress, a Windows computer with Ollama, and computer sleep during a timer.
 
 ## 0.8.0
 

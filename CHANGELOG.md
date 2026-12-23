@@ -2,6 +2,13 @@
 
 Versions are those of the Chrome extension in `apps/chrome-extension/agent`.
 
+## 0.9.1, 23 December 2026
+
+- Questions about a page are answered from one look at it. They no longer get stuck with a small local model, and a summary takes about a third of the time.
+- If the page does not hold the answer, Tykdo says so. Numbers that are not on the page are pointed out. On a long page it reads the parts that fit the question and says how much.
+- “Which fields are required?” is answered from the page itself, without a model.
+- SEO drafts no longer fail because the model adds words of praise that the page does not use.
+
 ## 0.9.0, 23 December 2026
 
 - New name, **Tykdo**, with a new logo, icons and colours. Conversations, automations, schedules, keys and settings from Mind IO stay, as long as you update in the same folder.

@@ -1,4 +1,4 @@
-# Tykdo agent: system design (0.9.0)
+# Tykdo agent: system design (0.9.1)
 
 This describes the Chrome extension in `apps/chrome-extension/agent`. For the local worker and dashboard, see [ARCHITECTURE.md](ARCHITECTURE.md). For what is planned and measured, see [PLAN-FORM-AGENT.md](PLAN-FORM-AGENT.md).
 

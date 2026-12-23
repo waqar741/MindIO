@@ -1,4 +1,4 @@
-// Opt-in only. Requires an already-running local Ollama and an installed Phi-3.
+// Opt-in only. Requires an already-running local Ollama and an model, TYKDO_MODEL or the default one.
 // No page, credential, cloud fallback or download. Do not run in the default suite.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -7,6 +7,7 @@ import { chat } from "../src/providers/chat.ts";
 import { defaults } from "../src/shared/types.ts";
 import { directSearch } from "../src/tools/search.ts";
 import { fresh } from "../src/shared/types.ts";
+const model = process.env.TYKDO_MODEL ?? defaults.model;
 const path = resolve("dist");
 const ctx = await chromium.launchPersistentContext("", {
   channel: "chromium",
@@ -28,7 +29,7 @@ try {
     const response = await page.evaluate(
       async ({ config, prompt, id }) =>
         chrome.runtime.sendMessage({ type: "chat", config, prompt, id }),
-      { config: defaults, prompt, id: previous },
+      { config: { ...defaults, model }, prompt, id: previous },
     );
     assert.ok(response.id, response.error);
     previous = response.id;
@@ -64,16 +65,16 @@ try {
     );
   }
   console.log(
-    "PASS local Phi-3 answered English greetings through the packaged chat handler",
+    "PASS the local model answered English greetings through the packaged chat handler",
   );
-  const browserReply = await worker.evaluate(async () => {
+  const browserReply = await worker.evaluate(async (model) => {
     const response = await fetch("http://127.0.0.1:11434/v1/chat/completions", {
       method: "POST",
       credentials: "omit",
       redirect: "error",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "phi3:latest",
+        model,
         stream: false,
         max_tokens: 32,
         messages: [
@@ -87,9 +88,9 @@ try {
     });
     if (!response.ok) throw Error("Ollama returned " + response.status);
     return (await response.json()).choices[0].message.content;
-  });
+  }, model);
   assert.match(browserReply, /Paris/i);
-  console.log("PASS packaged Chromium worker received a local Phi-3 reply");
+  console.log("PASS packaged Chromium worker received the local model reply");
   const real = globalThis.fetch;
   globalThis.fetch = (url, options) => {
     assert.equal(new URL(url).origin, "http://127.0.0.1:11434");
@@ -98,7 +99,7 @@ try {
       headers: { ...options?.headers, Origin: origin },
     });
   };
-  const cfg = { ...defaults, model: "phi3:latest" };
+  const cfg = { ...defaults, model };
   const tags = await (await fetch(cfg.base + "/models")).json();
   assert.ok(tags.data.some((m) => m.id === cfg.model));
   const reply = await chat(
@@ -113,7 +114,9 @@ try {
     () => {},
   );
   assert.match(reply.text, /Paris/i);
-  console.log("PASS installed Phi-3 streamed an answer for this build origin");
+  console.log(
+    "PASS the installed model streamed an answer for this build origin",
+  );
   const fixture = {
     task: "search who am i",
     tab: 1,
@@ -135,7 +138,7 @@ try {
     ...fixture.untrustedPage,
     url: "https://fixture.example/",
   });
-  console.log("Direct search proposal paired with Phi-3 chat", action.action);
+  console.log("Direct search proposal paired with local chat", action.action);
   assert.ok(
     action.action === "type" &&
       action.id === 1 &&

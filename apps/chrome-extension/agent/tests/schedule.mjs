@@ -101,8 +101,14 @@ try {
   };
   // Work from an extension page, so Chrome can stop and wake the worker as it
   // does for a person. An unpacked extension's ID comes from its folder.
+  // Windows paths are hashed as UTF-16.
+  const folder = await realpath(ext);
   const extension = createHash("sha256")
-    .update(await realpath(ext))
+    .update(
+      process.platform === "win32"
+        ? Buffer.from(folder[0].toUpperCase() + folder.slice(1), "utf16le")
+        : folder,
+    )
     .digest("hex")
     .slice(0, 32)
     .replace(/./g, (x) => String.fromCharCode(97 + parseInt(x, 16)));

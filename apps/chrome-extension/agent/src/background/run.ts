@@ -43,6 +43,8 @@ import {
   type Gate,
 } from "./recipe";
 import { runSeo } from "./seo";
+import { runRead } from "./read";
+import { absent, asksOnly } from "../tools/read";
 import { decide, inScope, scope } from "../tools/autopilot";
 import { compact, describe, sentence } from "../tools/recipe";
 import { seoIntent } from "../tools/seo";
@@ -382,6 +384,44 @@ export class Run {
     this.spent(r, start);
     return r.text;
   }
+  /** One bounded answer in words, shown while it is written. */
+  async written(q: { system: string; prompt: string; maxTokens: number }) {
+    const t = this.t,
+      c = t.config,
+      start = Date.now();
+    const size = new TextEncoder().encode(q.system + q.prompt).length;
+    const affordable = (x: Config) =>
+      (size * x.inputRate + q.maxTokens * x.outputRate) / 1e6 + t.cost <=
+      c.limit;
+    if (remote(c) && !affordable(c))
+      throw new Guard("Estimated request exceeds the remaining budget.");
+    await this.unlocked();
+    let text = "",
+      last = 0;
+    const r = await ask(c, q, {
+      signal: this.abort.signal,
+      timeout: remote(c) ? 90000 : 240000,
+      affordable,
+      onSwitch: () => (text = t.answer = ""),
+      onDelta: (chunk) => {
+        text += chunk;
+        if (this.abort.signal.aborted || Date.now() - last < 90) return;
+        // Don’t show the fixed reply that means "no answer here".
+        if (
+          absent.startsWith(text.trim().toUpperCase().slice(0, absent.length))
+        )
+          return;
+        last = Date.now();
+        t.answer = text;
+        void save(t);
+      },
+    });
+    this.used(r);
+    this.spent(r, start);
+    if (r.call)
+      throw new Guard("Unexpected tool call. No browser action was performed.");
+    return { text: r.text, truncated: r.truncated };
+  }
   spent(r: Routed, start: number) {
     const t = this.t,
       { inputRate, outputRate }: Config = r.config;
@@ -575,6 +615,9 @@ export class Run {
       await runSeo(t, tools);
       return true;
     }
+    // A question about the page needs one look and one answer, not a plan.
+    if (!t.round && !this.details && !t.config.vision && asksOnly(t.prompt))
+      return runRead(t, (q) => this.written(q), save, signal);
     return false;
   }
   async start() {

@@ -2,7 +2,7 @@
 
 Supervised Manifest V3 agent for desktop Chrome 120+. This build is independent of the coordinator, dashboard and older inspection pilot. Use it on non-sensitive test pages while evaluating it. It is an unpacked development build.
 
-## Load or update Tykdo 0.9.0
+## Load or update Tykdo 0.9.1
 
 1. In Chrome open `chrome://extensions`. If you already loaded this agent, press **Reload** on its card and reopen the panel. Keep the same folder. New installs use **Developer mode → Load unpacked** and select **apps/chrome-extension/agent/dist**. Check the card shows **0.9.0**. The parent directory contains a separate pilot.
 2. Pin Tykdo and click its toolbar icon or use **Alt+Shift+M**. The shortcut can be reassigned at `chrome://extensions/shortcuts`. This opens a [tab-specific Chrome panel](https://developer.chrome.com/docs/extensions/reference/api/sidePanel) only on the tab where you invoked it. Switch back to see that chat again. Opening Tykdo on another tab in the same window starts a separate view. With history on, the first panel opened in a new regular Chrome window restores the most recently selected saved conversation. If a task activates another tab, return to the original tab to review the next action. Dark is the default for new installs. To change an existing theme use **+ → Settings → Theme → Dark → Save**.
