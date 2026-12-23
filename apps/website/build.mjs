@@ -82,7 +82,8 @@ const todo = [];
 if (site.url.endsWith(".example")) todo.push("SITE_URL is not set, so search engines are told not to list this build");
 for (const k of ["publisher", "email", "country"]) if (!site[k]) todo.push(`site.json: ${k} is empty. Privacy and Terms show a marked gap`);
 const gaps = list.filter((a) => a.site !== false && a.id !== "share" && !ready(a.id)).map((a) => a.id);
-if (gaps.length) todo.push(`${gaps.length} pictures are missing: ${gaps.join(", ")}`);
-if (!existsSync(join(here, "../../brand/finished-images/share.png"))) todo.push("share.png is still the plain logo card");
+
+if (!existsSync(join(here, "../../brand/finished-images/share.png"))) gaps.push("share");
 console.log(`${pages.length + 2} pages in dist, version ${release.version}, ${(await stat(join(out, "index.html"))).size} bytes for the home page`);
 if (todo.length) console.log("Before launch:\n- " + todo.join("\n- "));
+if (gaps.length) console.log(`Can be added at any time, the live pages are complete without them. ${gaps.length} pictures: ${gaps.join(", ")}`);

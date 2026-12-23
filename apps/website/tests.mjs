@@ -46,7 +46,7 @@ for (const width of [320, 360, 390, 412, 768, 1024, 1280, 1366, 1440, 1536, 1920
       };
       if (document.documentElement.scrollWidth > wide) out.push("page is wider than the screen");
       for (const e of document.querySelectorAll("body *")) {
-        if (!e.checkVisibility({ visibilityProperty: true }) || e.closest(".vh, .skip, .hand, svg")) continue;
+        if (!e.checkVisibility({ visibilityProperty: true }) || e.closest(".vh, a.skip, .hand, svg")) continue;
         const r = e.getBoundingClientRect();
         const name = e.tagName.toLowerCase() + "." + e.className + " " + e.textContent.trim().slice(0, 30);
         if (r.width && (r.right > wide + 1 || r.left < -1) && !e.closest(".table, .grid")) out.push("outside the screen: " + name);
@@ -85,6 +85,12 @@ assert.equal(await page.locator("[data-field=email] dd").innerText(), "Not in yo
 console.log("PASS the example form uses only the given details");
 await go("sheet");
 await told("sheet", "2 sent, 1 refused");
+// The results change the look of the rows, so look at them afterwards.
+const strays = (p) => p.evaluate(() => [...document.querySelectorAll("tbody tr")].filter((row) => {
+  const r = row.getBoundingClientRect(), t = row.closest("table").getBoundingClientRect();
+  return !r.height || r.top < t.top - 1 || r.bottom > t.bottom + 1 || r.left < t.left - 1;
+}).map((row) => row.textContent));
+assert.deepEqual(await strays(page), [], "a table row is outside its table");
 assert.equal(await page.locator(".dock .scene:visible").count(), 1);
 await go("seo");
 await page.locator("[data-seo] li").nth(5).waitFor();
