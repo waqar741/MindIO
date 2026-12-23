@@ -45,11 +45,6 @@ $$("[data-copy]").forEach((b) =>
     }
   }),
 );
-const box = $("[data-tickbox]");
-box?.addEventListener("click", () =>
-  box.setAttribute("aria-pressed", box.getAttribute("aria-pressed") !== "true"),
-);
-
 const parts = $$("[data-part]");
 if (parts.length) start();
 

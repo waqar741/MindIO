@@ -29,6 +29,17 @@ for (const width of [320, 360, 390, 412, 768, 1024, 1280, 1366, 1440, 1536, 1920
     if (path === "/" && width > 999) assert((await page.locator(".dock .docked > .btn").boundingBox()).y < page.viewportSize().height - 40, "the main button is below the first view");
     await page.evaluate(() => document.fonts.ready);
     looked++;
+    // The brass tick starts just before the middle of the footer picture.
+    const covered = await page.evaluate(() => {
+      const pic = document.querySelector(".foot .backdrop").getBoundingClientRect();
+      return [...document.querySelectorAll(".foot a, .small")].filter((e) => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const r = range.getBoundingClientRect();
+        return r.bottom > pic.top + 1 && r.top < pic.bottom && r.right > pic.left + pic.width * 0.6;
+      }).length;
+    });
+    if (covered) faults.push(`${width} ${path} ${covered} footer texts are on the brass`);
     const found = await page.evaluate(() => {
       const out = [];
       const wide = document.documentElement.clientWidth;
@@ -123,9 +134,7 @@ await page.locator(".drop summary").click();
 assert(await page.locator(".drop .sheet").isVisible());
 await page.keyboard.press("Escape");
 assert(!(await page.locator(".drop .sheet").isVisible()));
-await page.locator("[data-tickbox]").click();
-assert.equal(await page.locator("[data-tickbox]").getAttribute("aria-pressed"), "false");
-console.log("PASS menu closes with Escape and the logo can be unticked");
+console.log("PASS menu closes with Escape");
 const res = await page.goto(base + "/no-such-page");
 assert.equal(res.status(), 404);
 assert(res.headers()["content-security-policy"].includes("default-src 'none'"));

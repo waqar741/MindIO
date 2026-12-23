@@ -9,7 +9,7 @@ It follows the CrewKnot rules for quality and does not repeat the CrewKnot websi
 | Frost | `#e9eef7` | The page |
 | Sheet | `#f8fafd` | Forms, tables, every second part |
 | Steel | `#15234a` | The panel |
-| Deep steel | `#0d1733` | The dark part and the footer |
+| Deep steel | `#0d1733` | The dark part. The footer uses `#0f1726`, the paper of its picture |
 | Brass | `#e0ac4c` | What was done, the main button, one full part |
 | Ember | `#cf3f22` | Only where a person is needed |
 

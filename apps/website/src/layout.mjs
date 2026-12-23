@@ -50,9 +50,8 @@ ${page.panel ? `<aside class="dock" aria-label="Example of the Tykdo panel"><div
 </html>
 `;
 }
-import { backdrop, ready } from "./art.mjs";
+import { backdrop } from "./art.mjs";
 function footer(uses, site) {
-  return `${backdrop("footer")}<div class="ends"><nav aria-label="Jobs"><h2>What it does</h2>${uses.map((u) => `<a href="/uses/${u.id}/">${u.name}</a>`).join("")}</nav><nav aria-label="Use it"><h2>Use it</h2><a href="/install/">Install</a><a href="/ai-options/">AI options</a><a href="/support/">Help</a><a href="/changelog/">What is new</a></nav><nav aria-label="Rules"><h2>Rules</h2><a href="/safety/">Safety</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
-${ready("footer") ? "" : `<button type="button" class="tickbox" data-tickbox aria-pressed="true" aria-label="Job done"><svg viewBox="14 24 74 68" aria-hidden="true"><path d="M20 32H58"/><path d="M20 52H43"/><path d="M20 72H34L46 84L82 36" pathLength="1"/></svg></button>`}</div>
+  return `${backdrop("footer")}<div class="ends"><nav aria-label="Jobs"><h2>What it does</h2>${uses.map((u) => `<a href="/uses/${u.id}/">${u.name}</a>`).join("")}</nav><nav aria-label="Use it"><h2>Use it</h2><a href="/install/">Install</a><a href="/ai-options/">AI options</a><a href="/support/">Help</a><a href="/changelog/">What is new</a></nav><nav aria-label="Rules"><h2>Rules</h2><a href="/safety/">Safety</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div>
 <p class="small">© <span data-year>2026</span> ${site.publisher || "Tykdo"}. Names of other products belong to their owners.</p>`;
 }

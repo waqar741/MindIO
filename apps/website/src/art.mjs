@@ -76,7 +76,7 @@ export const list = [
   sticker({
     id: "read-write",
     where: "Home and the page Read and write",
-    alt: "A folded paper letter with a brass line drawn under it",
+    alt: "A brass pen drawing a line on a folded paper letter",
     subject:
       "a frost white paper letter folded in three, standing half open. A brass rod, tapered to a point at one end like a pen, rests across it and has left one raised brass line on the paper.",
   }),
@@ -98,7 +98,7 @@ export const list = [
   sticker({
     id: "recorded",
     where: "Home, With no AI",
-    alt: "A brass rod with evenly spaced folds of paper along it",
+    alt: "Folded paper threaded on one straight brass rod",
     subject:
       "a long narrow strip of frost white paper folded in a zigzag of eight even folds, standing on edge. A brass rod is threaded through the middle of all folds, straight and exact, with round ends.",
   }),
@@ -106,28 +106,28 @@ export const list = [
     id: "gate",
     first: true,
     where: "Home, Some buttons stay yours",
-    alt: "A small brass gate standing in front of a paper card",
+    alt: "A closed brass gate with a red tag, in front of blue paper",
     subject:
       "a small garden gate made only of bent brass rod, four upright bars in a rounded frame, standing closed. Behind it waits one steel blue paper card. A small round tag of vermilion red (#cf3f22) paper hangs from the latch. This red tag is the only red thing.",
   }),
   scene({
     id: "safety",
     where: "Safety page, wide picture",
-    alt: "A closed brass gate on dark blue paper with a long shadow",
+    alt: "A small closed brass gate on dark blue paper",
     subject:
       "a table covered with deep steel blue paper, seen from a low angle, almost dark. At the far right, in the last quarter of the picture, a closed small gate of bent brass rod throws a long soft shadow to the right. The left three quarters stay empty, dark and calm for white text.",
   }),
   sticker({
     id: "install",
     where: "Install page",
-    alt: "A brass hook placing a paper tile into a frame",
+    alt: "A blue paper tile with a brass handle set into a paper frame",
     subject:
       "a square tile of steel blue paper with rounded corners, half pushed into a slot in a thick frost white paper block. A bent brass rod forms a pull handle on the tile.",
   }),
   sticker({
     id: "support",
     where: "Support page",
-    alt: "A brass bell made from bent rod",
+    alt: "A desk bell made from brass rod on a blue paper disc",
     subject:
       "a small table bell whose outline is drawn only with bent brass rod, open like a wire drawing, standing on a round steel blue paper base, with a small folded frost white note leaning on it.",
   }),

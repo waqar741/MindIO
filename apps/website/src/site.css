@@ -200,7 +200,6 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
 /* Brass part: buttons that stay yours */
 .gold{background:var(--brass);color:var(--deep)}
 .gold .lede,.gold a{color:var(--deep)}
-.gold .open .art{background:var(--steel);border-radius:.45rem}
 .gold .frame{border-color:var(--deep);color:var(--deep)}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:2.4rem}
 .keys button{min-height:4.4rem;border:0;border-radius:.45rem;background:var(--sheet);font-weight:680;font-size:1.1rem;box-shadow:0 .3rem 0 #a87a26;transition:transform .12s var(--ease),box-shadow .12s}
@@ -253,23 +252,24 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
 .cmd .done .tick{opacity:1;scale:1}
 .cmd :focus-visible{outline-color:var(--brass);outline-offset:-3px}
 
-/* The end: the logo, large. Its last line can be unticked */
+/* The end: the brass tick, on the colour of its own paper */
 .foot:has(.backdrop) .ends{min-height:24rem}
-.foot{position:relative;z-index:13;background:var(--deep);color:var(--frost);overflow:clip;padding:clamp(3.5rem,7vw,7rem) var(--side) 0}
+.foot .backdrop{object-position:right bottom}
+.foot{position:relative;z-index:13;background:#0f1726;color:var(--frost);overflow:clip;padding:clamp(3.5rem,7vw,7rem) var(--side) 0}
 .ends{position:relative;display:grid;grid-template-columns:repeat(3,auto) minmax(0,1fr);gap:2rem clamp(2.5rem,5.5vw,7rem)}
 .ends h2{font:700 1rem/1.4 Hanken,sans-serif;letter-spacing:0;margin-bottom:.6rem;color:var(--brass)}
 .ends a{display:block;padding:.45rem 0;color:#d9e1f1;text-decoration:none}
 .ends a:hover{text-decoration:underline}
-.tickbox{justify-self:end;width:clamp(11rem,27vw,30rem);background:none;border:0;padding:0}
-.tickbox path{fill:none;stroke:var(--brass);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
-.tickbox path:last-child{stroke-dasharray:1;transition:stroke-dashoffset .5s var(--ease)}
-.tickbox[aria-pressed=false] path:last-child{stroke-dashoffset:.72}
 .small{position:relative;margin-top:clamp(2.5rem,5vw,5rem);padding-block:1.4rem;font-size:.92rem;color:#b9c4de}
 
 @media(max-width:1320px){.wide>a,.wide summary{padding-inline:.6rem}.keys{grid-template-columns:repeat(3,1fr)}.ad{grid-template-columns:auto auto;justify-content:start}.ad>p:first-child{grid-column:1/-1;justify-self:start}.ad dl{grid-column:1/-1;grid-row:2;min-width:min(26rem,60vw)}}
 @media(max-width:1160px){.week{grid-template-columns:repeat(3,1fr);gap:.6rem 0}.pair,.shown{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:999px){
   .stage{grid-template-columns:minmax(0,1fr)}
+  /* The brass would run behind the links, so the picture goes under them */
+  .foot .backdrop{position:static;display:block;order:1;width:calc(100% + 2*var(--side));max-width:none;height:auto;aspect-ratio:2/1;margin-inline:calc(-1*var(--side))}
+  .foot:has(.backdrop){display:flex;flex-direction:column;align-items:stretch}
+  .foot:has(.backdrop) .ends{min-height:0}
   .dock:has([data-scenes]:empty){display:none}
   .docked{position:static;height:auto;padding:1.4rem var(--side) 2rem}
   .docked>.btn,.dockbar{display:none}
@@ -294,7 +294,6 @@ thead th{border-bottom:3px solid var(--steel);font-size:.95rem}
   .phone .sheet a[aria-current]{color:var(--link)}
   .phone hr{width:100%;border:0;border-top:3px solid var(--brass);margin:.8rem 0}
   .ends{grid-template-columns:repeat(3,auto);justify-content:space-between}
-  .tickbox{grid-column:1/-1}
 }
 @media(max-width:620px){
   .open{grid-template-columns:minmax(0,1fr) 6.5rem;gap:1rem;align-items:start}
