@@ -38,6 +38,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Browser checks in the built extension
         run: npm run e2e
+      - name: Website in a browser
+        run: node build.mjs && node tests.mjs
+        working-directory: apps/website
       - run: node package.mjs
       - uses: actions/upload-artifact@v4
         with:

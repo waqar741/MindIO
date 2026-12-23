@@ -1,0 +1,145 @@
+// Opens every page of dist/ in a browser. Needs Playwright: node tests.mjs
+import assert from "node:assert/strict";
+import { readdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { server } from "./serve.mjs";
+// Uses the Playwright of the extension if there is none here.
+const need = (from) => createRequire(from)("playwright");
+let chromium;
+try {
+  ({ chromium } = need(import.meta.url));
+} catch {
+  ({ chromium } = need(join(import.meta.dirname, "../chrome-extension/agent/package.json")));
+}
+await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+const base = "http://127.0.0.1:" + server.address().port;
+const dist = join(import.meta.dirname, "dist");
+const paths = (await readdir(dist, { recursive: true })).filter((f) => f.endsWith("index.html")).map((f) => "/" + f.replaceAll("\\", "/").replace("index.html", ""));
+paths.push("/no-such-page");
+const browser = await chromium.launch();
+const faults = [];
+let looked = 0;
+for (const width of [320, 360, 390, 412, 768, 1024, 1280, 1366, 1440, 1536, 1920, 2560]) {
+  const page = await browser.newPage({ viewport: { width, height: { 1366: 620, 1536: 620 }[width] ?? (width < 700 ? 780 : 900) } });
+  page.on("pageerror", (e) => faults.push(`${width} ${page.url()} ${e.message}`));
+  page.on("console", (m) => m.type() === "error" && !/404/.test(m.text()) && faults.push(`${width} ${page.url()} ${m.text()}`));
+  for (const path of paths) {
+    await page.goto(base + path);
+    if (path === "/" && width > 999) assert((await page.locator(".dock .docked > .btn").boundingBox()).y < page.viewportSize().height - 40, "the main button is below the first view");
+    await page.evaluate(() => document.fonts.ready);
+    looked++;
+    const found = await page.evaluate(() => {
+      const out = [];
+      const wide = document.documentElement.clientWidth;
+      const lum = (c) => {
+        const [r, g, b] = c.map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const rgb = (s) => (s.match(/[\d.]+/g) ?? []).map(Number);
+      const behind = (e) => {
+        for (; e; e = e.parentElement) {
+          const c = rgb(getComputedStyle(e).backgroundColor);
+          if (c.length === 3 || c[3] > 0.95) return c.slice(0, 3);
+        }
+        return [233, 238, 247];
+      };
+      if (document.documentElement.scrollWidth > wide) out.push("page is wider than the screen");
+      for (const e of document.querySelectorAll("body *")) {
+        if (!e.checkVisibility({ visibilityProperty: true }) || e.closest(".vh, .skip, .hand, svg")) continue;
+        const r = e.getBoundingClientRect();
+        const name = e.tagName.toLowerCase() + "." + e.className + " " + e.textContent.trim().slice(0, 30);
+        if (r.width && (r.right > wide + 1 || r.left < -1) && !e.closest(".table, .grid")) out.push("outside the screen: " + name);
+        const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        const css = getComputedStyle(e);
+        if (text && e.scrollWidth > e.clientWidth + 2 && css.display !== "inline" && css.overflowX !== "auto") out.push("cut text: " + name);
+        if (text) {
+          const [a, b] = [lum(rgb(css.color)), lum(behind(e))];
+          const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          const big = parseFloat(css.fontSize) >= 24;
+          if (ratio < (big ? 3 : 4.5)) out.push(`contrast ${ratio.toFixed(1)}: ${name}`);
+        }
+        if (wide < 700 && e.matches("button, summary, .btn, .phone a, .brand") && (r.height < 43.5 || r.width < 43.5)) out.push(`small to tap ${Math.round(r.width)}x${Math.round(r.height)}: ${name}`);
+      }
+      return [...new Set(out)];
+    });
+    for (const f of found) faults.push(`${width} ${path} ${f}`);
+  }
+  await page.close();
+}
+const short = [...new Set(faults)];
+if (short.length) console.log(short.slice(0, 40).join("\n"));
+assert.equal(short.length, 0, short.length + " layout faults");
+console.log(`PASS ${paths.length} pages at 12 widths: no sideways scroll, cut text, weak contrast or small buttons`);
+
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.goto(base + "/");
+const told = (id, text) => page.locator(`[data-told=${id}]`, { hasText: text }).waitFor();
+const go = (id) => page.locator(`[data-part=${id}]`).evaluate((e) => scrollTo(0, scrollY + e.getBoundingClientRect().top - 90));
+await told("fill", "4 filled, 1 left");
+await page.getByLabel("Your details").fill("Name: Chen Li\nApron size: M");
+await page.getByRole("button", { name: "Fill this form" }).click();
+await told("fill", "2 filled, 3 left");
+assert.equal(await page.locator("[data-field=name] dd").innerText(), "Chen Li");
+assert.equal(await page.locator("[data-field=email] dd").innerText(), "Not in your details");
+console.log("PASS the example form uses only the given details");
+await go("sheet");
+await told("sheet", "2 sent, 1 refused");
+assert.equal(await page.locator(".dock .scene:visible").count(), 1);
+await go("seo");
+await page.locator("[data-seo] li").nth(5).waitFor();
+await page.getByLabel("Title in search results").fill("Short");
+await page.getByRole("button", { name: "Check again" }).click();
+await page.locator("[data-seo]", { hasText: "5 letters. Say more" }).waitFor();
+await go("repeat");
+await told("repeat", "Publish waits for you");
+await page.getByLabel(/^Campaign name/).fill("");
+await page.getByRole("button", { name: "Run the recording" }).click();
+await told("repeat", "Paused");
+await go("read");
+await page.locator("[data-read]", { hasText: "Meera Nair" }).waitFor();
+await go("ai");
+await page.getByLabel("Online service").check();
+await told("ai", "straight to the service you chose");
+await go("gate");
+await page.getByRole("button", { name: "Publish" }).click();
+await told("gate", "I stop and ask you");
+await page.getByRole("button", { name: "Next", exact: true }).click();
+await told("gate", "I go on");
+console.log("PASS the panel changes with the section and does each job on the page");
+await go("fill");
+await go("repeat");
+await go("fill");
+await page.waitForTimeout(800);
+assert.equal(await page.locator(".hand.on").count(), 0);
+console.log("PASS quick scrolling leaves no pointer behind");
+await page.locator(".drop summary").click();
+assert(await page.locator(".drop .sheet").isVisible());
+await page.keyboard.press("Escape");
+assert(!(await page.locator(".drop .sheet").isVisible()));
+await page.locator("[data-tickbox]").click();
+assert.equal(await page.locator("[data-tickbox]").getAttribute("aria-pressed"), "false");
+console.log("PASS menu closes with Escape and the logo can be unticked");
+const res = await page.goto(base + "/no-such-page");
+assert.equal(res.status(), 404);
+assert(res.headers()["content-security-policy"].includes("default-src 'none'"));
+await page.goto(base + "/install/");
+const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: /^Download Tykdo/ }).click()]);
+assert.match(file.suggestedFilename(), /^tykdo-[\d.]+\.zip$/);
+console.log("PASS 404 page, security headers and download");
+const phone = await browser.newPage({ viewport: { width: 390, height: 780 }, reducedMotion: "reduce" });
+await phone.goto(base + "/");
+assert.equal(await phone.locator("[data-slot] > .scene").count(), 8);
+await phone.locator("[data-told=fill]", { hasText: "4 filled" }).waitFor();
+await phone.locator(".phone summary").click();
+await phone.waitForFunction(() => document.documentElement.classList.contains("locked"));
+await phone.locator(".phone .sheet a", { hasText: "Safety" }).click();
+await phone.waitForURL(base + "/safety/");
+const noScript = await browser.newContext({ javaScriptEnabled: false });
+const bare = await noScript.newPage();
+await bare.goto(base + "/");
+assert(await bare.getByRole("heading", { level: 1 }).isVisible());
+assert(await bare.getByLabel("Your details").isVisible());
+console.log("PASS phone menu, panel below each section, less motion, and text without JavaScript");
+await browser.close();
+server.close();

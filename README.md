@@ -1,11 +1,16 @@
 # Tykdo
 
-One project in one ZIP, with two separate installation targets. **The dashboard and Chrome extension are early pilots, not a connected remote-worker product yet.**
+A Chrome side panel that fills forms from your own details, enters spreadsheets, checks SEO, repeats recorded jobs and reads pages. It uses a model on your computer, an online AI service you choose, or no AI for recorded jobs.
+
+**Start here:** build the package with `npm ci && npm run package` in `apps/chrome-extension/agent`, or load `apps/chrome-extension/agent/dist` as an unpacked extension. The [agent guide](apps/chrome-extension/agent/README.md) has the rest.
 
 | Folder | What's inside | Where it runs |
 | --- | --- | --- |
+| `apps/chrome-extension/agent` | **Tykdo, the product.** Version 0.9.0, see the [changelog](CHANGELOG.md). | Chrome 120 or later. |
+| `apps/website` | The public website: static pages without a framework. | Any static host. See its [README](apps/website/README.md). |
+| `brand` | Logo files, the ChatGPT picture prompts and the folder for finished pictures. | See [Brand](docs/BRAND.md). |
 | `apps/dashboard` | Next.js dashboard source and built static preview. Simulated run history, task timeline, fleet panel and offline queue. | Run locally or import this folder as the Vercel root. The public preview uses synthetic data only. |
-| `apps/chrome-extension` | Manifest V3 inspection pilot and supervised browser agent. | For the new agent, load `apps/chrome-extension/agent/dist`. The parent folder contains the pilot. |
+| `apps/chrome-extension` | The first inspection pilot. Not needed for Tykdo. | Chrome, for reference only. |
 | `packages/router` | Tested worker-selection logic. | Future Main coordinator, not the browser. |
 | `packages/transport` | Loopback-only persistent dispatch and streaming proof. | Tests on Main; not a remote worker service. |
 

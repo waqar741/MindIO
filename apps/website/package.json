@@ -1,0 +1,15 @@
+{
+  "name": "tykdo-website",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check.mjs",
+    "start": "node build.mjs && node serve.mjs",
+    "prompts": "node csv.mjs",
+    "images": "node images.mjs"
+  },
+  "devDependencies": { "sharp": "^0.34.0" }
+}

@@ -175,7 +175,7 @@ try {
   const done = { action: "done", value: "Fixture complete" };
   queue = ["A **blue** notebook.", "You asked about a blue notebook."];
   await panel.locator("input[type=file]").setInputFiles({
-    name: "Mindio_Hybrid_V3_Data.html",
+    name: "Workshop_notes.html",
     mimeType: "text/html",
     buffer: Buffer.from("<p>Blue notebook</p>"),
   });

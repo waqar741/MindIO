@@ -15,7 +15,6 @@ const jobs = [
   ["icon.svg", 192, site + "icon-192.png"],
   ["icon.svg", 512, site + "icon-512.png"],
   ["icon-square.svg", 512, site + "icon-maskable-512.png"],
-  ["icon-small.svg", 32, site + "favicon-32.png"],
   ["icon.svg", 1024, at("icons/tykdo-1024.png")],
 ];
 (async () => {

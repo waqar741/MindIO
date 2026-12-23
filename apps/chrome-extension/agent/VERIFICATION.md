@@ -1,4 +1,18 @@
-# Tykdo 0.8.0 verification
+# Tykdo 0.9.0 verification
+
+Linux, Chromium from Playwright, 23 December 2026. Test pages and stand-in AI services on this machine, invented data.
+
+| Check | Result |
+| --- | --- |
+| Repository root unit tests | 34 passed |
+| Agent unit tests | 66 passed |
+| Browser suites, `npm run e2e` | 68 checks passed: release 2, first start 7, panel 1, transfer 7, form 4, Autopilot 15, services 3, schedule 3, general 26 |
+| Package, `npm run package` | 10 files, 227,463 bytes. A second build gives the same SHA-256 |
+| Website, `apps/website/tests.mjs` | 14 pages at 12 widths from 320 to 2560 px, panel, keyboard, phone, no JavaScript |
+
+Not tested for this version: Windows, a real online AI key, live websites such as an ads manager or WordPress, computer sleep during a timer, and a run with the real local model (last done for 0.7.0).
+
+## 0.8.0
 
 Same cloud container and day as 0.7.0 below. This version adds scheduled automations.
 
