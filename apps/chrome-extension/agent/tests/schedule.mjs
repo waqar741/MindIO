@@ -4,15 +4,8 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { createHash } from "node:crypto";
-import {
-  mkdtemp,
-  cp,
-  readFile,
-  realpath,
-  writeFile,
-  rm,
-} from "node:fs/promises";
+import { createHash, generateKeyPairSync } from "node:crypto";
+import { mkdtemp, cp, readFile, writeFile, rm } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { defaults } from "./defaults.mjs";
@@ -21,6 +14,19 @@ const ext = join(root, "dist");
 await cp(resolve("dist"), ext, { recursive: true });
 const manifest = JSON.parse(await readFile(join(ext, "manifest.json"), "utf8"));
 manifest.host_permissions = ["http://127.0.0.1/*"];
+// A key gives the test copy the same ID in every folder and on every system.
+const key = generateKeyPairSync("rsa", {
+  modulusLength: 2048,
+}).publicKey.export({
+  type: "spki",
+  format: "der",
+});
+manifest.key = key.toString("base64");
+const extension = createHash("sha256")
+  .update(key)
+  .digest("hex")
+  .slice(0, 32)
+  .replace(/./g, (x) => String.fromCharCode(97 + parseInt(x, 16)));
 await writeFile(join(ext, "manifest.json"), JSON.stringify(manifest));
 const received = [];
 const server = createServer(async (req, res) => {
@@ -100,18 +106,7 @@ try {
     return r.result.value;
   };
   // Work from an extension page, so Chrome can stop and wake the worker as it
-  // does for a person. An unpacked extension's ID comes from its folder.
-  // Windows paths are hashed as UTF-16.
-  const folder = await realpath(ext);
-  const extension = createHash("sha256")
-    .update(
-      process.platform === "win32"
-        ? Buffer.from(folder[0].toUpperCase() + folder.slice(1), "utf16le")
-        : folder,
-    )
-    .digest("hex")
-    .slice(0, 32)
-    .replace(/./g, (x) => String.fromCharCode(97 + parseInt(x, 16)));
+  // does for a person.
   for (let i = 0; !sessionId; i++) {
     await pause(250);
     try {
