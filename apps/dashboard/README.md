@@ -1,4 +1,4 @@
-# Mind IO dashboard and architecture pilot
+# Tykdo dashboard and architecture pilot
 
 Adapted in a **separate working copy** after inspecting [Frontend-HFP](https://github.com/waqar741/Frontend-HFP) at `a7285db`. The responsive AppShell pattern, slate/blue design tokens, sidebar and composer experience are adapted from the reference. The old medical routes, API endpoints, login, widgets, data and env files are not included. No commit, push or deployment was made to the original repository.
 

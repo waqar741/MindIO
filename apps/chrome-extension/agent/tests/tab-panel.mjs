@@ -6,7 +6,7 @@ import { mkdtemp, cp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import assert from "node:assert/strict";
-const root = await mkdtemp(join(tmpdir(), "mind-io-panel-"));
+const root = await mkdtemp(join(tmpdir(), "tykdo-panel-"));
 let ctx;
 try {
   const ext = join(root, "dist");

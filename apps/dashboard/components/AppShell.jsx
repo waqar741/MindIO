@@ -19,7 +19,7 @@ export function AppShell(){
   seq.current++;setNow(at);setRuns(prev=>[record,...prev].slice(0,60));setSelected(id);setDraft('');setRecipe(null);
  }
  function history(mobile=false){return <>
-  <div className="brand"><span className="logo" aria-hidden="true">M</span><div>Mind IO<small>LOCAL AI WORKSPACE</small></div></div>
+  <div className="brand"><span className="logo" aria-hidden="true">M</span><div>Tykdo<small>LOCAL AI WORKSPACE</small></div></div>
   <button className="new" type="button" onClick={reset}><span aria-hidden="true">＋</span> New run</button>
   <label className="search"><span aria-hidden="true">⌕</span><input aria-label={mobile?'Search mobile run history':'Search run history'} placeholder="Search runs" value={filter} onChange={e=>setFilter(e.target.value)}/></label>
   <div className="side-label">RUN HISTORY</div>

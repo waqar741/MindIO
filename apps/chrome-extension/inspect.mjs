@@ -13,7 +13,7 @@ export function inspectPage(mode) {
   if (!['inspect', 'highlight', 'clear'].includes(mode)) {
     return {ok: false, error: 'Unsupported action.'};
   }
-  const slot = Symbol.for('mind-io-private-highlight');
+  const slot = Symbol.for('tykdo-private-highlight');
   const old = globalThis[slot];
   if (typeof old === 'function') old();
   if (mode === 'clear') return {ok: true, cleared: true};
@@ -85,8 +85,8 @@ export function inspectPage(mode) {
 export function observeControls(snapshotId, highlight = false) {
   const root = document.documentElement;
   if (!root) return {ok: false, error: 'The page is still loading.'};
-  const snapSlot = Symbol.for('mind-io-snapshot');
-  const hlSlot = Symbol.for('mind-io-private-highlight');
+  const snapSlot = Symbol.for('tykdo-snapshot');
+  const hlSlot = Symbol.for('tykdo-private-highlight');
   const oldHl = globalThis[hlSlot];
   if (typeof oldHl === 'function') oldHl();
 
@@ -201,7 +201,7 @@ export function readPageText(maxChars = 3500) {
  */
 export function applyDraftFill({snapshotId, origin, fills}) {
   if (!Array.isArray(fills) || !fills.length) return {ok: false, error: 'No fields to fill.'};
-  const snapSlot = Symbol.for('mind-io-snapshot');
+  const snapSlot = Symbol.for('tykdo-snapshot');
   const snap = globalThis[snapSlot];
   if (!snap || snap.snapshotId !== snapshotId || snap.origin !== location.origin || origin !== location.origin) {
     return {ok: false, error: 'Page changed since observation. Click Observe/Read again.'};

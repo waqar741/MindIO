@@ -14,6 +14,6 @@ createServer((req, res) => {
   res.end(page);
 }).listen(4173, "127.0.0.1", () =>
   console.log(
-    "Open http://127.0.0.1:4173/ for the local Mind IO exercise. Press Ctrl+C to stop.",
+    "Open http://127.0.0.1:4173/ for the local Tykdo exercise. Press Ctrl+C to stop.",
   ),
 );

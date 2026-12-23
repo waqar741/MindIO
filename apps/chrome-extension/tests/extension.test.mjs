@@ -63,7 +63,7 @@ test('inspection returns aggregate control types without reading sensitive field
 });
 
 test('applyDraftFill rejects stale snapshots, wrong origins, and sensitive fields', () => {
-  const slot = Symbol.for('mind-io-snapshot');
+  const slot = Symbol.for('tykdo-snapshot');
   const events = [];
   const nameEl = {
     isConnected: true,

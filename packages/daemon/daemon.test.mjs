@@ -8,7 +8,7 @@ import { createLocalDaemon, createFakeWorker, createOllamaWorker } from './daemo
 import { createOllamaAdapter, assertLoopbackUrl } from './ollama.mjs';
 
 function withTempDb(fn) {
-  const dir = mkdtempSync(join(tmpdir(), 'mind-io-daemon-'));
+  const dir = mkdtempSync(join(tmpdir(), 'tykdo-daemon-'));
   const dbPath = join(dir, 'queue.sqlite');
   try {
     return fn(dbPath);
@@ -18,7 +18,7 @@ function withTempDb(fn) {
 }
 
 async function withTempDbAsync(fn) {
-  const dir = mkdtempSync(join(tmpdir(), 'mind-io-daemon-'));
+  const dir = mkdtempSync(join(tmpdir(), 'tykdo-daemon-'));
   const dbPath = join(dir, 'queue.sqlite');
   try {
     return await fn(dbPath);

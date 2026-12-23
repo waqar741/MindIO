@@ -16,7 +16,7 @@ import {
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { defaults } from "./defaults.mjs";
-const root = await mkdtemp(join(tmpdir(), "mind-io-plan-"));
+const root = await mkdtemp(join(tmpdir(), "tykdo-plan-"));
 const ext = join(root, "dist");
 await cp(resolve("dist"), ext, { recursive: true });
 const manifest = JSON.parse(await readFile(join(ext, "manifest.json"), "utf8"));
@@ -41,7 +41,7 @@ const seen=document.visibilityState;s.onclick=(e)=>{fetch('/got',{method:'POST',
 await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
 const base = "http://127.0.0.1:" + server.address().port;
 const chrome_ = spawn(
-  process.env.MIND_CHROME ?? chromium.executablePath(),
+  process.env.TYKDO_CHROME ?? chromium.executablePath(),
   [
     "--headless=new",
     "--no-sandbox",

@@ -1,4 +1,4 @@
-# Mind IO local coordinator daemon
+# Tykdo local coordinator daemon
 
 Zero-dependency local daemon slice built on Node.js 22+ (`node:sqlite` WAL queue) and `packages/router`. No C++ compilation required.
 

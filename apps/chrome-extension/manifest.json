@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Mind IO",
-  "description": "Private browser companion for Mind IO. Local chat, tab inspection, and approved draft form filling.",
+  "name": "Tykdo",
+  "description": "Private browser companion for Tykdo. Local chat, tab inspection, and approved draft form filling.",
   "version": "0.2.0",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting", "sidePanel"],
   "host_permissions": ["http://127.0.0.1:4317/*"],
   "background": {"service_worker": "background.js"},
-  "action": {"default_title": "Open Mind IO for this tab"},
+  "action": {"default_title": "Open Tykdo for this tab"},
   "side_panel": {"default_path": "sidepanel.html"},
   "content_security_policy": {"extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; connect-src http://127.0.0.1:4317"}
 }

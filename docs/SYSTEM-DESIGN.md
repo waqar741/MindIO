@@ -1,4 +1,4 @@
-# Mind IO agent: system design (0.8.0)
+# Tykdo agent: system design (0.8.0)
 
 This describes the Chrome extension in `apps/chrome-extension/agent`. For the local worker and dashboard, see [ARCHITECTURE.md](ARCHITECTURE.md). For what is planned and measured, see [PLAN-FORM-AGENT.md](PLAN-FORM-AGENT.md).
 
@@ -61,7 +61,7 @@ Two exceptions follow from your own words. “Fill this form **and send it**” 
 - An online task can move to the next online service you saved. This happens after a limit (429), no credit (402), a removed model (404), a server fault or a timeout. A wrong key is reported instead, because hiding it would leave you with a broken service.
 - A service that is full rests until its own stated time, until midnight UTC for a daily limit, or for a minute if it does not say. A test that succeeds ends the rest.
 - Free plans count tokens, so they get the same short page summary as a local model.
-- “Ask another AI” sends one prompt that you can read and edit first. It works by API or by copy and paste. Mind IO opens ChatGPT, Claude, Gemini and Grok but does not operate those websites, because their terms restrict automated use. Answers come back as marked drafts.
+- “Ask another AI” sends one prompt that you can read and edit first. It works by API or by copy and paste. Tykdo opens ChatGPT, Claude, Gemini and Grok but does not operate those websites, because their terms restrict automated use. Answers come back as marked drafts.
 
 ## Memory
 

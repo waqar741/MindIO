@@ -39,6 +39,8 @@ import {
   Workflow,
 } from "lucide-react";
 import { Logo } from "./Brand";
+import { Crash } from "./Crash";
+import { Home } from "./Home";
 import { Layer } from "./Layer";
 import { levels, ModelPicker } from "./ModelPicker";
 import {
@@ -157,7 +159,7 @@ function Activity({ t }: { t: Task }) {
         <pre>{JSON.stringify(debug, null, 2)}</pre>
         <button
           onClick={() =>
-            download(JSON.stringify(debug, null, 2), "mind-io-log.json")
+            download(JSON.stringify(debug, null, 2), "tykdo-log.json")
           }
         >
           <Download />
@@ -177,6 +179,8 @@ function App() {
   const [tab, setTab] = useState<chrome.tabs.Tab>(),
     [suggestedTab, suggestTab] = useState<chrome.tabs.Tab>(),
     [chatOnly, asChat] = useState(false),
+    // A service picked on the first screen, not saved until its key works.
+    [draft, begin] = useState<Config>(),
     [pendingTab, pending] = useState<chrome.tabs.Tab>(),
     [cfg, setCfg] = useState(defaults);
   const [view, show] = useState(""),
@@ -267,7 +271,10 @@ function App() {
   }, [view]);
   const active = t && !finished(t),
     running = tasks.filter((x) => visited.current.has(x.id) && !finished(x));
-  const close = () => show("");
+  const close = () => {
+    show("");
+    begin(undefined);
+  };
   const send = (type: string, extra: object = {}) =>
     chrome.runtime.sendMessage({ type, id, ...extra }).then((r) => {
       if (r?.error) setError(r.error);
@@ -526,7 +533,7 @@ function App() {
         const selected = await currentTab();
         if (selected.id !== Number(hostTab) || selected.pendingUrl)
           return setError(
-            "Return to the tab where you opened Mind IO and try again.",
+            "Return to the tab where you opened Tykdo and try again.",
           );
         if (!selected.url) {
           pending(selected);
@@ -566,7 +573,7 @@ function App() {
             parentId: t && finished(t) ? t.id : undefined,
             automatic,
             config: cfg,
-            prompt: demo ? "Show me how Mind IO sees this tab" : prompt,
+            prompt: demo ? "Show me how Tykdo sees this tab" : prompt,
             demo,
             tab: page.id,
             url: page.url,
@@ -588,7 +595,7 @@ function App() {
       chooseTask(r.id);
     } catch {
       setError(
-        "Couldn’t send. Check access to the selected provider or reload Mind IO.",
+        "Couldn’t send. Check access to the selected provider or reload Tykdo.",
       );
     } finally {
       setBusy(false);
@@ -724,10 +731,24 @@ function App() {
         }}
       >
         {!t ? (
-          <section className="home">
-            <Logo />
-            <h1>Mind IO</h1>
-          </section>
+          <Home
+            use={change}
+            online={(c) => {
+              begin(c);
+              show("settings");
+            }}
+            pick={(s) => {
+              if (s.open !== "file" && s.open) return show(s.open);
+              if (s.open === "file") upload.current?.click();
+              setPrompt(s.text);
+              requestAnimationFrame(() => {
+                editor.current?.focus();
+                // Put the caret after the first colon that needs a value.
+                const at = s.text.indexOf(": ,");
+                if (at > 0) editor.current?.setSelectionRange(at + 2, at + 2);
+              });
+            }}
+          />
         ) : (
           <section className="messages">
             {turns.map((x, i) =>
@@ -1146,7 +1167,7 @@ function App() {
                   ? "What should I do on this tab?"
                   : t
                     ? "Message…"
-                    : "Ask Mind IO…"
+                    : "Ask Tykdo…"
               }
               value={prompt}
               onChange={(e) => {
@@ -1254,7 +1275,7 @@ function App() {
         <Layer key={view} kind={view} name={layerName[view]} close={close}>
           {view === "settings" && (
             <Settings
-              value={cfg}
+              value={draft ?? cfg}
               close={close}
               commit={change}
               clear={() => show("clear")}
@@ -1528,7 +1549,7 @@ function App() {
                       ),
                       t.answer,
                     ].join("\n\n"),
-                    "mind-io.md",
+                    "tykdo.md",
                   );
                   close();
                 }}
@@ -1676,4 +1697,8 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <Crash>
+    <App />
+  </Crash>,
+);

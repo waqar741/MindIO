@@ -1,0 +1,26 @@
+# Changelog
+
+Versions are those of the Chrome extension in `apps/chrome-extension/agent`.
+
+## 0.9.0, 23 December 2026
+
+- New name, **Tykdo**, with a new logo, icons and colours. Conversations, automations, schedules, keys and settings from Mind IO stay, as long as you update in the same folder.
+- First start asks where the thinking should happen, checks Ollama and says what to do for each problem.
+- Six starting points: fill a form, enter a spreadsheet, improve SEO, repeat a job, read a page, write something.
+- If the panel fails, it says that your work is safe and reopens.
+- Website, privacy policy, terms, store text, automatic checks and a release package.
+
+## 0.8.0
+
+- Saved automations run on a timer: hourly, daily, Monday to Friday or weekly.
+- Hidden tabs work about three times faster.
+
+## 0.7.0
+
+- Autopilot: one approval for a whole job, with a list of things that always ask.
+- Free online services with automatic change when a limit is reached.
+- SEO checks and SEO fields, recorded automations, forms from a CSV, Ask another AI, memory limits.
+
+## 0.6.0
+
+- Fills forms from your own details only. A model can pair a field with a detail but cannot write a value.

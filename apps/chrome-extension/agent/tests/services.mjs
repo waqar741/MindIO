@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtemp, cp, readFile, writeFile, rm } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
-const root = await mkdtemp(join(tmpdir(), "mind-io-services-"));
+const root = await mkdtemp(join(tmpdir(), "tykdo-services-"));
 const ext = join(root, "dist");
 await cp(resolve("dist"), ext, { recursive: true });
 const manifest = JSON.parse(await readFile(join(ext, "manifest.json"), "utf8"));

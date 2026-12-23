@@ -1,4 +1,4 @@
-# Mind IO 0.8.0 verification
+# Tykdo 0.8.0 verification
 
 Same cloud container and day as 0.7.0 below. This version adds scheduled automations.
 
@@ -14,7 +14,7 @@ Same cloud container and day as 0.7.0 below. This version adds scheduled automat
 
 **Not tested:** Windows, live websites, real online services, sleep and wake, and a schedule left running for days. The real local model was not run again, because its code did not change.
 
-## Mind IO 0.7.0 verification
+## Tykdo 0.7.0 verification
 
 Linux cloud container, 23 December 2026. 4 virtual CPUs, 16 GB RAM, no graphics card, Node 22.24.0, Ollama 0.40.25, preinstalled Chromium selected in a temporary copy of the browser tests. All pages, people and keys are synthetic.
 
@@ -42,7 +42,7 @@ Linux cloud container, 23 December 2026. 4 virtual CPUs, 16 GB RAM, no graphics 
 
 The sections below describe earlier versions.
 
-## Mind IO 0.6.0 verification
+## Tykdo 0.6.0 verification
 
 Linux cloud container, 23 December 2026. 4 virtual CPUs, 16 GB RAM, no graphics card, Node 22.24.0, Ollama 0.40.25, preinstalled Chromium selected in a temporary copy of the browser tests. Not yet run on Windows or on a live website.
 
@@ -58,7 +58,7 @@ One earlier browser test used the prompt “Fill form” to check dropdown and u
 
 The sections below describe 0.5.0.
 
-## Mind IO 0.5.0 verification
+## Tykdo 0.5.0 verification
 
 Windows, 19 December 2026. Node 22.21.0, npm 10.9.4, Vite 7.3.8, Playwright Chromium 161.0.8219.4. The build emits two non-fatal warnings about annotations in Zod. Rollup removes those comments.
 
@@ -112,7 +112,7 @@ The template gallery and editor are synthetic browser fixtures. No signed-in Goo
 
 `node tests/transfer.mjs` uses an isolated Chromium profile and intercepts the two Google site URLs before any network request. The fixtures simulate an editable document, form fields, a rich text composer, a new question, a partial reply and a finished answer. External DNS resolution is disabled for the fixture profile. A separate mock model listens on loopback.
 
-- The reported Gemini command starts an editable review. No new tab opens before approval. The labels option excludes populated field values. One approved multiline prompt reaches the synthetic Gemini editor, and only the stable answer comes back. The original Docs tab becomes active again. A separate fixture changes the draft after typing. Mind IO blocks the submission and offers no automatic retry.
+- The reported Gemini command starts an editable review. No new tab opens before approval. The labels option excludes populated field values. One approved multiline prompt reaches the synthetic Gemini editor, and only the stable answer comes back. The original Docs tab becomes active again. A separate fixture changes the draft after typing. Tykdo blocks the submission and offers no automatic retry.
 - Inserting that reply requires a second review. The fixture checks the actual contents of the focused editor frame after trusted input. The reported Docs command with no prior answer waits for text and refuses to write into an unrelated input. Neither browser flow calls the mock model.
 - Closing and relaunching Chromium with the same profile and a different tab restores a completed chat. The next model request includes the expected prior turns. Previously attached tabs and approvals are absent.
 - Closing Chromium while a response is streaming preserves the question and partial response without resubmitting it. An explicit New task persists as a blank view. Disabling saved conversations keeps the next message out of local storage.

@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { mkdtemp, cp, readFile, writeFile, rm } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
-const root = await mkdtemp(join(tmpdir(), "mind-io-auto-"));
+const root = await mkdtemp(join(tmpdir(), "tykdo-auto-"));
 const ext = join(root, "dist");
 await cp(resolve("dist"), ext, { recursive: true });
 const manifest = JSON.parse(await readFile(join(ext, "manifest.json"), "utf8"));

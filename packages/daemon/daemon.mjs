@@ -134,7 +134,7 @@ export function createOllamaWorker(adapter, {
 }
 
 /**
- * Local Mind IO coordinator daemon backed by DurableQueue (SQLite WAL)
+ * Local Tykdo coordinator daemon backed by DurableQueue (SQLite WAL)
  * and packages/router eligibility checks.
  */
 export function createLocalDaemon({

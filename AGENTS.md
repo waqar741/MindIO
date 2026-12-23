@@ -1,6 +1,6 @@
-# Mind IO: continuation instructions
+# Tykdo: continuation instructions
 
-Read the root README, then docs/ARCHITECTURE.md. This is one project with two install targets: `apps/dashboard` for Next.js/Vercel and `apps/chrome-extension` for Chrome MV3. Keep product spelling **Mind IO**. Don't start from the old MeshMind project or use its medical APIs, authentication, widgets, assets or environment files. Original Frontend-HFP was left untouched.
+Read the root README, then docs/ARCHITECTURE.md. This is one project with two install targets: `apps/dashboard` for Next.js/Vercel and `apps/chrome-extension` for Chrome MV3. Keep product spelling **Tykdo**. Don't start from the old MeshMind project or use its medical APIs, authentication, widgets, assets or environment files. Original Frontend-HFP was left untouched.
 
 ## What is real today
 - The dashboard is an interactive static-export demo. It does not control workers or execute prompts. Real Vercel authentication and metadata ingress are not built.

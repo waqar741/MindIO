@@ -1,13 +1,13 @@
 {
  "manifest_version":3,
  "minimum_chrome_version":"120",
- "name":"Mind IO",
- "version":"0.8.0",
- "description":"Fill forms, check SEO and automate tabs you attach. Use a local model or an API you choose.",
+ "name":"Tykdo",
+ "version":"0.9.0",
+ "description":"Fills forms from your details, checks SEO and repeats browser jobs. Runs on your own computer, or an AI you choose.",
  "permissions":["sidePanel","activeTab","scripting","storage","debugger","alarms","tabGroups","power","system.memory"],
  "optional_host_permissions":["https://*/*","http://*/*"],
  "icons":{"16":"icon16.png","32":"icon32.png","48":"icon48.png","128":"icon128.png"},
- "action":{"default_title":"Open Mind IO","default_icon":{"16":"icon16.png","32":"icon32.png","48":"icon48.png","128":"icon128.png"}},
+ "action":{"default_title":"Open Tykdo","default_icon":{"16":"icon16.png","32":"icon32.png","48":"icon48.png","128":"icon128.png"}},
  "background":{"service_worker":"worker.js","type":"module"},
  "commands":{"_execute_action":{"suggested_key":{"default":"Alt+Shift+M"}}},
  "content_security_policy":{"extension_pages":"default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; img-src 'self' data:; connect-src https: http://127.0.0.1:* http://localhost:*"}

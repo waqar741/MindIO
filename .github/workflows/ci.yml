@@ -1,0 +1,46 @@
+name: Checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  parts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Website builds and every link works
+        run: node build.mjs && node check.mjs
+        working-directory: apps/website
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/chrome-extension/agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/chrome-extension/agent/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Browser checks in the built extension
+        run: npm run e2e
+      - run: node package.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tykdo
+          path: apps/chrome-extension/agent/release/*.zip
+          if-no-files-found: error

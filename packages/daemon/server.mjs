@@ -77,7 +77,7 @@ function readJsonBody(req) {
 
 /**
  * Authenticated loopback-only local coordinator HTTP server.
- * Connects the Mind IO Chrome side panel to the local durable daemon and
+ * Connects the Tykdo Chrome side panel to the local durable daemon and
  * a single local model worker (Ollama loopback or fake test worker).
  */
 export async function createCoordinatorServer({
@@ -240,7 +240,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const model = flagValue('--model') ?? 'phi3:latest';
   const port = Number(flagValue('--port') ?? DEFAULT_COORDINATOR_PORT);
   const dbPath = flagValue('--db') ?? ':memory:';
-  const token = process.env.MIND_IO_TOKEN || randomBytes(24).toString('hex');
+  const token = process.env.TYKDO_IO_TOKEN || randomBytes(24).toString('hex');
 
   const worker = useFake
     ? createFakeWorker()
@@ -248,11 +248,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 
   const srv = await createCoordinatorServer({ dbPath, port, token, worker });
   const probe = await worker.probe();
-  console.log('Mind IO local coordinator ready');
+  console.log('Tykdo local coordinator ready');
   console.log(`URL:     ${srv.origin}`);
   console.log(`Backend: ${worker.backend} (${worker.model}, ready=${probe.ready})`);
   console.log(`Token:   ${srv.token}`);
-  console.log('Paste this token into the Mind IO Chrome side panel -> Connection.');
+  console.log('Paste this token into the Tykdo Chrome side panel -> Connection.');
 
   const shutdown = async () => {
     await srv.close();

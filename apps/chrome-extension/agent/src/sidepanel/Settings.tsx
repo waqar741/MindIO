@@ -10,6 +10,7 @@ import {
 import { defaults, languages, type Config, pattern } from "../shared/types";
 import {
   catalog,
+  settingsFor,
   kinds,
   providers,
   localNames,
@@ -52,23 +53,7 @@ export function Settings({ value, close, commit, clear }: Props) {
     key("");
     pass("");
     list([]);
-    change({
-      provider,
-      base: providers[provider],
-      model:
-        model ||
-        (provider === "Ollama"
-          ? defaults.model
-          : (catalog.find((p) => p.name === provider)?.model ?? "")),
-      free: ["free", "trial"].includes(
-        catalog.find((p) => p.name === provider)?.kind ?? "",
-      ),
-      fallback: "",
-      tools: !localNames.includes(provider),
-      vision: false,
-      inputRate: 0,
-      outputRate: 0,
-    });
+    change(settingsFor(c, provider, model));
   }
   async function detect() {
     try {
@@ -404,7 +389,7 @@ export function Settings({ value, close, commit, clear }: Props) {
           {toggle("Native tool calls", "tools")}
           {toggle("Vision on explicit approval", "vision")}
           <small>
-            Check the model’s capabilities. With tools off, Mind IO requires
+            Check the model’s capabilities. With tools off, Tykdo requires
             strict JSON. With vision off, visual tasks may pause.
           </small>
           <div className="grid grid-cols-2 gap-x-3">
@@ -473,7 +458,7 @@ export function Settings({ value, close, commit, clear }: Props) {
           {toggle("Save and restore conversations", "history")}
           <small>
             Keep chats, partial replies and finished tasks on this device.
-            Reopen Mind IO in a new Chrome window to continue your last saved
+            Reopen Tykdo in a new Chrome window to continue your last saved
             chat.
           </small>
           <button className="secondaryButton" onClick={clear}>

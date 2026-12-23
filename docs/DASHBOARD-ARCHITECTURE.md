@@ -1,4 +1,4 @@
-# Mind IO repository shape and request path
+# Tykdo repository shape and request path
 
 - `app/` and `components/`: Next.js static-export UI. Chat-style AppShell, demo run history and composer, run timeline, and fleet drawer. Browser memory only; text is not recorded, persisted, or sent anywhere. A prompt edits a simulation, not an LLM request. The production Vercel view will be read-only; never connect it directly to Ollama.
 - `packages/router/`: existing pure routing core with tests. Separate from the browser. Checks approved model, workload, context, workspace, roles, liveness and strict local/pinned routes before returning assign, queue or abstain.

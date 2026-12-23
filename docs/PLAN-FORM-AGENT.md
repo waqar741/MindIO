@@ -131,7 +131,7 @@ An extension that types into claude.ai or chatgpt.com and reads the reply risks 
 | Route | How it works | Cost |
 | --- | --- | --- |
 | **Automatic, by API key** | One click sends the reviewed prompt. The answer lands in the answer sheet. The connections already exist | Pay per use |
-| **Assisted, by website** | Mind IO writes the prompt, copies it and opens the site. You paste, send and copy the reply. **Use copied answer** brings it back | Your existing plan |
+| **Assisted, by website** | Tykdo writes the prompt, copies it and opens the site. You paste, send and copy the reply. **Use copied answer** brings it back | Your existing plan |
 
 In both routes the prompt lists only the questions and the facts you ticked. The answer is untrusted text: it can fill fields after review, but can never trigger an action. The existing Gemini website automation stays as it is until you decide, and is not extended to Claude or ChatGPT.
 

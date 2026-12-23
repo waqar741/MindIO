@@ -1,4 +1,4 @@
-import type { Config } from "../shared/types";
+import { defaults, type Config } from "../shared/types";
 export type Provider = {
   name: string;
   base: string;
@@ -134,6 +134,22 @@ export const providers: Record<string, string> = Object.fromEntries(
   catalog.map((p) => [p.name, p.base]),
 );
 export const localNames = ["Ollama", "LM Studio", "llama.cpp"];
+/** Starting settings for a service. Prices are unknown until a person says. */
+export function settingsFor(c: Config, provider: string, model = ""): Config {
+  const p = catalog.find((x) => x.name === provider);
+  return {
+    ...c,
+    provider,
+    base: providers[provider],
+    model: model || (provider === "Ollama" ? defaults.model : (p?.model ?? "")),
+    free: ["free", "trial"].includes(p?.kind ?? ""),
+    fallback: "",
+    tools: !localNames.includes(provider),
+    vision: false,
+    inputRate: 0,
+    outputRate: 0,
+  };
+}
 export function baseFor(c: Config) {
   try {
     if (

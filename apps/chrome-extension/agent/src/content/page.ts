@@ -120,14 +120,14 @@ export async function page(req: Input): Promise<Result> {
     const css = document.createElement("style");
     css.textContent = `
  :host{color-scheme:light}*{box-sizing:border-box;pointer-events:none}
- .frame{position:fixed;inset:0;border:3px solid #1675ee;box-shadow:inset 0 0 18px #318aff33}
- .pill{position:fixed;top:8px;right:14px;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 12px;border-radius:18px;background:#1d2432;color:white;font:600 12px system-ui;box-shadow:0 3px 12px #0003}
- button{pointer-events:auto;cursor:pointer;background:white;border:0;color:#a22228;border-radius:10px;padding:5px 10px;font:600 12px system-ui}
+ .frame{position:fixed;inset:0;border:3px solid #c98f2b;box-shadow:inset 0 0 18px #e0ac4c40}
+ .pill{position:fixed;top:8px;right:14px;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 12px;border-radius:18px;background:#15234a;color:white;font:600 12px system-ui;box-shadow:0 3px 12px #0003}
+ button{pointer-events:auto;cursor:pointer;background:white;border:0;color:#b3152a;border-radius:10px;padding:5px 10px;font:600 12px system-ui}
  .cursor,.ring,.focus{position:fixed;left:0;top:0;opacity:0}
- .cursor{transform:translate(73vw,42vh);opacity:1;filter:drop-shadow(0 3px 5px #12285850)}
- .cursor span{position:absolute;top:29px;left:20px;color:white;background:#1065dc;border-radius:5px 14px 14px 14px;padding:4px 9px;font:600 12px system-ui;white-space:nowrap}
- .focus{border:2px solid #1477f5;box-shadow:0 0 0 4px #1981fc28,0 0 14px #1675ee44;background:#1675ee0d;border-radius:9px}
- .ring{width:34px;height:34px;border:3px solid #197bfc;border-radius:50%}
+ .cursor{transform:translate(73vw,42vh);opacity:1;filter:drop-shadow(0 3px 5px #0d173350)}
+ .cursor span{position:absolute;top:29px;left:20px;color:white;background:#15234a;border-radius:5px 14px 14px 14px;padding:4px 9px;font:600 12px system-ui;white-space:nowrap}
+ .focus{border:2px solid #c98f2b;box-shadow:0 0 0 4px #e0ac4c66,0 0 14px #c98f2b44;background:#c98f2b0d;border-radius:9px}
+ .ring{width:34px;height:34px;border:3px solid #c98f2b;border-radius:50%}
  `;
     shadow.append(css);
     const layer = (name: string) => {
@@ -148,17 +148,17 @@ export async function page(req: Input): Promise<Result> {
     const path = document.createElementNS(ns, "path");
     path.setAttribute("d", "M2 2L26 18L15 20L10 30Z");
     path.setAttribute("stroke-linejoin", "round");
-    path.setAttribute("fill", "#1065dc");
+    path.setAttribute("fill", "#15234a");
     path.setAttribute("stroke", "white");
     path.setAttribute("stroke-width", "2");
     svg.append(path);
     const tag = document.createElement("span");
-    tag.textContent = "Mind IO";
+    tag.textContent = "Tykdo";
     arrow.append(svg, tag);
     const indicator = layer("pill");
     const stopButton = document.createElement("button");
     stopButton.textContent = "Stop";
-    indicator.append("Mind IO · Controlling this tab", stopButton);
+    indicator.append("Tykdo · Controlling this tab", stopButton);
     const stop = () => {
       if (!state) return;
       state.stopped = true;
@@ -653,7 +653,7 @@ export async function page(req: Input): Promise<Result> {
   if (req.mode === "record") {
     if (s.off) return {};
     s.shadow.querySelector(".pill")!.firstChild!.textContent =
-      "Mind IO · Recording your steps";
+      "Tykdo · Recording your steps";
     const written = new WeakMap<Element, string>();
     let entered = 0;
     const send = (
@@ -913,7 +913,7 @@ export async function page(req: Input): Promise<Result> {
       width: r.width + 6 + "px",
       height: r.height + 6 + "px",
       opacity: "1",
-      background: a.action === "type" ? "#2885ff22" : "#1675ee0d",
+      background: a.action === "type" ? "#e0ac4c33" : "#c98f2b0d",
     });
     Object.assign(cursor.style, {
       transition: "transform " + ms + "ms ease-in-out",

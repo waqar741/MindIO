@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createServer } from "node:http";
 import assert from "node:assert/strict";
-const root = await mkdtemp(join(tmpdir(), "mind-io-transfer-"));
+const root = await mkdtemp(join(tmpdir(), "tykdo-transfer-"));
 const ext = join(root, "dist");
 const calls = [];
 const mock = createServer(async (req, res) => {

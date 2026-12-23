@@ -1,4 +1,4 @@
-# Mind IO repository shape and request path
+# Tykdo repository shape and request path
 
 The [supervised Chrome agent](../apps/chrome-extension/agent/README.md) is an independent MV3 build. Its service worker enforces task scope, calls a user-selected provider directly and has no connection to the dashboard or daemon. The coordinator flow below describes the separate deployment architecture.
 

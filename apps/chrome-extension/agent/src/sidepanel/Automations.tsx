@@ -133,7 +133,7 @@ export function Automations({
       <h2>Automations</h2>
       {!list.length && (
         <p>
-          Do a job once and Mind IO repeats it, with new details each time. No
+          Do a job once and Tykdo repeats it, with new details each time. No
           model is needed, so it is quick and works the same every time.
         </p>
       )}

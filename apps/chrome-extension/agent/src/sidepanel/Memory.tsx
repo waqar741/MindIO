@@ -51,7 +51,7 @@ export function Memory({
           memory, {(ram.availableCapacity / 1073741824).toFixed(1)} GB free now.
         </small>
       )}
-      <small>Mind IO uses {mb(used)} of 10 MB of storage here.</small>
+      <small>Tykdo uses {mb(used)} of 10 MB of storage here.</small>
       {groups.map(([k, name, word]) => (
         <div className="row memoryRow" key={k}>
           <span className="grow">

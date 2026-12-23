@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { mkdtemp, cp, readFile, writeFile, rm } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
-const root = await mkdtemp(join(tmpdir(), "mind-io-"));
+const root = await mkdtemp(join(tmpdir(), "tykdo-"));
 const ext = join(root, "dist");
 await cp(resolve("dist"), ext, { recursive: true });
 const manifest = JSON.parse(await readFile(join(ext, "manifest.json"), "utf8"));
@@ -112,7 +112,7 @@ try {
   await panel.goto(panelUrl);
   await panel.setViewportSize({ width: 370, height: 780 });
   panel.setDefaultTimeout(20000);
-  await panel.getByRole("heading", { name: "Mind IO" }).waitFor();
+  await panel.getByRole("heading", { name: "Tykdo" }).waitFor();
   await panel.screenshot({ path: "preview.png", animations: "disabled" });
   await panel.emulateMedia({ colorScheme: "dark" });
   await panel.setViewportSize({ width: 290, height: 660 });

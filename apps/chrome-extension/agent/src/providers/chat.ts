@@ -76,7 +76,7 @@ export function problem(
 ) {
   if (status === 403 && url.startsWith("http://127.0.0.1:11434/"))
     return new ProviderError(
-      "Ollama blocked this extension. Open Settings → Ollama access to allow this Mind IO installation.",
+      "Ollama blocked this extension. Open Settings → Ollama access to allow this Tykdo installation.",
     );
   if (status === 429)
     return new ProviderError(

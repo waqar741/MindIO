@@ -1,13 +1,13 @@
 // Fills synthetic forms through the built extension. Uses a scripted model by
-// default. Set MIND_MODEL to an installed Ollama tag to use a real one.
+// default. Set TYKDO_MODEL to an installed Ollama tag to use a real one.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { mkdtemp, cp, readFile, writeFile, rm } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
-const real = process.env.MIND_MODEL;
-const root = await mkdtemp(join(tmpdir(), "mind-io-form-"));
+const real = process.env.TYKDO_MODEL;
+const root = await mkdtemp(join(tmpdir(), "tykdo-form-"));
 const ext = join(root, "dist");
 await cp(resolve("dist"), ext, { recursive: true });
 const manifest = JSON.parse(await readFile(join(ext, "manifest.json"), "utf8"));

@@ -11,7 +11,7 @@ export function SiteAccess({
   cancel: () => void;
 }) {
   const [message, setMessage] = useState(
-    "Choose Mind IO in Chrome’s Extensions menu on this tab to allow access.",
+    "Choose Tykdo in Chrome’s Extensions menu on this tab to allow access.",
   );
   const accepted = useRef(accept);
   accepted.current = accept;
@@ -40,13 +40,13 @@ export function SiteAccess({
         .then(() => {
           if (live)
             setMessage(
-              "Allow Mind IO for this site in Chrome’s Extensions menu. This tab will attach automatically.",
+              "Allow Tykdo for this site in Chrome’s Extensions menu. This tab will attach automatically.",
             );
         })
         .catch(() => {
           if (live)
             setMessage(
-              "Click the Mind IO toolbar icon on this web page. Chrome internal pages cannot be attached.",
+              "Click the Tykdo toolbar icon on this web page. Chrome internal pages cannot be attached.",
             );
         });
     }

@@ -14,7 +14,7 @@ export async function setup(t: Task) {
   t.group = await chrome.tabs.group({ tabIds: [t.tab] });
   const colors = ["green", "blue", "orange", "cyan", "purple"] as const;
   await chrome.tabGroups.update(t.group, {
-    title: "Mind IO · " + t.id.slice(0, 4),
+    title: "Tykdo · " + t.id.slice(0, 4),
     color: colors[t.group % colors.length],
   });
 }

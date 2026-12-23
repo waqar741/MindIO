@@ -1,21 +1,22 @@
 @import "tailwindcss";
 :root {
   color-scheme: dark;
-  --paper: #171717;
-  --panel: #252525e8;
-  --pop: #2c2c2cf5;
-  --ink: #f4f4f4;
-  --muted: #b2b2b5;
+  --paper: #121a30;
+  --panel: #1c2642ec;
+  --pop: #222d4df8;
+  --ink: #eef2fb;
+  --muted: #aab4cf;
   --soft: #ffffff0d;
   --hover: #ffffff16;
   --line: #ffffff1a;
   --rim: #ffffff25;
-  --accent: #55afff;
-  --blue: #0782e2;
+  --accent: #e6b65c;
+  --blue: #3d5fae;
+  --mark: #e0ac4c;
   --danger: #ffa1a4;
   --shade: #0004;
-  --button: #f7f7f7;
-  --buttonInk: #171717;
+  --button: #e6b65c;
+  --buttonInk: #121a30;
   --curve: cubic-bezier(0.2, 0.8, 0.2, 1);
   font:
     15px/1.48 "Segoe UI Variable",
@@ -26,37 +27,39 @@
 }
 :root[data-theme="Light"] {
   color-scheme: light;
-  --paper: #f8f8f9;
+  --paper: #eef2f9;
   --panel: #ffffffeb;
   --pop: #fffffff7;
-  --ink: #1a1a1b;
-  --muted: #626266;
+  --ink: #121c38;
+  --muted: #50607f;
   --soft: #18191b0a;
   --hover: #11121711;
   --line: #14151814;
   --rim: #14151820;
-  --accent: #006ac0;
-  --danger: #ad3039;
+  --accent: #25407e;
+  --mark: #15234a;
+  --danger: #b3152a;
   --shade: #11121a11;
-  --button: #151516;
+  --button: #15234a;
   --buttonInk: #fff;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme="System"] {
     color-scheme: light;
-    --paper: #f8f8f9;
+    --paper: #eef2f9;
     --panel: #ffffffeb;
     --pop: #fffffff7;
-    --ink: #1a1a1b;
-    --muted: #626266;
+    --ink: #121c38;
+    --muted: #50607f;
     --soft: #18191b0a;
     --hover: #11121711;
     --line: #14151814;
     --rim: #14151820;
-    --accent: #006ac0;
-    --danger: #ad3039;
+    --accent: #25407e;
+    --mark: #15234a;
+    --danger: #b3152a;
     --shade: #11121a11;
-    --button: #151516;
+    --button: #15234a;
     --buttonInk: #fff;
   }
 }
@@ -256,40 +259,145 @@ nav i {
   scroll-padding-bottom: calc(var(--dock-space, 120px) + 12px);
 }
 .home {
-  height: max(0px, calc(100% - var(--dock-space, 120px)));
+  min-height: max(0px, calc(100% - var(--dock-space, 120px)));
   display: flex;
-  gap: 5px;
   flex-direction: column;
   justify-content: center;
+  gap: 22px;
+  padding: 0 14px calc(var(--dock-space, 120px) + 12px);
+  box-sizing: border-box;
+}
+.homeMark {
+  display: flex;
   align-items: center;
-  padding-bottom: 2vh;
+  justify-content: center;
+  gap: 8px;
   user-select: none;
 }
+.home h1 {
+  letter-spacing: -0.045em;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
 .brand-mark {
-  width: 84px;
-  height: 84px;
-  stroke-width: 4.8;
+  width: 44px;
+  height: 40px;
+  color: var(--mark);
+  stroke-width: 8;
   overflow: visible;
   flex: none;
 }
 .brand-mark path {
   transform-box: fill-box;
-  transform-origin: center;
-  animation: arrive 0.55s var(--curve) both;
+  transform-origin: left center;
+  animation: arrive 0.5s var(--curve) both;
 }
 .brand-mark path:nth-child(2) {
-  animation-delay: 0.08s;
+  animation-delay: 0.07s;
 }
 .brand-mark path:nth-child(3) {
-  animation-delay: 0.16s;
+  animation-delay: 0.14s;
 }
-.home h1 {
-  margin-top: -4px;
-  letter-spacing: -0.052em;
-  font-size: 26px;
-  font-weight: 550;
-  line-height: 1.1;
-  animation: arrive 0.46s 0.2s var(--curve) both;
+.purposes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 340px) {
+  .purposes {
+    grid-template-columns: 1fr;
+  }
+}
+.purposes button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  justify-items: start;
+  align-content: start;
+  text-align: left;
+  padding: 12px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+.purposes svg {
+  color: var(--accent);
+}
+.purposes small {
+  grid-column: 1 / -1;
+}
+.starters,
+.setup {
+  display: grid;
+  gap: 8px;
+}
+.starters .back,
+.setup .later {
+  justify-self: start;
+}
+.setup .later {
+  color: var(--muted);
+  font-weight: 400;
+  text-align: left;
+}
+.starter {
+  display: block;
+  text-align: left;
+  padding: 11px 14px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.setup h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.setup .option {
+  justify-content: space-between;
+  text-align: left;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+}
+.setup .option b,
+.setup .option small,
+.starter small {
+  display: block;
+}
+.home small {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.setup ol {
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  list-style: decimal;
+}
+.setup a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.command {
+  margin-top: 6px;
+  width: 100%;
+  justify-content: space-between;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.crash {
+  margin: auto;
+  padding: 24px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.crash h1 {
+  font-size: 20px;
+  font-weight: 700;
 }
 @keyframes arrive {
   from {
@@ -571,7 +679,6 @@ input::placeholder {
 .loadingMark .brand-mark {
   width: 36px;
   height: 36px;
-  stroke-width: 5.8;
 }
 .send .loadingMark .brand-mark {
   width: 27px;

@@ -153,7 +153,7 @@ async function handle(raw: unknown, s: chrome.runtime.MessageSender) {
         (!tab.active || tab.pendingUrl || s.url !== panel + "?tab=" + m.tab)
       ) {
         throw new Guard(
-          "Return to the tab where you opened Mind IO and try again.",
+          "Return to the tab where you opened Tykdo and try again.",
         );
       }
       if (
