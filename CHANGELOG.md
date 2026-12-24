@@ -2,6 +2,15 @@
 
 Versions are those of the Chrome extension in `apps/chrome-extension/agent`.
 
+## 0.9.3, 24 December 2026
+
+- Tykdo knows the page beside it. Press **Allow** once and there is nothing to attach: it follows the tab from site to site. You can still allow one page at a time, and take everything back under Settings, Pages.
+- It reads a page only when you ask about it. Before page text first goes to an online service, it asks once for that service.
+- On Chrome's own pages, such as `chrome://extensions`, it says that no extension can work there. Before, it asked for access that Chrome never gives.
+- “Summarize” and “What is this about?” now mean the open page, or the chat if you are in one.
+- Smaller panel with floating frosted glass, icons and one-word labels. Hold the pointer on a button for its full name.
+- Settings have six sections and use the full width of the panel.
+
 ## 0.9.2, 24 December 2026
 
 - Tykdo tells you when a newer version is out, with a button to get it. Once a day it reads the latest version number from tykdo.vercel.app. Your chats, details and pages are not sent.

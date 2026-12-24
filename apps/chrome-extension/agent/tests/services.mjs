@@ -77,10 +77,9 @@ try {
   // Save two services the way a person does.
   const add = async (name, key) => {
     await panel.goto(url);
-    await panel.getByRole("button", { name: "Add context" }).click();
     await panel.getByRole("button", { name: "Settings" }).last().click();
     await panel.getByLabel("Provider", { exact: true }).selectOption(name);
-    await panel.getByPlaceholder("Leave empty to keep saved key").fill(key);
+    await panel.getByLabel("API key").fill(key);
     if (name === "Groq") {
       await panel.waitForTimeout(250);
       await panel.screenshot({ path: "services.png", animations: "disabled" });
@@ -93,7 +92,7 @@ try {
   const say = async (text) => {
     await panel.goto(url);
     await panel.getByLabel("Task", { exact: true }).fill(text);
-    await panel.getByText("Sending to api.groq.com").waitFor();
+    await panel.getByLabel("Sending to api.groq.com").waitFor();
     await panel.getByRole("button", { name: "Run", exact: true }).click();
     await panel.getByText(/^Hello from/).waitFor();
     return panel.getByText(/^Hello from/).innerText();
@@ -130,9 +129,8 @@ try {
     0,
   );
   await panel.goto(url);
-  await panel.getByRole("button", { name: "Add context" }).click();
   await panel.getByRole("button", { name: "Settings" }).last().click();
-  await panel.getByText("Online services", { exact: true }).click();
+  await panel.getByRole("button", { name: "Services", exact: true }).click();
   await panel.getByText(/at its limit for/).waitFor();
   assert.ok(
     await panel.evaluate(() => document.body.scrollWidth <= innerWidth),

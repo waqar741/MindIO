@@ -19,7 +19,7 @@ export const uses = [
       ["T-shirt size", ""],
     ],
     steps: [
-      ["Give it your details", "Type them after the request, attach a text, CSV or JSON file, or save them once under My details."],
+      ["Give it your details", "Type them after the request, attach a text, CSV or JSON file, or save them once under Settings, Details."],
       ["Look at the list", "Every field is shown with its value and where the value came from. Change, untick or complete anything."],
       ["Fill", "Values are written and read back. If the page changes or rejects one, you see that."],
       ["Submit, if you asked", "“Fill this form and submit it” sends it, once. Without those words nothing is sent."],
@@ -33,7 +33,7 @@ export const uses = [
     questions: [
       ["Can it make up an answer?", "Not when it fills from your details. The model may only say which detail belongs to which field, and the program copies the value. Details the model finds in ordinary sentences are used only if they appear word for word in your text."],
       ["Does it handle forms with several steps?", "Yes, on Autopilot. It fills a step, presses Next and goes on. It stops if a step repeats or a required detail is missing."],
-      ["What about a question such as “Why do you want this job?”", "Choose Ask another AI. You see the prompt, send it to the AI you like, and the answer comes back as a draft for you to check."],
+      ["What about a question such as “Why do you want this job?”", "Press +, then Consult. You see the prompt, send it to the AI you like, and the answer comes back as a draft for you to check."],
     ],
   },
   {

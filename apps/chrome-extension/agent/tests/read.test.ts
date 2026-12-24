@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { browserIntent } from "../src/tools/intent";
 import {
   asksOnly,
+  bare,
   passages,
   readIntent,
   unseen,
@@ -20,6 +21,10 @@ test("questions about the open page are read, jobs and general questions are not
     "Can you explain this article?",
     "List the links on this page",
     "Until when can I get a refund according to this page?",
+    "Summarize",
+    "Please summarise this",
+    "What is this about?",
+    "tl;dr",
   ])
     assert.ok(readIntent(x) && browserIntent(x), x);
   for (const x of [
@@ -31,11 +36,15 @@ test("questions about the open page are read, jobs and general questions are not
     "How do I click Blank document?",
     "Write a poem about a page",
     "Summarize these notes: buy milk",
+    "Read it to my team and send the notes",
+    "Explain this topic in simple terms.",
   ])
     assert.ok(!readIntent(x), x);
   // With a tab attached, a plain question tries the page first.
   assert.ok(asksOnly("How much is a place?"));
   assert.ok(!asksOnly("Open the pricing page"));
+  // Inside a chat these mean the chat, so the panel must tell them apart.
+  assert.ok(bare("Summarize this") && !bare("Summarize this page"));
 });
 test("every reading starter on the first screen reaches the reader", () => {
   const read = purposes.find((p) => p.id === "read")!;

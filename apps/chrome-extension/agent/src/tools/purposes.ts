@@ -9,6 +9,7 @@ export type Starter = {
 export type Purpose = {
   id: string;
   name: string;
+  word: string;
   line: string;
   starters: Starter[];
 };
@@ -16,6 +17,7 @@ export const purposes: Purpose[] = [
   {
     id: "forms",
     name: "Fill a form",
+    word: "Forms",
     line: "Applications, registrations, sign-ups",
     starters: [
       { text: "Fill this form with my saved details." },
@@ -29,6 +31,7 @@ export const purposes: Purpose[] = [
   {
     id: "rows",
     name: "Enter a spreadsheet",
+    word: "Rows",
     line: "One form for each row of a CSV",
     starters: [
       {
@@ -41,6 +44,7 @@ export const purposes: Purpose[] = [
   {
     id: "seo",
     name: "Improve SEO",
+    word: "SEO",
     line: "Check pages, write titles, find broken links",
     starters: [
       { text: "Check the SEO of this page." },
@@ -51,6 +55,7 @@ export const purposes: Purpose[] = [
   {
     id: "repeat",
     name: "Repeat a job",
+    word: "Repeat",
     line: "Ad drafts, listings, reports, on a timer",
     starters: [
       {
@@ -63,6 +68,7 @@ export const purposes: Purpose[] = [
   {
     id: "read",
     name: "Read a page",
+    word: "Read",
     line: "Summaries, key facts, important links",
     starters: [
       { text: "Summarize this page in three points." },
@@ -73,6 +79,7 @@ export const purposes: Purpose[] = [
   {
     id: "write",
     name: "Write something",
+    word: "Write",
     line: "Replies, answers, short posts",
     starters: [
       { text: "Draft a short, polite reply to this message: " },

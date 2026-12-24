@@ -145,20 +145,21 @@ try {
   await button("Reply detail").click();
   await panel.screenshot({ path: "effort.png", animations: "disabled" });
   await panel.keyboard.press("Escape");
-  await button("Add context").click();
   await button("Settings").click();
   await panel.screenshot({ path: "settings.png", animations: "disabled" });
+  await button("General").click();
   assert.equal(
     await panel.getByLabel("Reply language").inputValue(),
     "English",
   );
+  await button("Model").click();
   await panel
     .getByLabel("Provider", { exact: true })
     .selectOption({ label: "Custom" });
   await panel.getByLabel("OpenAI-compatible base URL").fill(base + "/v1");
   await panel.getByLabel("Model ID", { exact: true }).fill("fixture");
   await panel
-    .getByText("Model capabilities and limits", { exact: true })
+    .getByText("Limits", { exact: true })
     .click();
   await panel.getByLabel("Native tool calls").uncheck();
   await panel.getByLabel("Vision on explicit approval").check();
@@ -231,6 +232,7 @@ try {
   console.log("PASS separate tab views and restoring an existing conversation");
   await panel.setViewportSize({ width: 320, height: 495 });
   await button("Settings").click();
+  await button("General").click();
   await panel
     .getByRole("combobox", { name: "Theme", exact: true })
     .selectOption("Light");
@@ -256,7 +258,7 @@ try {
   await button("Close history").click();
   console.log("PASS compact chat menu and full-height history drawer");
   const field = panel.getByLabel("Task", { exact: true });
-  await panel.getByText("Response details", { exact: true }).click();
+  await panel.getByText("Details", { exact: true }).click();
   await field.fill("Draft line 1\nDraft line 2\nDraft line 3");
   for (const width of [290, 320, 420]) {
     await panel.setViewportSize({ width, height: 495 });
@@ -279,9 +281,10 @@ try {
   }
   await panel.screenshot({ path: "details.png", animations: "disabled" });
   await field.fill("");
-  await panel.getByText("Response details", { exact: true }).click();
+  await panel.getByText("Details", { exact: true }).click();
   await panel.setViewportSize({ width: 370, height: 780 });
   await button("Settings").click();
+  await button("General").click();
   await panel
     .getByRole("combobox", { name: "Theme", exact: true })
     .selectOption("Dark");

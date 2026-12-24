@@ -30,8 +30,9 @@ export function Services({
   if (!list.length)
     return (
       <small>
-        Save an online service above and it appears here. Add two or more and
-        Tykdo can move to the next one when a free limit runs out.
+        Choose an online service under Model and save it. It then appears here.
+        Add two or more and Tykdo can move to the next one when a free limit
+        runs out.
       </small>
     );
   return (

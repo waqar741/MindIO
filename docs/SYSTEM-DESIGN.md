@@ -1,4 +1,4 @@
-# Tykdo agent: system design (0.9.2)
+# Tykdo agent: system design (0.9.3)
 
 This describes the Chrome extension in `apps/chrome-extension/agent`. For the local worker and dashboard, see [ARCHITECTURE.md](ARCHITECTURE.md). For what is planned and measured, see [PLAN-FORM-AGENT.md](PLAN-FORM-AGENT.md).
 
@@ -76,6 +76,14 @@ Two exceptions follow from your own words. “Fill this form **and send it**” 
 | Saved details, API keys | Local storage | Until you delete them | Details are not encrypted. Keys can be, with a passphrase |
 
 **RAM on a 16 GB computer.** Only one model stays loaded. Changing the model unloads the old one. The panel warns before a run if the free memory looks too small for the model. An idle model unloads after 30 minutes. While Autopilot works, the computer is kept from sleeping.
+
+## The page beside the panel
+
+`src/sidepanel/page.ts` follows the tab that owns the panel. Chrome gives its address only with access: from the toolbar click, for one site, or for every site if the person allows that once. A page is then `web`, `locked` or `internal`. For a locked page Chrome's refusal to run an empty function tells an ordinary site from one of its own pages. Nothing on a page is read until a request needs it.
+
+Access to every site is a Chrome permission, not a wider job. A job keeps to its own site and those the person named (`inScope`), and blocked domains stay blocked.
+
+Page text goes to an online service only after a yes for that service. The answers are kept under `shares` and shown in Settings, Pages. A saved online service that takes over at a limit follows the separate switch under Services.
 
 ## New versions
 

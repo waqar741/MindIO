@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { HardDrive } from "lucide-react";
+import { Eraser } from "lucide-react";
 import type { Config } from "../shared/types";
 import { prune } from "../background/memory";
 const mb = (n: number) =>
@@ -41,10 +41,7 @@ export function Memory({
   useEffect(() => void refresh(), []);
   return (
     <>
-      <h2>
-        <HardDrive />
-        Memory
-      </h2>
+      <h2>Saved on this device</h2>
       {ram && (
         <small>
           This computer has {(ram.capacity / 1073741824).toFixed(0)} GB of
@@ -79,8 +76,9 @@ export function Memory({
         </div>
       ))}
       <label>
-        Keep finished conversations for
+        Keep
         <select
+          aria-label="Keep finished conversations for"
           value={value.keep}
           onChange={(e) => {
             change({ keep: Number(e.target.value) });
@@ -104,8 +102,11 @@ export function Memory({
           await prune(value.keep);
           void refresh();
         }}
+        aria-label="Clean up now"
+        title="Clean up now"
       >
-        Clean up now
+        <Eraser />
+        Clean
       </button>
     </>
   );

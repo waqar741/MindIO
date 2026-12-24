@@ -240,7 +240,7 @@ try {
   ctx = await launch();
   await init(776655);
   await panel.getByText("Synthetic chat reply.", { exact: true }).waitFor();
-  assert.equal(await panel.locator(".approval,.tabchip").count(), 0);
+  assert.equal(await panel.locator(".approval,.tabchip:not(.idle)").count(), 0);
   await submit("Tell me more about that.");
   await panel.getByText("A follow-up answer.", { exact: true }).waitFor();
   assert.equal(calls.length, 2);

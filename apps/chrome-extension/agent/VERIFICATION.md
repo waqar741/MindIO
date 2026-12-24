@@ -1,4 +1,19 @@
-# Tykdo 0.9.2 verification
+# Tykdo 0.9.3 verification
+
+Linux cloud container, 24 December 2026. This version follows the page beside the panel and has a smaller, frosted panel.
+
+| Check | Result |
+| --- | --- |
+| Repository root unit tests | 34 passed |
+| Agent unit tests | 75 passed |
+| Browser suites, `npm run e2e` | 83 checks passed: release 2, first start 7, new version 7, panel 1, page 7, transfer 7, form 4, Autopilot 16, services 3, schedule 3, general 26 |
+| Package, `npm run package` | 10 files, 234,918 bytes |
+
+`tests/page.mjs` runs the panel against Chrome's real permission checks. Its copy asks for every site in the manifest, and the extensions page then withholds or gives that access, because a test cannot press Chrome's own prompt. It checks a locked page, `chrome://extensions`, the one question before page text goes online, following the tab to another site, plain messages that stay without the page, six settings sections at four widths, and taking both permissions back.
+
+**Not tested:** pressing Allow in Chrome's own prompt for every site, and the points listed under 0.9.1 below.
+
+## 0.9.2
 
 Linux cloud container, 24 December 2026. This version adds the message about a new version. The website's reply is a stand-in in these checks.
 
@@ -174,6 +189,6 @@ Phi-3 did not consistently plan simple searches in preliminary testing. An unamb
 
 ## Visual review
 
-[Home, 370 px](preview.png) · [Narrow, 290 px](narrow.png) · [Reply detail](effort.png) · [Attachment](attachment.png) · [Chat](chat.png) · [Title menu](menu.png) · [History drawer](history.png) · [Response details](details.png) · [Settings](settings.png) · [Action review](review.png) · [Browser command](command.png) · [Cursor](cursor.png) · [Click review](click-review.png) · [Loading](loading.png) · [Gemini review](gemini-review.png) · [Returned answer](gemini-reply.png) · [Docs review](docs-review.png)
+[Home, 370 px](preview.png) · [Narrow, 290 px](narrow.png) · [Reply detail](effort.png) · [Attachment](attachment.png) · [Chat](chat.png) · [Title menu](menu.png) · [History drawer](history.png) · [Details](details.png) · [Settings](settings.png) · [Settings, wide](settings-wide.png) · [Page offer](page-offer.png) · [Sharing](page-share.png) · [Action review](review.png) · [Browser command](command.png) · [Cursor](cursor.png) · [Click review](click-review.png) · [Loading](loading.png) · [Gemini review](gemini-review.png) · [Returned answer](gemini-reply.png) · [Docs review](docs-review.png)
 
 The visual checks ran in an extension tab. Native tab-specific opens were checked separately. The installed Chrome toolbar and shortcut, live permission prompts, actual third-party provider compatibility, billing, local inference speed, microphone, accessibility audit and Web Store review still require separate validation. The suite does not exhaustively cover every gesture, dynamic site, site classification or browser failure mode.

@@ -35,7 +35,6 @@ try {
   assert.equal(info.grants.origins.length, 0);
   const page = await ctx.newPage();
   await page.goto(new URL("sidepanel.html", worker.url()).href);
-  await page.getByRole("button", { name: "Add context", exact: true }).click();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page
     .getByLabel("Provider", { exact: true })

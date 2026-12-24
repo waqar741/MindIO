@@ -1,3 +1,4 @@
+import { noPage } from "./page";
 import { pattern } from "../shared/types";
 
 export function sitePattern(raw: string) {
@@ -23,9 +24,7 @@ export async function currentTab(windowId?: number) {
   });
   if (!page?.id) throw Error("Choose a web page in this window and try again.");
   if (page.url && !/^https?:\/\//i.test(page.url)) {
-    throw Error(
-      "Chrome internal pages cannot be attached. Switch to a website.",
-    );
+    throw Error(noPage);
   }
   return page;
 }

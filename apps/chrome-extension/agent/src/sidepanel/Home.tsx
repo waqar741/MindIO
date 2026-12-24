@@ -16,7 +16,6 @@ import { models } from "../providers/models";
 import { catalog, settingsFor } from "../providers/registry";
 import { defaults, pattern, type Config } from "../shared/types";
 import { purposes, type Starter } from "../tools/purposes";
-import { Logo } from "./Brand";
 import { ensureSites } from "./grants";
 const icons = {
   forms: FilePenLine,
@@ -205,10 +204,6 @@ export function Home({
   const purpose = purposes.find((p) => p.id === open);
   return (
     <section className="home">
-      <div className="homeMark">
-        <Logo />
-        <h1>Tykdo</h1>
-      </div>
       {ready === false ? (
         <ChooseAI
           use={(c) => {
@@ -232,18 +227,24 @@ export function Home({
           ))}
         </div>
       ) : ready ? (
-        <div className="purposes" role="group" aria-label="What do you need?">
-          {purposes.map((p) => {
-            const Icon = icons[p.id];
-            return (
-              <button key={p.id} onClick={() => show(p.id)}>
-                <Icon />
-                <b>{p.name}</b>
-                <small>{p.line}</small>
-              </button>
-            );
-          })}
-        </div>
+        <>
+          <div className="purposes" role="group" aria-label="What do you need?">
+            {purposes.map((p) => {
+              const Icon = icons[p.id];
+              return (
+                <button
+                  key={p.id}
+                  aria-label={p.name}
+                  title={p.name + ": " + p.line}
+                  onClick={() => show(p.id)}
+                >
+                  <Icon />
+                  <span>{p.word}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
       ) : null}
     </section>
   );

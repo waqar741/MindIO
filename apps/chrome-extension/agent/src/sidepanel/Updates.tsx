@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download } from "lucide-react";
+import { Download, X } from "lucide-react";
 import {
   lookForUpdate,
   newer,
@@ -40,14 +40,23 @@ export function UpdateNote() {
         <b role="status">Tykdo {version} is available</b>
         <p>You have {own}. Your chats and automations stay when you update.</p>
         <div className="row flex-wrap">
-          <button className="primary" onClick={open}>
-            Get the update
+          <button
+            className="primary"
+            onClick={open}
+            aria-label="Get the update"
+            title="Get the update"
+          >
+            <Download />
+            Update
           </button>
           <button
             className="secondaryButton"
             onClick={() => void saveUpdate({ hidden: version }).then(set)}
+            aria-label="Not now"
+            title="Not now"
           >
-            Not now
+            <X />
+            Later
           </button>
         </div>
       </div>

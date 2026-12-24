@@ -29,7 +29,12 @@ import {
   Settings2,
   PanelLeft,
   SquarePen,
-  Monitor,
+  Cloud,
+  Cpu,
+  Signal,
+  SignalHigh,
+  SignalLow,
+  SignalMedium,
   Paperclip,
   ArrowDown,
   CheckCheck,
@@ -55,8 +60,10 @@ import { Settings } from "./Settings";
 import { ensureSites } from "./grants";
 import { currentTab } from "./attachment";
 import { UpdateNote } from "./Updates";
-import { SiteAccess } from "./SiteAccess";
+import { EverySite, ShareAccess, SiteAccess } from "./SiteAccess";
+import { look, noPage, usePage } from "./page";
 import { browserIntent, clickTarget } from "../tools/intent";
+import { bare } from "../tools/read";
 import { transferIntent } from "../tools/transfer";
 import { formIntent } from "../tools/form";
 import { AskAI } from "./AskAI";
@@ -131,9 +138,7 @@ function Activity({ t }: { t: Task }) {
   };
   return (
     <details className="steps" open={!t.chat && !finished(t) && !!t.log.length}>
-      <summary>
-        {t.chat ? "Response details" : "Activity · " + t.log.length + " steps"}
-      </summary>
+      <summary>{t.chat ? "Details" : "Steps · " + t.log.length}</summary>
       {t.chat && (
         <small className="stats">
           {t.config.provider} · {t.config.model}
@@ -178,7 +183,10 @@ function App() {
   const [reviewText, editReview] = useState("");
   const [picks, setPicks] = useState<Picks>({});
   const [tab, setTab] = useState<chrome.tabs.Tab>(),
-    [suggestedTab, suggestTab] = useState<chrome.tabs.Tab>(),
+    // Online services that may receive page text, and a request waiting for it.
+    [shares, share] = useState<string[]>([]),
+    [sharing, askShare] = useState(false),
+    [again, retry] = useState(0),
     [chatOnly, asChat] = useState(false),
     // A service picked on the first screen, not saved until its key works.
     [draft, begin] = useState<Config>(),
@@ -205,36 +213,29 @@ function App() {
   const turns = transcript(t, tasks);
   const lastAnswer = tasks.find((x) => x.id === t?.parentId)?.answer;
   const filling = formIntent(prompt);
+  const page = usePage(hostTab ? Number(hostTab) : undefined);
   const automatic =
-    !tab && !chatOnly && (filling || (!attachment && browserIntent(prompt)));
+    !tab &&
+    !chatOnly &&
+    (filling ||
+      (!attachment && browserIntent(prompt) && !(t?.chat && bare(prompt))));
   const browserMode = !!tab || automatic;
-  const target = tab ?? (automatic ? suggestedTab : undefined);
+  const target =
+    tab ?? (automatic && page?.kind === "web" ? page.tab : undefined);
   const localClick = browserMode && !!clickTarget(prompt);
   const transfer = browserMode ? transferIntent(prompt) : undefined;
   const direct = localClick || !!transfer;
+  // An attached tab keeps its real address as it moves through a site.
   useEffect(() => {
-    let current = true;
-    suggestTab(undefined);
-    if (automatic && panelKey) {
-      // Only the tab that opened this particular side panel is eligible.
-      void chrome.tabs
-        .get(Number(hostTab))
-        .then((page) => {
-          if (
-            current &&
-            page.active &&
-            !page.pendingUrl &&
-            page.url &&
-            /^https?:\/\//.test(page.url)
-          )
-            suggestTab(page);
-        })
-        .catch(() => {});
-    }
-    return () => {
-      current = false;
-    };
-  }, [automatic]);
+    if (tab && page && tab.id === page.tab.id && tab.url !== page.tab.url)
+      setTab(page.kind === "web" ? page.tab : undefined);
+  }, [page]);
+  useEffect(() => {
+    askShare(false);
+  }, [prompt, cfg.provider, cfg.base]);
+  useEffect(() => {
+    if (again) void start();
+  }, [again]);
   useEffect(() => {
     if (!prompt.trim()) asChat(false);
   }, [prompt]);
@@ -263,12 +264,12 @@ function App() {
       live = false;
     };
   }, [typing, cfg.provider, cfg.model]);
-  const [here, look] = useState<chrome.tabs.Tab>();
+  const [here, stand] = useState<chrome.tabs.Tab>();
   useEffect(() => {
     if (view === "automations")
       void currentTab()
-        .then(look)
-        .catch(() => look(undefined));
+        .then(stand)
+        .catch(() => stand(undefined));
   }, [view]);
   const active = t && !finished(t),
     running = tasks.filter((x) => visited.current.has(x.id) && !finished(x));
@@ -289,6 +290,7 @@ function App() {
         chrome.storage.session.get(null),
       ]);
       if (revision !== seq) return;
+      share(Array.isArray(history.shares) ? history.shares : []);
       const entries = new Map<string, Task>();
       for (const [k, v] of [
         ...Object.entries(history),
@@ -367,6 +369,7 @@ function App() {
     setId(next);
     setTab(undefined);
     pending(undefined);
+    askShare(false);
     attachFile(undefined);
     close();
     setError("");
@@ -411,8 +414,8 @@ function App() {
     try {
       const page = await currentTab();
       if (!page.url) {
-        pending(page);
-        return;
+        if ((await look(page)).kind === "internal") return setError(noPage);
+        return pending(page);
       }
       if (page.pendingUrl)
         return setError(
@@ -487,8 +490,9 @@ function App() {
     close();
     try {
       const page = tab ?? (await currentTab());
-      if (!page.url || !/^https?:/.test(page.url))
-        return setError("Open the page for this automation first.");
+      if (!page.url && (await look(page)).kind === "locked")
+        return pending(page);
+      if (!page.url) return setError(noPage);
       if (!(await ensureSites([pattern(page.url), ...autoPatterns(cfg)])))
         return setError("Chrome needs access to this site.");
       const r = await chrome.runtime.sendMessage({
@@ -515,7 +519,7 @@ function App() {
       setBusy(false);
     }
   }
-  async function start(demo = false, message = prompt) {
+  async function start(demo = false, message = prompt, allowed = false) {
     if (busy || active || pendingTab || (!demo && !message.trim())) return;
     if (attachment && tab && !filling)
       return setError(
@@ -525,39 +529,40 @@ function App() {
     close();
     setError("");
     try {
-      let page = target;
-      if (automatic && !page) {
+      let page = tab;
+      if (automatic) {
         if (!panelKey) {
           await attach();
           return;
         }
-        const selected = await currentTab();
-        if (selected.id !== Number(hostTab) || selected.pendingUrl)
+        // Only the tab that opened this particular side panel is eligible.
+        const now = await chrome.tabs
+          .get(Number(hostTab))
+          .catch(() => undefined);
+        if (!now?.active || now.pendingUrl)
           return setError(
             "Return to the tab where you opened Tykdo and try again.",
           );
-        if (!selected.url) {
-          pending(selected);
-          return;
-        }
-        page = selected;
-        suggestTab(page);
+        const { kind } = await look(now);
+        if (kind === "internal") return setError(noPage);
+        if (kind === "locked") return pending(now);
+        page = now;
       }
       if (browserMode && !page?.url)
         return setError("Choose a web tab to run this command.");
       if (page && message.length > 3000)
         return setError("Shorten the browser task to 3,000 characters.");
-      // A local literal click never calls a model. Other remote requests
-      // need an explicit attachment before sharing any page content.
-      if (automatic && page && !direct && remote(cfg)) {
-        acceptTab(page);
-        setError(
-          "Review the attached site. Send again to share page context with " +
-            provider +
-            ".",
-        );
-        return;
-      }
+      // Page text never goes to a service that was not approved for it. A
+      // local literal click never calls a model.
+      if (
+        page &&
+        !demo &&
+        !direct &&
+        remote(cfg) &&
+        !allowed &&
+        !shares.includes(provider)
+      )
+        return askShare(true);
       const origins = [
         ...new Set([
           ...(page?.url ? [pattern(page.url), ...autoPatterns(cfg)] : []),
@@ -590,7 +595,6 @@ function App() {
           };
       const r = await chrome.runtime.sendMessage(request);
       if (r.error) {
-        if (automatic) suggestTab(undefined);
         return setError(r.error);
       }
       chooseTask(r.id);
@@ -656,39 +660,63 @@ function App() {
     askai: "Ask another AI",
     saveAutomation: "Save as automation",
   };
+  /** Access has arrived. A request that was waiting for it goes on. */
+  function allowTab(page: chrome.tabs.Tab) {
+    if (!automatic) return acceptTab(page);
+    pending(undefined);
+    retry((n) => n + 1);
+  }
+  function allowShare() {
+    const next = [...new Set([...shares, provider])];
+    share(next);
+    void chrome.storage.local.set({ shares: next });
+    askShare(false);
+    void start(false, prompt, true);
+  }
+  const mode = cfg.auto
+    ? cfg.autoSave
+      ? "Autopilot, also saves and submits"
+      : "Autopilot, asks before saving"
+    : "Asks at each step";
+  const Detail = [SignalLow, SignalMedium, SignalHigh, Signal][cfg.effort];
   const excerpt = filter.trim().toLowerCase();
   const provider = remote(cfg) ? new URL(cfg.base).host : cfg.provider;
   return (
     <>
-      {t && (
-        <header className="top">
-          <button
-            className="glass round"
-            title="History"
-            aria-label="History"
-            onClick={() => {
-              search("");
-              show("history");
-            }}
-          >
-            <PanelLeft />
-            {running.length > 0 && (
-              <span className="badge">{running.length}</span>
-            )}
-          </button>
-          {t && (
-            <button
-              aria-label={"Options for " + t.title}
-              aria-haspopup="dialog"
-              aria-expanded={view === "actions"}
-              className="chatTitle"
-              onClick={() => show("actions")}
-            >
-              <span className="truncate">{t.title}</span>
-              <ChevronDown />
-            </button>
+      <header className="top">
+        <button
+          className="glass round"
+          title="History"
+          aria-label="History"
+          onClick={() => {
+            search("");
+            show("history");
+          }}
+        >
+          <PanelLeft />
+          {running.length > 0 && (
+            <span className="badge">{running.length}</span>
           )}
-          <div className="glass topActions">
+        </button>
+        {t ? (
+          <button
+            aria-label={"Options for " + t.title}
+            aria-haspopup="dialog"
+            aria-expanded={view === "actions"}
+            className="glass chatTitle"
+            onClick={() => show("actions")}
+          >
+            <span className="truncate">{t.title}</span>
+            <ChevronDown />
+          </button>
+        ) : (
+          <div className="glass chatTitle row">
+            <Logo />
+            <h1>Tykdo</h1>
+          </div>
+        )}
+        <div className="glass topActions">
+          {t && (
             <button
               title="New chat"
               aria-label="New task"
@@ -696,16 +724,16 @@ function App() {
             >
               <SquarePen />
             </button>
-            <button
-              aria-label="Settings"
-              title="Settings"
-              onClick={() => show("settings")}
-            >
-              <Settings2 />
-            </button>
-          </div>
-        </header>
-      )}
+          )}
+          <button
+            aria-label="Settings"
+            title="Settings"
+            onClick={() => show("settings")}
+          >
+            <Settings2 />
+          </button>
+        </div>
+      </header>
       {running.some((x) => x.id !== id) && (
         <nav>
           {running
@@ -893,13 +921,15 @@ function App() {
             {finished(t) && canSave(t) && (
               <button
                 className="pill"
+                aria-label="Save as automation"
+                title="Save as automation"
                 onClick={() => {
                   rename(t.record ? "" : t.title);
                   show("saveAutomation");
                 }}
               >
                 <Workflow />
-                Save as automation
+                Save
               </button>
             )}
             {t.served && (
@@ -933,11 +963,20 @@ function App() {
             </button>
           </div>
         )}
-        {!active && !pendingTab && !error && <UpdateNote />}
+        {!active && !pendingTab && !sharing && !error && <UpdateNote />}
+        {!t && !prompt && !pendingTab && panelKey && <EverySite />}
+        {sharing && browserMode && (
+          <ShareAccess
+            site={hostOf(target) ?? "this page"}
+            service={provider}
+            accept={allowShare}
+            cancel={() => askShare(false)}
+          />
+        )}
         {pendingTab && (
           <SiteAccess
             target={pendingTab}
-            accept={acceptTab}
+            accept={allowTab}
             cancel={() => pending(undefined)}
           />
         )}
@@ -1099,7 +1138,7 @@ function App() {
               >
                 <FileText />
                 <div>
-                  <Globe2 />
+                  <FileText />
                   <b className="truncate">{attachment.name}</b>
                 </div>
                 <button
@@ -1110,67 +1149,86 @@ function App() {
                 </button>
               </div>
             )}
-            {browserMode && !pendingTab && (
-              <div
-                className={"tabchip" + (automatic ? " automatic" : "")}
-                role="group"
-                aria-label="Browser task"
-              >
-                <Monitor />
-                <span className="truncate">
-                  {automatic ? "Use " : ""}
-                  {target?.url ? new URL(target.url).host : "this tab"}
-                </span>
-                <button
-                  aria-label="Remove attachment"
-                  title="Send as chat only"
-                  onClick={() => {
-                    setTab(undefined);
-                    asChat(true);
-                    editor.current?.focus();
-                  }}
-                >
-                  <X />
-                </button>
+            {!pendingTab && (browserMode || !attachment || remote(cfg)) && (
+              <div className="chips">
+                {browserMode ? (
+                  <div
+                    className={"tabchip" + (automatic ? " automatic" : "")}
+                    role="group"
+                    aria-label="Browser task"
+                  >
+                    <Globe2 />
+                    <span className="truncate">
+                      {target
+                        ? hostOf(target)
+                        : page?.kind === "internal"
+                          ? "Chrome"
+                          : "Page"}
+                    </span>
+                    <button
+                      aria-label="Remove attachment"
+                      title="Send as chat only"
+                      onClick={() => {
+                        setTab(undefined);
+                        asChat(true);
+                        editor.current?.focus();
+                      }}
+                    >
+                      <X />
+                    </button>
+                  </div>
+                ) : attachment ? null : (
+                  <button
+                    className="tabchip idle"
+                    aria-label="Attach current tab"
+                    title={
+                      page?.kind === "internal"
+                        ? "Chrome keeps its own pages closed to extensions"
+                        : "Ask about this page"
+                    }
+                    onClick={attach}
+                  >
+                    <Globe2 />
+                    <span className="truncate">
+                      {page?.kind === "web"
+                        ? hostOf(page.tab)
+                        : page?.kind === "internal"
+                          ? "Chrome"
+                          : "Page"}
+                    </span>
+                  </button>
+                )}
+                {browserMode && !transfer && (
+                  <button
+                    className={"modechip" + (cfg.auto ? " on" : "")}
+                    aria-label={mode + ". Change"}
+                    title={mode}
+                    onClick={() => show("autopilot")}
+                  >
+                    {cfg.auto ? <Zap /> : <ShieldCheck />}
+                    {cfg.auto ? "Auto" : "Ask"}
+                  </button>
+                )}
+                {remote(cfg) && !direct && (
+                  <span
+                    className="goes"
+                    role="note"
+                    aria-label={"Sending to " + provider}
+                    title={"Your message goes to " + provider}
+                  >
+                    <Cloud />
+                    <span className="truncate">{provider}</span>
+                  </span>
+                )}
               </div>
             )}
-            {browserMode && !pendingTab && !transfer && (
-              <button
-                className={"modechip" + (cfg.auto ? " on" : "")}
-                onClick={() => show("autopilot")}
-              >
-                {cfg.auto ? <Zap /> : <ShieldCheck />}
-                {cfg.auto
-                  ? cfg.autoSave
-                    ? "Autopilot, also saves and submits"
-                    : "Autopilot, asks before saving"
-                  : "Asks at each step"}
-                <ChevronDown />
-              </button>
-            )}
             {low && <small className="explain">{low}</small>}
-            {browserMode && !pendingTab && !tasks.some((x) => !x.chat) && (
-              <small className="explain">
-                {transfer
-                  ? "You'll review the next step before it runs."
-                  : localClick
-                    ? "Review the highlighted target before clicking."
-                    : "Page context goes to " + provider + "."}{" "}
-                Chrome may show a debugging banner during input.
-              </small>
-            )}
             <textarea
               aria-label="Task"
               rows={1}
               ref={editor}
               maxLength={browserMode ? 3000 : 10000}
-              placeholder={
-                tab
-                  ? "What should I do on this tab?"
-                  : t
-                    ? "Message…"
-                    : "Ask Tykdo…"
-              }
+              placeholder={t ? "Reply…" : "Ask…"}
               value={prompt}
               onChange={(e) => {
                 setPrompt(e.target.value);
@@ -1196,29 +1254,21 @@ function App() {
               >
                 <Plus />
               </button>
-              <button
-                title="Attach current tab"
-                aria-label="Attach current tab"
-                disabled={!!attachment}
-                className={browserMode ? "chosen" : ""}
-                onClick={attach}
-              >
-                <Monitor />
-              </button>
               <div className="picker">
                 <button
                   aria-label="Choose model"
                   title={provider + " · " + cfg.model}
                   onClick={() => show("model")}
                 >
-                  <span className="truncate">{cfg.model}</span>
+                  <Cpu />
+                  <span className="truncate">{cfg.model.split("/").pop()}</span>
                 </button>
                 <button
                   aria-label="Reply detail"
-                  title="Reply detail"
+                  title={"Reply detail: " + levels[cfg.effort]}
                   onClick={() => show("effort")}
                 >
-                  {levels[cfg.effort]}
+                  <Detail />
                 </button>
               </div>
               <button
@@ -1256,9 +1306,6 @@ function App() {
                 </button>
               )}
             </div>
-            {remote(cfg) && !direct && (
-              <small className="disclose">Sending to {provider}</small>
-            )}
           </div>
         )}
       </footer>
@@ -1294,74 +1341,73 @@ function App() {
             />
           )}
           {view === "add" && (
-            <>
-              <button
-                className="option"
-                disabled={!!tab}
-                onClick={() => {
-                  close();
-                  upload.current?.click();
-                }}
-              >
-                <Paperclip />
-                Upload a text file
-              </button>
-              <button
-                className="option"
-                disabled={!!attachment}
-                onClick={attach}
-              >
-                <Monitor />
-                Use current tab
-              </button>
-              <button
-                className="option"
-                disabled={!!attachment}
-                onClick={listTabs}
-              >
-                <AtSign />
-                Choose a tab
-              </button>
-              <button className="option" onClick={() => show("automations")}>
-                <Workflow />
-                Automations
-                <ChevronRight />
-              </button>
-              <button
-                className="option"
-                disabled={!!tab}
-                onClick={() => show("askai")}
-              >
-                <Sparkles />
-                Ask another AI
-                <ChevronRight />
-              </button>
-              <button className="option" onClick={() => show("ideas")}>
-                <Lightbulb /> Prompt ideas <ChevronRight />
-              </button>
-              {tab && (
-                <button className="option" onClick={() => start(true)}>
-                  <ArrowDown />
-                  Try local scroll demo
+            <div className="tiles">
+              {(
+                [
+                  [
+                    "File",
+                    "Upload a text file",
+                    Paperclip,
+                    !!tab,
+                    () => {
+                      close();
+                      upload.current?.click();
+                    },
+                  ],
+                  ["Page", "Use current page", Globe2, !!attachment, attach],
+                  [
+                    "Tabs",
+                    "Choose from open tabs",
+                    AtSign,
+                    !!attachment,
+                    listTabs,
+                  ],
+                  [
+                    "Repeat",
+                    "Automations: repeat a saved job",
+                    Workflow,
+                    false,
+                    () => show("automations"),
+                  ],
+                  [
+                    "Consult",
+                    "Consult another AI",
+                    Sparkles,
+                    !!tab,
+                    () => show("askai"),
+                  ],
+                  [
+                    "Ideas",
+                    "Prompt ideas",
+                    Lightbulb,
+                    false,
+                    () => show("ideas"),
+                  ],
+                  ...(tab
+                    ? ([
+                        [
+                          "Demo",
+                          "Demo: scroll this page",
+                          ArrowDown,
+                          false,
+                          () => start(true),
+                        ],
+                      ] as const)
+                    : []),
+                ] as [string, string, typeof X, boolean, () => void][]
+              ).map(([word, name, Icon, off, run]) => (
+                <button
+                  key={word}
+                  aria-label={name}
+                  title={name}
+                  disabled={off}
+                  onClick={() => void run()}
+                >
+                  <Icon />
+                  {word}
                 </button>
-              )}
-              <button
-                className="option more"
-                onClick={() => {
-                  search("");
-                  show("history");
-                }}
-              >
-                <PanelLeft />
-                History
-                <ChevronRight />
-              </button>
-              <button className="option" onClick={() => show("settings")}>
-                <Settings2 />
-                Settings
-                <ChevronRight />
-              </button>
-            </>
+              ))}
+            </div>
           )}
           {view === "ideas" && (
             <>
@@ -1425,8 +1471,8 @@ function App() {
                 </button>
               ))}
               <button className="option more" onClick={attach}>
-                <Monitor />
-                Use current tab
+                <Globe2 />
+                Page
               </button>
             </>
           )}

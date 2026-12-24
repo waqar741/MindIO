@@ -18,9 +18,15 @@ const acts =
   /\b(?:click|tap|press|fill|type|enter|submit|send|post|publish|save|download|upload|open|close|navigate|go to|sign (?:in|up)|log ?in|buy|order|pay|book|delete|remove|add|create|record|reply|scroll|select|choose|search (?:for|on|the))\b/i;
 const question = (text: string) => asks.test(text) || later.test(text);
 const quotes = /"[^"\n]*"|“[^”\n]*”/g;
+/** "Summarize" and nothing else. In a chat this means the chat instead. */
+export const bare = (prompt: string) =>
+  /^(?:summari[zs]e|sum up|read|explain|describe|tl;?dr|what(?:['’]s| is) (?:this|it) about|what is this)(?: this| it)?(?: (?:for me|in short|briefly|please))?[\s?.!]*$/i.test(
+    polite(prompt),
+  );
 /** True for a request that only needs the words of the open page. */
 export function readIntent(prompt: string) {
   const text = polite(prompt).replace(quotes, "");
+  if (bare(prompt)) return true;
   if (!here.test(text)) return false;
   // "What does the page say about how to pay?" is a question, not a job.
   return question(text) || (verbs.test(text) && !acts.test(text));

@@ -76,7 +76,7 @@ try {
   await button(/^With a free online service/).click();
   await button(/^Groq/).click();
   const settings = panel.getByRole("dialog");
-  await settings.getByText("Get a key for Groq").waitFor();
+  await settings.getByRole("button", { name: "Get a key for Groq" }).waitFor();
   await panel.keyboard.press("Escape");
   await settings.waitFor({ state: "detached" });
   assert.equal(

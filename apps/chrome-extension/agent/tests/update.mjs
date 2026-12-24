@@ -114,8 +114,8 @@ try {
   ok("a faulty reply changes nothing and shows no error");
 
   reply = { status: 200, body: JSON.stringify({ version: own }) };
-  await panel.getByRole("button", { name: "Add context", exact: true }).click();
   await panel.getByRole("button", { name: "Settings", exact: true }).click();
+  await panel.getByRole("button", { name: "General", exact: true }).click();
   await panel.getByText("Version " + own, { exact: true }).click();
   await panel.getByRole("button", { name: "Check now" }).click();
   await panel.getByText("You have the latest version.").waitFor();

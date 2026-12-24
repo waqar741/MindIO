@@ -50,7 +50,7 @@ Carry out browser tasks that the person asks for on tabs they choose.
 | `tabGroups` | Marks the tabs in use so they are easy to see |
 | `power` | Keeps the computer awake during a job the person started |
 | `system.memory` | Warns before a local model that would not fit in free memory |
-| Optional access to websites | Asked for one site at a time, when the person uses that site or an AI service |
+| Optional access to websites | Not given at installation. The person allows one site, or every site once so that Tykdo can use the page they are on. It learns the address of the page beside the panel, and reads the page only for a request about it. Also needed to reach the AI service the person chose |
 
 **Remote code:** none. Everything that runs is in the package.
 
