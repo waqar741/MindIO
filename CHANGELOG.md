@@ -2,6 +2,12 @@
 
 Versions are those of the Chrome extension in `apps/chrome-extension/agent`.
 
+## 0.9.2, 24 December 2026
+
+- Tykdo tells you when a newer version is out, with a button to get it. Once a day it reads the latest version number from tykdo.vercel.app. Your chats, details and pages are not sent.
+- Settings show your version, a Check now button and a switch to turn this off.
+- If you have 0.9.1 or older, update once by hand. From then on Tykdo tells you.
+
 ## 0.9.1, 23 December 2026
 
 - Questions about a page are answered from one look at it. They no longer get stuck with a small local model, and a summary takes about a third of the time.

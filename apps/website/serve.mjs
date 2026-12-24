@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join, posix } from "node:path";
 const here = import.meta.dirname;
 const { headers } = JSON.parse(await readFile(join(here, "vercel.json"), "utf8"));
-const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".zip": "application/zip", ".webmanifest": "application/manifest+json" };
+const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".zip": "application/zip", ".webmanifest": "application/manifest+json" };
 export const server = createServer(async (req, res) => {
   // Always forward slashes, on Windows too.
   const path = posix.normalize(decodeURIComponent(new URL(req.url, "http://x").pathname).replaceAll("\\", "/"));

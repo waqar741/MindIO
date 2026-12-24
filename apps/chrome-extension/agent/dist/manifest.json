@@ -2,7 +2,7 @@
  "manifest_version":3,
  "minimum_chrome_version":"120",
  "name":"Tykdo",
- "version":"0.9.1",
+ "version":"0.9.2",
  "description":"Fills forms from your details, checks SEO and repeats browser jobs. Runs on your own computer, or an AI you choose.",
  "permissions":["sidePanel","activeTab","scripting","storage","debugger","alarms","tabGroups","power","system.memory"],
  "optional_host_permissions":["https://*/*","http://*/*"],

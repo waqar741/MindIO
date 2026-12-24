@@ -4,7 +4,7 @@ Read the root README, then docs/ARCHITECTURE.md. This is one project with three 
 
 ## What is real today
 - The dashboard is an interactive static-export demo. It does not control workers or execute prompts. Real Vercel authentication and metadata ingress are not built.
-- `apps/chrome-extension/agent` is the product, Tykdo 0.9.1: a working side-panel agent with its own tests. The next point is about the older pilot in the parent folder.
+- `apps/chrome-extension/agent` is the product, Tykdo 0.9.2: a working side-panel agent with its own tests. The next point is about the older pilot in the parent folder.
 - The Chrome folder is an initial user-invoked inspection and highlighting pilot, not an autonomous Chrome agent and not connected to the web UI, coordinator, OCR or Ollama. Check its own README for scope and compatibility.
 - The router is a pure tested eligibility decision, not a claim mechanism. The transport is a synthetic loopback proof, not a configured remote server.
 - The previous Phase 1 browser/OCR and two cloud LLM measurements are in benchmarks. They do not prove performance on the user's Windows laptops. The user reported having Qwen3 4B available in Ollama; start there, don't download models silently or select final winners without a repeated target-device benchmark.

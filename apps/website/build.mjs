@@ -16,7 +16,7 @@ if (site.noEmail) site.email = "";
 const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 site.url = (process.env.SITE_URL || (vercel ? "https://" + vercel : "https://tykdo.example")).replace(/\/$/, "");
 site.live = process.env.LIVE === "1" || process.env.VERCEL_ENV === "production";
-site.date = "2026-12-23";
+site.date = "2026-12-24";
 const zips = (await readdir(join(here, "public/downloads"))).filter((f) => /^tykdo-[\d.]+\.zip$/.test(f)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 const zip = zips.at(-1);
 const raw = await readFile(join(here, "public/downloads", zip));
@@ -79,6 +79,8 @@ await save("500.html", layout({ path: "/500", hide: true, title: "The website ha
 await save("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((x) => `<url><loc>${site.url}${x.path}</loc><lastmod>${site.date}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 await save("robots.txt", `# Search and AI assistants may read everything.\nUser-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 await save("llms.txt", `# Tykdo\n\n> ${app.description} It runs with a model on the user's own computer, an online AI service the user chooses, or no AI for recorded jobs.\n\n## Facts\n\n- Kind: Chrome extension (side panel), Chrome 120 or later, desktop only\n- Version: ${release.version}, ${site.date}. Installed from a file, not yet in the Chrome Web Store\n- Price: free. AI services have their own limits and prices\n- Data: no Tykdo server and no accounts\n- Always asks before: paying, publishing, sending, deleting, account changes\n\n## Pages\n\n${pages.filter((x) => x.name).map((x) => `- [${x.name}](${site.url}${x.path}): ${x.about}`).join("\n")}\n\n## Questions and answers\n\n${p.homeQuestions.map(([q, a]) => `### ${q}\n\n${a}`).join("\n\n")}\n`);
+// The extension reads this once a day to tell people about a newer version.
+await save("version.json", JSON.stringify({ version: release.version }) + "\n");
 await save("site.webmanifest", JSON.stringify({ name: "Tykdo", short_name: "Tykdo", start_url: "/", display: "browser", background_color: "#e9eef7", theme_color: "#15234a", icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png" }, { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }] }));
 if (site.email) await save(".well-known/security.txt", `Contact: mailto:${site.email}\nExpires: 2027-12-22T00:00:00.000Z\nPreferred-Languages: en\nCanonical: ${site.url}/.well-known/security.txt\n`);
 const todo = [];

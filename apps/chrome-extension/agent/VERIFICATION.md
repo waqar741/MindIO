@@ -1,4 +1,18 @@
-# Tykdo 0.9.1 verification
+# Tykdo 0.9.2 verification
+
+Linux cloud container, 24 December 2026. This version adds the message about a new version. The website's reply is a stand-in in these checks.
+
+| Check | Result |
+| --- | --- |
+| Repository root unit tests | 34 passed |
+| Agent unit tests | 75 passed |
+| Browser suites, `npm run e2e` | 76 checks passed: release 2, first start 7, new version 7, panel 1, transfer 7, form 4, Autopilot 16, services 3, schedule 3, general 26 |
+| Upgrade in the same folder, 0.9.1 to 0.9.2 | Same extension address, saved details and automation still there |
+| Package, `npm run package` | 10 files, 231,759 bytes |
+
+**Not tested:** the points listed under 0.9.1 below.
+
+## 0.9.1
 
 Linux cloud container, 23 December 2026. 4 virtual CPUs, 16 GB RAM, no graphics card. Test pages, people and stand-in AI services are on this machine and invented.
 

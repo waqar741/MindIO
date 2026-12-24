@@ -6,7 +6,7 @@ A Chrome side panel that fills forms from your own details, enters spreadsheets,
 
 | Folder | What's inside | Where it runs |
 | --- | --- | --- |
-| `apps/chrome-extension/agent` | **Tykdo, the product.** Version 0.9.1, see the [changelog](CHANGELOG.md). | Chrome 120 or later. |
+| `apps/chrome-extension/agent` | **Tykdo, the product.** Version 0.9.2, see the [changelog](CHANGELOG.md). | Chrome 120 or later. |
 | `apps/website` | The public website, https://tykdo.vercel.app: static pages without a framework. | Any static host. See its [README](apps/website/README.md). |
 | `brand` | Logo files, the ChatGPT picture prompts and the folder for finished pictures. | See [Brand](docs/BRAND.md). |
 | `apps/dashboard` | Next.js dashboard source and built static preview. Simulated run history, task timeline, fleet panel and offline queue. | Run locally or import this folder as the Vercel root. The public preview uses synthetic data only. |

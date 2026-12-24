@@ -24,6 +24,7 @@ import { chat, ProviderError } from "../providers/chat";
 import { remember, wake } from "../providers/failover";
 import { Services } from "./Services";
 import { Memory } from "./Memory";
+import { UpdateSettings } from "./Updates";
 type Props = {
   value: Config;
   close: () => void;
@@ -480,6 +481,7 @@ export function Settings({ value, close, commit, clear }: Props) {
             the text you review to Google, even with a local model selected.
           </p>
         </details>
+        <UpdateSettings />
       </main>
     </>
   );

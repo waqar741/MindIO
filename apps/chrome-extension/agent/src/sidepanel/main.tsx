@@ -54,6 +54,7 @@ import {
 import { Settings } from "./Settings";
 import { ensureSites } from "./grants";
 import { currentTab } from "./attachment";
+import { UpdateNote } from "./Updates";
 import { SiteAccess } from "./SiteAccess";
 import { browserIntent, clickTarget } from "../tools/intent";
 import { transferIntent } from "../tools/transfer";
@@ -932,6 +933,7 @@ function App() {
             </button>
           </div>
         )}
+        {!active && !pendingTab && !error && <UpdateNote />}
         {pendingTab && (
           <SiteAccess
             target={pendingTab}

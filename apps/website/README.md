@@ -15,6 +15,8 @@ https://tykdo.vercel.app is the Vercel project `tykdo` in the team `itdax`, firs
 
 ## Before each release
 
+The newest ZIP in `public/downloads` sets the version on the pages and in `/version.json`. Tykdo reads that file once a day and tells people, so publish a ZIP only when it is ready for everyone.
+
 1. Fill in `site.json`: publisher, email and country. Write `none` for the email if there is no public address, and `Everywhere` for the country if no single law is chosen. Until then Privacy and Terms show a marked gap.
 2. Set `SITE_URL`, for example `https://tykdo.com`. Without it the pages tell search engines not to list them. On Vercel the project's production address is used if `SITE_URL` is missing.
 3. Add the pictures, see below.

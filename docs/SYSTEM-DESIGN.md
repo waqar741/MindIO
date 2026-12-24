@@ -1,4 +1,4 @@
-# Tykdo agent: system design (0.9.1)
+# Tykdo agent: system design (0.9.2)
 
 This describes the Chrome extension in `apps/chrome-extension/agent`. For the local worker and dashboard, see [ARCHITECTURE.md](ARCHITECTURE.md). For what is planned and measured, see [PLAN-FORM-AGENT.md](PLAN-FORM-AGENT.md).
 
@@ -76,6 +76,10 @@ Two exceptions follow from your own words. “Fill this form **and send it**” 
 | Saved details, API keys | Local storage | Until you delete them | Details are not encrypted. Keys can be, with a passphrase |
 
 **RAM on a 16 GB computer.** Only one model stays loaded. Changing the model unloads the old one. The panel warns before a run if the free memory looks too small for the model. An idle model unloads after 30 minutes. While Autopilot works, the computer is kept from sleeping.
+
+## New versions
+
+Installed from a file, the extension gets no updates from Chrome. While the panel is open, it reads `https://tykdo.vercel.app/version.json` at most once a day, or an hour after a failure. The reply is accepted only if it is a version number. The button always opens the fixed update page, so a changed reply cannot send anyone elsewhere. Nothing is downloaded or installed by itself. The request has no cookies, no referrer and no user data. **Settings, Version** has the switch. A copy from the Chrome Web Store never asks, because Chrome updates it.
 
 ## Edge cases
 
